@@ -12,7 +12,7 @@ export function ShopTabs({ active }: { active: "food" | "fashion" }) {
           <Link
             href="/food"
             aria-current={active === "food" ? "page" : undefined}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold transition sm:flex-none md:px-8 ${
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 py-3 text-[13px] font-semibold whitespace-nowrap transition sm:flex-none sm:gap-2 sm:px-5 sm:text-sm md:px-8 ${
               active === "food" ? "bg-brand text-white shadow-[var(--shadow-btn)]" : "text-ink-2 hover:text-ink"
             }`}
           >
@@ -22,7 +22,7 @@ export function ShopTabs({ active }: { active: "food" | "fashion" }) {
           <Link
             href="/fashion"
             aria-current={active === "fashion" ? "page" : undefined}
-            className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold transition sm:flex-none md:px-8 ${
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-2xl px-3 py-3 text-[13px] font-semibold whitespace-nowrap transition sm:flex-none sm:gap-2 sm:px-5 sm:text-sm md:px-8 ${
               active === "fashion"
                 ? "bg-[linear-gradient(110deg,#C56CF0_0%,#F0508A_100%)] text-white shadow-[0_6px_16px_rgb(240_80_138/0.3)]"
                 : "text-ink-2 hover:text-ink"

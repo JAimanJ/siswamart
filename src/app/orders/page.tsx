@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
-import type { Booking, FoodOrder } from "@/data/types";
+import type { FoodOrder } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { attachReceipt, cancelOrder, reorder, setOrderPayment } from "@/lib/actions";
-import { ACTIVE_ORDER, closetById, itemById, money, nowOf, sessionUser, shopById, shopStatus, userById } from "@/lib/derive";
-import { ago, fmtDay, fmtHM } from "@/lib/time";
-import { Chip, EmptyState, type Tone } from "@/components/ui/bits";
+import { ACTIVE_ORDER, money, nowOf, sessionUser, shopById, shopStatus, userById } from "@/lib/derive";
+import { ago, fmtHM } from "@/lib/time";
+import { Chip, EmptyState } from "@/components/ui/bits";
 import { EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
 import { Modal, showComingSoon, toast } from "@/components/ui/overlay";
 import { DemoQR, OrderStatusChip, OrderTracker, PickupCode, readReceipt } from "@/components/orders/bits";
-import { GarmentArt } from "@/components/fashion/GarmentArt";
+import { Rentals } from "@/components/orders/Rentals";
 
 export default function OrdersRoute() {
   return (
@@ -48,7 +48,7 @@ function OrdersPage() {
           My Rentals · {myRentals.length}
         </button>
       </div>
-      {tab === "food" ? <FoodOrders /> : <Rentals bookings={myRentals} />}
+      {tab === "food" ? <FoodOrders /> : <Rentals />}
     </div>
   );
 }
@@ -358,69 +358,5 @@ function PaymentBox({ order: o }: { order: FoodOrder }) {
         </p>
       )}
     </div>
-  );
-}
-
-// ---------------- Rentals ----------------
-
-const RENTAL_STATUS: Record<Booking["status"], { label: string; tone: Tone }> = {
-  pending: { label: "Pending", tone: "brand" },
-  confirmed: { label: "Confirmed", tone: "warn" },
-  active: { label: "Active", tone: "ok" },
-  return_pending: { label: "Return pending", tone: "warn" },
-  completed: { label: "Completed", tone: "ok" },
-  declined: { label: "Declined", tone: "bad" },
-  cancelled: { label: "Cancelled", tone: "muted" },
-  disputed: { label: "Disputed", tone: "bad" },
-};
-
-function Rentals({ bookings }: { bookings: Booking[] }) {
-  const s = useDemo();
-  const sorted = [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return (
-    <>
-      <p className="eyebrow mt-6">My rentals</p>
-      <h1 className="mt-1 text-[28px] font-semibold tracking-tight md:text-[34px]">Your rental bookings</h1>
-      <p className="mt-1 text-sm text-muted">Lenders confirm first. You pay the rental and deposit at pickup.</p>
-      <div className="mt-6 space-y-4">
-        {sorted.length ? (
-          sorted.map((b) => {
-            const item = s.items.find((i) => i.id === b.itemId);
-            const closet = closetById(s, b.closetId);
-            const st = RENTAL_STATUS[b.status];
-            return (
-              <Link key={b.id} href={item ? `/fashion/items/${item.id}` : "#"} className="card flex items-center gap-4 p-4 transition hover:-translate-y-0.5 md:p-5">
-                {item && <GarmentArt art={item.art} size={52} className="size-16 shrink-0 rounded-xl" />}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{item?.title ?? itemById(s, b.itemId)?.name}</p>
-                  <p className="truncate text-xs text-muted">
-                    {closet?.name} · #{b.id}
-                  </p>
-                  <p className="mt-1 text-sm text-ink-2">
-                    {fmtDay(b.start)} → {fmtDay(b.end)} · {b.days} day{b.days > 1 ? "s" : ""}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <Chip tone={st.tone}>{st.label}</Chip>
-                  <p className="mt-2 text-sm font-semibold">{money(b.rentalTotal + b.deposit)}</p>
-                  <p className="text-[11px] text-muted">incl. {money(b.deposit)} deposit</p>
-                </div>
-              </Link>
-            );
-          })
-        ) : (
-          <EmptyState
-            emoji="dress"
-            title="No rentals yet"
-            body="Find something for your next presentation or convo."
-            action={
-              <Link href="/fashion" className="btn-primary">
-                Browse outfits
-              </Link>
-            }
-          />
-        )}
-      </div>
-    </>
   );
 }

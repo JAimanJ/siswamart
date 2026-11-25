@@ -396,7 +396,7 @@ const items: RentalItem[] = [
     description: "French lace kurung, very popular for convocation day.",
     pricePerDay: 22, deposit: 50, pickupSpot: "Kolej Mawar lobby", art: { shape: "kurung", color: "#F1E6CF", bg: "#FAF8F4" },
     pastRentals: 1, popularity: 30, createdAt: at(-3 * D), measurements: kurungS,
-    blockedDates: ["2026-11-28"],
+    blockedDates: ["2026-12-05", "2026-12-06"],
   }),
   ri({
     id: "gold-songket-selendang", closetId: "closet-syahirah", title: "Gold Songket Selendang", category: "accessories",
