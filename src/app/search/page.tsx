@@ -121,7 +121,7 @@ function SearchPage() {
                 {closets.map((c) => {
                   const o = userById(s, c.ownerId)!;
                   return (
-                    <Link key={c.id} href="/fashion" className="card flex items-center gap-3 p-4">
+                    <Link key={c.id} href={`/fashion/lenders/${c.id}`} className="card flex items-center gap-3 p-4">
                       <Avatar name={o.name} color={o.avatarColor} size={40} />
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{c.name}</p>

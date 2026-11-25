@@ -17,13 +17,13 @@ const BUYER_TABS: Tab[] = [
 ];
 
 /** Bottom tab bar for phones (below 768px). Desktop uses the top nav instead. */
-export function MobileTabBar({ tabs = BUYER_TABS, accent = "text-brand" }: { tabs?: Tab[]; accent?: string }) {
+export function MobileTabBar({ tabs = BUYER_TABS, accent = "text-brand", until = "md" }: { tabs?: Tab[]; accent?: string; until?: "md" | "lg" }) {
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
   return (
     <>
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className={`fixed inset-x-0 bottom-0 z-50 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl ${until === "lg" ? "lg:hidden" : "md:hidden"}`}
         aria-label="Main"
       >
         <div className="grid grid-cols-5">

@@ -253,11 +253,15 @@ function Users() {
           <h2 className="font-semibold">All users · {s.users.length}</h2>
           <input className="input max-w-[260px] py-2" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search users" />
         </div>
-        <ul className="mt-4 divide-y divide-line">
-          {list.map((u) => (
-            <UserRow key={u.id} u={u} />
-          ))}
-        </ul>
+        {list.length ? (
+          <ul className="mt-4 divide-y divide-line">
+            {list.map((u) => (
+              <UserRow key={u.id} u={u} />
+            ))}
+          </ul>
+        ) : (
+          <p className="px-6 py-8 text-center text-sm text-muted">No users match “{q}”.</p>
+        )}
       </section>
     </div>
   );

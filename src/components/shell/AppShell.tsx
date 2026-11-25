@@ -3,7 +3,7 @@
 import { use, useEffect, type ReactNode } from "react";
 import { browser } from "react-dom";
 import { usePathname, useRouter } from "next/navigation";
-import { useDemo } from "@/lib/store";
+import { isStorageOk, useDemo } from "@/lib/store";
 import { sessionUser } from "@/lib/derive";
 import { OverlayRoot } from "@/components/ui/overlay";
 import { TopNav } from "./TopNav";
@@ -45,9 +45,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-dvh flex-col bg-[linear-gradient(180deg,#FFF0F5_0%,#FFF7FA_45%,#FFF1F6_100%)]">
         <SellerNav />
-        <main className="flex-1 pb-24 md:pb-0">{children}</main>
-        <Footer />
-        <MobileTabBar tabs={sellerMobileTabs(pathname)} accent="text-seller" />
+        <StorageWarning />
+        <main className="flex-1 pb-24 lg:pb-0">{children}</main>
+        <Footer seller />
+        <MobileTabBar tabs={sellerMobileTabs(pathname)} accent="text-seller" until="lg" />
         <OverlayRoot />
       </div>
     );
@@ -56,6 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <TopNav />
+      <StorageWarning />
       <main className="flex-1 pb-24 md:pb-0">{children}</main>
       <Footer />
       <MobileTabBar />
@@ -64,9 +66,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function Footer() {
+function Footer({ seller = false }: { seller?: boolean }) {
   return (
-    <footer className="mt-16 mb-20 md:mb-0">
+    <footer className={`mt-16 mb-20 ${seller ? "lg:mb-0" : "md:mb-0"}`}>
       <div className="container-x flex flex-col items-center justify-between gap-3 border-t border-line py-6 text-xs text-muted md:flex-row">
         <p>
           <span className="font-semibold text-ink-2">SiswaMart</span> by SiswaHub · UiTM Shah Alam · ENT600 prototype
@@ -77,5 +79,18 @@ function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** Shown when the browser refuses to save (private mode, storage full, blocked). */
+function StorageWarning() {
+  useDemo(); // re-render after each change, when the save result is known
+  if (isStorageOk()) return null;
+  return (
+    <div className="container-x mt-3">
+      <p className="rounded-xl border border-[#F3D9A4] bg-warn-bg px-4 py-2.5 text-sm text-warn" role="status">
+        This browser isn&apos;t saving demo data (private mode or storage full). Your changes last until you reload the page.
+      </p>
+    </div>
   );
 }

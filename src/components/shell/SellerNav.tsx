@@ -46,7 +46,7 @@ export function SellerNav() {
           <span className="rounded-full bg-[linear-gradient(110deg,#F472B6,#E8457E)] px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-[0_4px_12px_rgb(232_69_126/0.3)] md:px-4 md:text-xs">
             Seller Mode
           </span>
-          <nav className="ml-1 hidden items-center gap-0.5 rounded-2xl bg-seller-50 p-1 md:flex" aria-label="Seller">
+          <nav className="ml-1 hidden items-center gap-0.5 rounded-2xl bg-seller-50 p-1 lg:flex" aria-label="Seller">
             {tabs.map((t) => {
               const active = isTabActive(t, pathname);
               return (

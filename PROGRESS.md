@@ -12,7 +12,8 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Renter (fashion) | 13–19 | Done | `Renter flow` |
 | Lender (closet) | 24–27 | Done | `Lender closet` |
 | Verification + admin | 28–31 | Done | `Verification + admin` |
-| Phase 3 polish (375px, empty states, Coming soon) | all | Next | |
+| Phase 3 polish (375px, empty states, Coming soon) | all | Done | `Phase 3 polish` |
+| Phase 4 (README walkthrough, Vercel deploy) | – | Waiting for Aiman | |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs (Sales and Chats show *Soon*).
@@ -51,6 +52,60 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - **Admin** (`/admin`, open to every account as "demo access"): 7 stat cards; **Applications** (Open / Approved / Rejected / All, verification warning, detail grid, note required for Reject / Ask for more info, **Approve** unlocks the role and creates the shop or closet; for food shops the sample items become menu items); **Users** (manual location reviews approve/reject, all users with roles + verification, reset verification); **Zones** (toggle zones, add a zone, allowed email domains, location expiry days). Policy, Listings, Disputes, Reports, Categories = Coming soon.
 - **Profile**: display/full name, phone, college/block/room, roles, verification, quick links to apply.
 
+### Phase 3 polish
+- **Responsive audit** (script visits every route as Shaza, Kak Lin, Aisyah and Balqis): no sideways scrolling and no broken images at **375, 768, 1024 and 1280 px**. Seller Mode switches to the bottom tab bar below 1024 px (the pink tab row didn't fit at tablet width).
+- **Empty states** on every list (orders, rentals, search, browse, lenders, menu, seller board columns, items, closet to-do, bookings, listings, fittings, admin applications and users).
+- **Error handling**: page error screen with *Try again* and *Reset demo data*; root fallback if the app shell itself fails; banner when the browser can't save (private mode / storage full); broken or old saved data falls back to the seed (data version bumped to 2, so old browsers get the new seed).
+- **Coming soon** labels for everything not built (see table). Added a "More ways to order" section for Kongsi Order and Quick Print, which had no label before.
+- **Prototype · demo data** badge in the footer and profile menu.
+- Regression: all flow scripts (buyer food, seller, renter, lender, verification/admin, reset, storage failure) pass with no console errors.
+
+## Feature status (43 functions from the report)
+
+| # | Feature | Status | Notes |
+|---|---|---|---|
+| 1 | Registration / login / logout | Built | Demo accounts + any email with demo code `246810`; password `demo1234` |
+| 2 | Student verification | Built (mocked) | Email OTP + campus-zone check, both mocked; manual review; dev test panel |
+| 3 | Profile management | Built | Name, phone, college/block/room |
+| 4 | Homepage & navigation | Built | Hub, Food & Services / Fashion Rental tabs, mobile tab bar |
+| 5 | Role switching | Built | Buyer / Food seller / Lender / Admin on one profile + demo account switcher |
+| 6 | Seller / lender application | Built | Approval creates the shop or closet |
+| 7 | Search & filters | Built | Global search, food quick filters, fashion filters |
+| 8 | Fashion browsing by category / lender | Built | |
+| 9 | Lender profile & collection | Built | Save lender |
+| 10 | Availability calendar | Built | Booked / blocked / pending, lender can block dates |
+| 11 | Rental booking management | Built | Pending → Confirmed → Active → Return pending → Completed |
+| 15 | Rental price + deposit calculation | Built | days × price + refundable deposit |
+| 17 | Food & services marketplace | Built | |
+| 18 | Food product details | Partial | Menu cards show price, stock, add-ons; no separate item page |
+| 19 | Open/closed status & hours | Built | Hours past midnight, demo clock |
+| 20 | Busy & holiday mode | Built | Pause 15/30 min, order limit, holiday message + return date |
+| 21 | Stock management | Built | Stock reserved on accept; sold out; hide items |
+| 22 | Cart | Built | One shop per order request |
+| 23 | Ordering + pickup / COD + preferred time | Built | |
+| 27 | Checkout & payment | Built (demo) | Demo QR (marked not real) + local receipt preview; seller confirms |
+| 28 | Order & booking tracking + pickup code | Built | 4-digit code completes the order |
+| 31 | Seller / lender dashboard | Built | |
+| 32 | Listing management | Built | Menu items and rental listings: add / edit / remove / pause / duplicate |
+| 33 | Rental request approval | Built | Clash detection |
+| 34 | Food order management | Built | Orders board |
+| 41–43 | Admin dashboard, moderation, application review & verification settings | Partial | Applications, Users (manual reviews), Zones + settings built; Policy, Listings, Disputes, Reports, Categories = Coming soon (as agreed) |
+| 16 | Rental return management | Built | Condition, late days, deposit refund |
+| 25 | Pre-order batches | Partial | Buyers reserve a slot; seller-side batch management not built |
+| 29 | Wishlist & favourites | Partial | Save outfits and lenders; saved list page = Coming soon |
+| 30 | Follow shops & announcements | Partial | Follow works; followers notified of holiday mode; announcements = Coming soon |
+| 35 | Sales report (7-day) | Coming soon | Today's sales card only |
+| 36 | Transaction history | Partial | My Orders / My Rentals history; no separate page |
+| 38 | Notifications (in-app) | Built | Every order and booking step |
+| 39 | Ratings & reviews | Partial | Seeded reviews shown; rating a new order/rental = Coming soon |
+| 14 | Outfit / accessory recommendations | Built | "Complete the look", same-occasion rule |
+| 12 | Try Before Rent | Partial | Lender answers seeded fitting requests; renter request = Coming soon |
+| 24 | Kongsi Order | Coming soon | |
+| 26 | Quick Print / price compare | Coming soon | |
+| 37 | In-app messaging | Coming soon | All Message buttons and Chats tabs |
+| 40 | Reporting & disputes | Coming soon | Seeded dispute shows as Disputed; admin tab Coming soon |
+| 13 | AI virtual try-on | Future | Label only |
+
 ## Decisions (picked closest to the screenshots)
 
 1. Folder is `VSCODE/siswamart` (the original folder could not be renamed while the session ran inside it; it is empty and can be deleted).
@@ -84,6 +139,9 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 29. Students can apply for a role before verifying (screenshot 31 shows an unverified applicant); admins see a red warning and decide.
 30. Approved food shops start **OFF** with default hours Sun–Thu 9:00–11:30 PM so the new seller sets up first.
 31. Admin panel is reachable from every account's profile menu, labelled "Admin panel (demo)" as in screenshot 20; the Admin demo account also has the Admin role in the role switcher.
+32. Seller Mode uses the bottom tab bar below 1024 px (buyer side switches at 768 px) because the six seller tabs don't fit at tablet width.
+33. Stored data version bumped to 2 after seed changes; browsers with older data quietly get the new seed (and are logged out once).
+34. Kongsi Order and Quick Print get labelled "Coming soon" cards on the food page so every P2 feature is visible somewhere.
 
 ## Known bugs & limitations
 
@@ -93,3 +151,8 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - Orders to shops whose owner isn't a demo account (e.g. Ramen Malam by Aina) can only be accepted by logging in as that owner (`aina@student.uitm.edu.my` / `demo1234`). The walkthrough uses Nasi Goreng Kak Lin.
 - Rentals from closets whose owner isn't a demo account (e.g. Syahirah's Ivory Lace) can only be confirmed by logging in as that owner. The walkthrough uses Aisyah's items.
 - Toasts appear at the top of the screen and can briefly cover the nav.
+- The demo clock keeps running: after ~3 h of continuous testing late-night shops start closing (Ramen at 11:59 PM). Reloading after 3 h away resets the clock to 8:45 PM.
+- Admin panel has no access control (anyone can open it); it's labelled "demo access". Real admin roles need a server (Supabase).
+- Nested dialogs both close on Escape.
+- Approved new sellers' shops start OFF and need a menu check before going live.
+- `npx tsc` can report stale route types if the dev server's `.next/dev/types` is older than a build; running `npm run build` first fixes it (no effect on the app).

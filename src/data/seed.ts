@@ -10,7 +10,7 @@ import type {
 } from "./types";
 import { DEMO_ANCHOR, addMinutes } from "@/lib/time";
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 export const DEMO_PASSWORD = "demo1234";
 
 /** Minutes relative to the demo anchor (Wed 25 Nov 2026, 8:45 PM). */
