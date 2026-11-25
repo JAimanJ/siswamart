@@ -1,0 +1,352 @@
+// SiswaMart demo data model. Everything lives in the browser (see src/lib/store.ts).
+
+export type CollegeId = "melati" | "mawar" | "perindu";
+export type Role = "buyer" | "food_seller" | "lender" | "admin";
+
+export interface College {
+  id: CollegeId;
+  name: string; // "Kolej Melati"
+  short: string; // "Melati"
+  blocks: string[]; // ["3A", "3B", ...]
+}
+
+export interface Verification {
+  email: "none" | "code_sent" | "verified";
+  verifiedEmail?: string;
+  location: "none" | "inside" | "outside";
+  manualReview?: "pending" | "approved" | "rejected";
+  manualReason?: string;
+  checkedAt?: string;
+  expiresAt?: string;
+  zoneId?: string; // never coordinates
+}
+
+export interface User {
+  id: string;
+  name: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  college: CollegeId;
+  block: string;
+  room?: string;
+  avatarColor: string;
+  roles: Role[];
+  verification: Verification;
+  shopIds: string[];
+  closetId?: string;
+  followingShopIds: string[];
+  savedItemIds: string[];
+  savedLenderIds: string[];
+  joinedAt: string;
+  isDemo?: boolean;
+}
+
+export type ShopKind = "food" | "drinks" | "services" | "dessert" | "kuih" | "frozen";
+
+export interface Shop {
+  id: string;
+  ownerId: string;
+  name: string;
+  emoji: string; // key in EMOJI map
+  kind: ShopKind;
+  college: CollegeId;
+  block: string;
+  pickupPoint: string; // e.g. "4A-02-15"
+  description: string;
+  verified: boolean;
+  banner: { tag: string; headline: string; sub: string; tint: string };
+  cardLine: string; // short line shown on Open Now cards
+  hours: { days: number[]; open: string; close: string }; // "HH:mm", close may pass midnight
+  isOn: boolean;
+  busyUntil?: string;
+  orderLimit: number | null;
+  holiday?: { message: string; backOn: string };
+  prepTime: string;
+  codFee: number;
+  payments: ("cash" | "duitnow")[];
+  rating: number;
+  reviewCount: number;
+  createdAt: string;
+}
+
+export interface AddOn {
+  id: string;
+  name: string;
+  price: number;
+}
+
+export interface MenuItem {
+  id: string;
+  shopId: string;
+  name: string;
+  emoji: string;
+  tint: string;
+  price: number;
+  unit?: string; // "/page"
+  stock: number | null; // null = unlimited (services)
+  available: boolean;
+  addOns: AddOn[];
+  description?: string;
+}
+
+export interface OrderLine {
+  itemId: string;
+  qty: number;
+  addOnIds: string[];
+}
+
+export type OrderStatus =
+  | "requested"
+  | "accepted"
+  | "preparing"
+  | "ready"
+  | "completed"
+  | "declined"
+  | "cancelled";
+
+export interface FoodOrder {
+  id: string; // "SM3595"
+  buyerId: string;
+  shopId: string;
+  lines: (OrderLine & { name: string; unitPrice: number; addOnNames: string[] })[];
+  note?: string;
+  method: "pickup" | "cod";
+  codBlock?: string;
+  preferredTime: string; // "21:30"
+  subtotal: number;
+  fee: number;
+  total: number;
+  status: OrderStatus;
+  pickupCode: string;
+  payment: {
+    method: "duitnow" | "cash";
+    status: "unpaid" | "paid";
+    receiptThumb?: string;
+  };
+  declineReason?: string;
+  history: { status: OrderStatus; at: string }[];
+  createdAt: string;
+}
+
+export interface Cart {
+  shopId: string;
+  lines: OrderLine[];
+  note: string;
+  method: "pickup" | "cod";
+  preferredTime: string;
+  payment: "duitnow" | "cash";
+}
+
+export interface PreorderBatch {
+  id: string;
+  shopId: string;
+  title: string;
+  emoji: string;
+  priceFrom: number;
+  deliveryAt: string;
+  cutoffAt: string;
+  slots: number;
+  slotsTaken: number;
+  reservedBy: string[];
+}
+
+export interface Promo {
+  id: string;
+  shopId?: string;
+  tag: string;
+  title: string;
+  sub: string;
+  meta: string;
+  cta: string;
+  priceLabel?: string;
+  price?: string;
+  gradient: string; // css background
+  href: string;
+}
+
+export interface Closet {
+  id: string;
+  ownerId: string;
+  name: string;
+  college: CollegeId;
+  pickupSpot: string;
+  bio: string;
+  rating: number;
+  reviewCount: number;
+  createdAt: string;
+}
+
+export type CategoryId =
+  | "hijabs"
+  | "tops"
+  | "bottoms"
+  | "dresses"
+  | "baju-kurung"
+  | "baju-kebaya"
+  | "blazers"
+  | "shoes"
+  | "bags"
+  | "accessories";
+
+export type OccasionId =
+  | "class"
+  | "presentations"
+  | "faculty-events"
+  | "formal-events"
+  | "convocation"
+  | "pre-convo"
+  | "casual";
+
+export type GarmentShape =
+  | "hijab"
+  | "kebaya"
+  | "kurung"
+  | "dress"
+  | "blazer"
+  | "top"
+  | "skirt"
+  | "heels"
+  | "bag"
+  | "ring"
+  | "selendang"
+  | "brooch";
+
+export interface RentalItem {
+  id: string;
+  closetId: string;
+  title: string;
+  category: CategoryId;
+  occasions: OccasionId[];
+  size: string;
+  measurements: { label: string; value: string }[];
+  colour: string;
+  condition: string;
+  description: string;
+  pricePerDay: number;
+  deposit: number;
+  minDays: number;
+  maxDays: number;
+  pickupSpot: string;
+  pickupTime: string; // "12:00"
+  returnTime: string; // "20:00"
+  cleaning: string;
+  lateFeePerDay: number;
+  damagePolicy: string;
+  art: { shape: GarmentShape; color: string; bg: string };
+  status: "active" | "paused";
+  blockedDates: string[]; // "2026-11-28"
+  pastRentals: number;
+  popularity: number;
+  createdAt: string;
+}
+
+export type BookingStatus =
+  | "pending"
+  | "confirmed"
+  | "active"
+  | "return_pending"
+  | "completed"
+  | "declined"
+  | "cancelled"
+  | "disputed";
+
+export interface Booking {
+  id: string; // "RT2014"
+  itemId: string;
+  renterId: string;
+  closetId: string;
+  start: string; // "2026-11-28"
+  end: string;
+  days: number;
+  rentalTotal: number;
+  deposit: number;
+  status: BookingStatus;
+  rentalPaid: boolean;
+  depositStatus: "not_collected" | "held" | "refunded" | "partial_refund";
+  returnCheck?: { condition: string; lateDays: number; deduction: number; note?: string };
+  note?: string;
+  createdAt: string;
+}
+
+export interface FittingRequest {
+  id: string;
+  itemId: string;
+  renterId: string;
+  at: string;
+  place: string;
+  status: "pending" | "accepted" | "reschedule";
+}
+
+export interface RoleApplication {
+  id: string; // "TK-1028"
+  userId: string;
+  role: "food_seller" | "lender";
+  shopName: string;
+  category: string;
+  whatTheySell: string;
+  pickupBlock: string;
+  sampleItems: string;
+  hours: string;
+  payment: string;
+  foodHandlerDeclaration: boolean;
+  status: "submitted" | "needs_info" | "approved" | "rejected";
+  adminNote?: string;
+  createdAt: string;
+}
+
+export interface AppNotification {
+  id: string;
+  userId: string;
+  text: string;
+  href?: string;
+  emoji: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface Review {
+  id: string;
+  targetType: "shop" | "closet";
+  targetId: string;
+  authorId: string;
+  rating: number;
+  text: string;
+  createdAt: string;
+}
+
+export interface Zone {
+  id: string;
+  name: string;
+  type: "campus" | "college" | "nearby";
+  active: boolean;
+}
+
+export interface AdminSettings {
+  allowedDomains: string[];
+  zones: Zone[];
+  locationExpiryDays: number;
+}
+
+export interface DemoState {
+  version: number;
+  clock: { anchor: string; startedAt: number; mode: "demo" | "real" };
+  session: { userId: string; activeRole: Role } | null;
+  location: Record<string, { college: CollegeId; block: string }>; // per user browsing location
+  users: User[];
+  shops: Shop[];
+  menuItems: MenuItem[];
+  orders: FoodOrder[];
+  carts: Record<string, Cart | undefined>; // userId -> cart
+  batches: PreorderBatch[];
+  promos: Promo[];
+  closets: Closet[];
+  items: RentalItem[];
+  bookings: Booking[];
+  fittings: FittingRequest[];
+  applications: RoleApplication[];
+  notifications: AppNotification[];
+  reviews: Review[];
+  settings: AdminSettings;
+  counters: { order: number; booking: number; application: number };
+}
