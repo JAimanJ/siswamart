@@ -10,8 +10,8 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Phase 1 foundation + buyer food flow | 01–12 | Done | `Phase 1 + buyer food flow` |
 | Seller side | 21–23 | Done | `Seller side` |
 | Renter (fashion) | 13–19 | Done | `Renter flow` |
-| Lender (closet) | 24–27 | Next | |
-| Verification + admin | 28–31 | Planned | |
+| Lender (closet) | 24–27 | Done | `Lender closet` |
+| Verification + admin | 28–31 | Next | |
 | Phase 3 polish (375px, empty states, Coming soon) | all | Planned | |
 
 ### Seller side (21–23)
@@ -34,6 +34,15 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - **Listing**: illustration, status, condition, occasion tags, size & measurements, lender card, rental terms (screen 18), booking calendar (screen 19) with Available / Booked / Blocked / Pending states, min–max days, price × days + refundable deposit = total, note to lender, **Send booking request**.
   Unverified users see "Verify to rent" instead. Request fitting = Coming soon (P2). Complete the look = same-occasion rule (P2, built because it's one function).
 - **My Rentals** (My Orders → My Rentals): Current / Past, 5-step tracker (Requested → Confirmed → Picked up → Returned → Completed), next-step text, cancel booking.
+
+### Lender (24–27)
+- Closet bar (closet name, college, active listings, **+ Open a shop** / My shop, *Demo seller* tag, Switch to Buyer Mode), Today chips (rental + fitting requests), closet header with **View public profile** and **+ Add Rental Item**.
+- **Overview**: Requests to answer, Pickups in 7 days, Out with renters (late count), Earned this month; **To do** sorted by urgency (requests with clash warning, fittings, pickups, returns due, return checks); **This week** 7-day strip (Pickup / Return / Out with renter / Fitting).
+- **Bookings**: Pending · Confirmed · Active · Completed · Cancelled · Disputed. Accept (blocked when dates clash with a confirmed booking or a blocked day), Decline with reason, **Mark picked up** (rental paid, deposit held), **Mark returned** → **Return check** (condition, late days × RM5, damage) → deposit refund or partial refund → Completed. Renter is notified at each step and sees the refund in My Rentals.
+- **Listings**: All / Active / Rented out / Paused table with price, requests, status, next booking, earned; **Edit**, **Dates** (tap to block/unblock days on the calendar), **Duplicate** (as a paused copy), **Pause/Resume**, add/remove listing form (category, size, condition, occasions, price, deposit, min/max days, pickup spot, measurements, illustration colour).
+- **Fittings**: answer seeded Try Before Rent requests (Accept / Other time). Renters can't create new ones yet (P2).
+- **Chats**: Coming soon (P2).
+- Modals and sheets now render in a portal, so dialogs opened from dropdowns (e.g. Reset demo data) work with a real mouse click.
 
 ## Decisions (picked closest to the screenshots)
 
@@ -58,6 +67,12 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 19. Payment for rentals happens at pickup (rental + deposit, cash or DuitNow); no in-app payment step, like food.
 20. Desktop listing page keeps the screenshots' single-column stack of cards rather than a side booking panel.
 21. "Available" on outfit cards means not out with a renter today; future bookings show on the calendar.
+22. "Active" bookings tab also lists **Return pending** items (the screenshot has no separate tab), with a chip.
+23. Return check is built (feature 16, P1) because the handoff's P0 flow needs Active → Return Pending → Completed; late fee defaults to RM5/day from the deposit.
+24. A lender whose verification lapsed can still see the closet but can't add listings (banner links to /verify).
+25. Duplicated listings start **paused** so a lender can edit before renters see the copy.
+26. Removing a listing is blocked while it has open bookings (pause instead).
+27. "Earned this month" = rental totals of bookings completed this month (deposits excluded).
 
 ## Known bugs & limitations
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { Emoji } from "./Emoji";
 
@@ -110,8 +111,8 @@ export function Modal({
 }) {
   useEscape(open, onClose);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
+  return createPortal(
+    <div data-overlay="" className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
       <div className="anim-fade absolute inset-0 bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <div
         role="dialog"
@@ -128,7 +129,8 @@ export function Modal({
         </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -146,8 +148,8 @@ export function Sheet({
 }) {
   useEscape(open, onClose);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[70]">
+  return createPortal(
+    <div data-overlay="" className="fixed inset-0 z-[70]">
       <div className="anim-fade absolute inset-0 bg-[#2b2a45]/35 backdrop-blur-[1.5px]" onClick={onClose} />
       <div
         role="dialog"
@@ -157,7 +159,8 @@ export function Sheet({
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
