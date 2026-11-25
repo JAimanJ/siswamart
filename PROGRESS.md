@@ -11,8 +11,8 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Seller side | 21–23 | Done | `Seller side` |
 | Renter (fashion) | 13–19 | Done | `Renter flow` |
 | Lender (closet) | 24–27 | Done | `Lender closet` |
-| Verification + admin | 28–31 | Next | |
-| Phase 3 polish (375px, empty states, Coming soon) | all | Planned | |
+| Verification + admin | 28–31 | Done | `Verification + admin` |
+| Phase 3 polish (375px, empty states, Coming soon) | all | Next | |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs (Sales and Chats show *Soon*).
@@ -44,6 +44,13 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - **Chats**: Coming soon (P2).
 - Modals and sheets now render in a portal, so dialogs opened from dropdowns (e.g. Reset demo data) work with a real mouse click.
 
+### Verification + admin (28–31), applications, profile
+- **Student verification**: 4 status cards; **Step 1** student email (domain must be in the admin's allowed list) → demo code `246810`; **Step 2** location eligibility, mocked: "Check my location" waits 1.2 s and returns Inside/Outside (you pick the next result), saves only zone + result + time + expiry (30 days by default), never coordinates; **Can't verify location?** → manual review request.
+- **Developer test panel** (screen 29): one tap to Verified / Outside / Expired / Manual review pending / Approved / Back to unverified.
+- **Apply** (`/apply/food-seller`, `/apply/lender`): shop/closet name, category, what you sell, pickup, sample items with prices, hours or availability, payment, food handler declaration (required for food). Pending state with withdraw; "needs more info" and "rejected" notes with resubmit.
+- **Admin** (`/admin`, open to every account as "demo access"): 7 stat cards; **Applications** (Open / Approved / Rejected / All, verification warning, detail grid, note required for Reject / Ask for more info, **Approve** unlocks the role and creates the shop or closet; for food shops the sample items become menu items); **Users** (manual location reviews approve/reject, all users with roles + verification, reset verification); **Zones** (toggle zones, add a zone, allowed email domains, location expiry days). Policy, Listings, Disputes, Reports, Categories = Coming soon.
+- **Profile**: display/full name, phone, college/block/room, roles, verification, quick links to apply.
+
 ## Decisions (picked closest to the screenshots)
 
 1. Folder is `VSCODE/siswamart` (the original folder could not be renamed while the session ran inside it; it is empty and can be deleted).
@@ -73,6 +80,10 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 25. Duplicated listings start **paused** so a lender can edit before renters see the copy.
 26. Removing a listing is blocked while it has open bookings (pause instead).
 27. "Earned this month" = rental totals of bookings completed this month (deposits excluded).
+28. Location check is fully mocked: the browser's real geolocation is never requested (handoff: OTP and location mocked). A small "Demo result of the next check" switch picks Inside/Outside.
+29. Students can apply for a role before verifying (screenshot 31 shows an unverified applicant); admins see a red warning and decide.
+30. Approved food shops start **OFF** with default hours Sun–Thu 9:00–11:30 PM so the new seller sets up first.
+31. Admin panel is reachable from every account's profile menu, labelled "Admin panel (demo)" as in screenshot 20; the Admin demo account also has the Admin role in the role switcher.
 
 ## Known bugs & limitations
 
