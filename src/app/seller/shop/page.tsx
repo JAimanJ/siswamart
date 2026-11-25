@@ -1,0 +1,191 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { Shop } from "@/data/types";
+import { useDemo } from "@/lib/store";
+import { myShopOf, updateShop } from "@/lib/seller-actions";
+import { WEEKDAYS } from "@/lib/time";
+import { ShopCard } from "@/components/food/cards";
+import { Emoji } from "@/components/ui/Emoji";
+import { toast } from "@/components/ui/overlay";
+import { FOOD_EMOJI } from "@/data/catalog";
+
+export default function SellerShopSettings() {
+  const s = useDemo();
+  const shop = myShopOf(s)!;
+  return <ShopForm key={shop.id} shop={shop} />;
+}
+
+function ShopForm({ shop }: { shop: Shop }) {
+  const [f, setF] = useState(() => structuredClone(shop));
+  const [error, setError] = useState("");
+  const set = (patch: Partial<Shop>) => setF((x) => ({ ...x, ...patch }));
+  const dirty = JSON.stringify(f) !== JSON.stringify(shop);
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!f.name.trim()) return setError("Your shop needs a name.");
+    if (!f.hours.days.length) return setError("Pick at least one opening day.");
+    if (f.hours.open === f.hours.close) return setError("Opening and closing times can't be the same.");
+    if (!f.payments.length) return setError("Accept at least one payment method.");
+    if (!Number.isFinite(f.codFee) || f.codFee < 0 || f.codFee > 10) return setError("COD fee should be between RM0 and RM10.");
+    setError("");
+    updateShop({
+      name: f.name.trim(),
+      emoji: f.emoji,
+      description: f.description.trim(),
+      pickupPoint: f.pickupPoint.trim(),
+      prepTime: f.prepTime.trim(),
+      codFee: f.codFee,
+      payments: f.payments,
+      hours: f.hours,
+      banner: f.banner,
+      cardLine: f.cardLine.trim() || f.banner.headline,
+    });
+    toast("Shop details saved");
+  };
+
+  return (
+    <div className="container-x mt-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow text-seller">My shop</p>
+          <h1 className="mt-1 text-[26px] font-semibold tracking-tight md:text-[34px]">Shop details & hours</h1>
+          <p className="mt-1 text-sm text-muted">What buyers see on your shop page and cards.</p>
+        </div>
+        <Link href={`/food/shops/${shop.id}`} className="btn-white">
+          View public page
+        </Link>
+      </div>
+
+      <form onSubmit={save} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]" noValidate>
+        <div className="card space-y-5 p-5 md:p-7">
+          <Field label="Shop name">
+            <input className="input" maxLength={40} value={f.name} onChange={(e) => set({ name: e.target.value })} />
+          </Field>
+          <Field label="Icon">
+            <div className="flex flex-wrap gap-1">
+              {FOOD_EMOJI.slice(0, 22).map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  onClick={() => set({ emoji: e })}
+                  aria-label={e}
+                  aria-pressed={f.emoji === e}
+                  className={`grid size-10 place-items-center rounded-lg ${f.emoji === e ? "bg-seller-100 ring-2 ring-seller" : "hover:bg-page"}`}
+                >
+                  <Emoji name={e} size={24} />
+                </button>
+              ))}
+            </div>
+          </Field>
+          <Field label="Description">
+            <textarea className="input resize-none" rows={3} maxLength={220} value={f.description} onChange={(e) => set({ description: e.target.value })} />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Banner tag">
+              <input className="input" maxLength={20} value={f.banner.tag} onChange={(e) => set({ banner: { ...f.banner, tag: e.target.value } })} />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Banner headline">
+                <input className="input" maxLength={40} value={f.banner.headline} onChange={(e) => set({ banner: { ...f.banner, headline: e.target.value } })} />
+              </Field>
+            </div>
+          </div>
+          <Field label="Banner line (small)">
+            <input className="input" maxLength={50} value={f.banner.sub} onChange={(e) => set({ banner: { ...f.banner, sub: e.target.value } })} />
+          </Field>
+          <Field label="Line on shop cards">
+            <input className="input" maxLength={34} value={f.cardLine} onChange={(e) => set({ cardLine: e.target.value })} />
+          </Field>
+
+          <div className="border-t border-line pt-5">
+            <p className="font-semibold">Operating hours</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {WEEKDAYS.map((d, i) => {
+                const on = f.hours.days.includes(i);
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => set({ hours: { ...f.hours, days: on ? f.hours.days.filter((x) => x !== i) : [...f.hours.days, i].sort() } })}
+                    className={`w-12 rounded-full py-2 text-sm font-medium ${on ? "bg-seller text-white" : "border border-line bg-white"}`}
+                  >
+                    {d}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-3 grid max-w-sm grid-cols-2 gap-3">
+              <Field label="Opens">
+                <input type="time" className="input" value={f.hours.open} onChange={(e) => set({ hours: { ...f.hours, open: e.target.value } })} />
+              </Field>
+              <Field label="Closes">
+                <input type="time" className="input" value={f.hours.close} onChange={(e) => set({ hours: { ...f.hours, close: e.target.value } })} />
+              </Field>
+            </div>
+            <p className="mt-2 text-xs text-muted">Closing earlier than opening means you close after midnight (buka lewat).</p>
+          </div>
+
+          <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
+            <Field label="Pickup point">
+              <input className="input" maxLength={16} value={f.pickupPoint} onChange={(e) => set({ pickupPoint: e.target.value })} />
+            </Field>
+            <Field label="Ready in">
+              <input className="input" maxLength={16} value={f.prepTime} onChange={(e) => set({ prepTime: e.target.value })} />
+            </Field>
+            <Field label="COD fee (RM)">
+              <input className="input" inputMode="decimal" value={f.codFee} onChange={(e) => set({ codFee: Number(e.target.value.replace(/[^\d.]/g, "")) || 0 })} />
+            </Field>
+          </div>
+          <Field label="Payment">
+            <div className="flex gap-4">
+              {(["duitnow", "cash"] as const).map((p) => (
+                <label key={p} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-[#E8457E]"
+                    checked={f.payments.includes(p)}
+                    onChange={(e) => set({ payments: e.target.checked ? [...f.payments, p] : f.payments.filter((x) => x !== p) })}
+                  />
+                  {p === "duitnow" ? "DuitNow QR" : "Cash"}
+                </label>
+              ))}
+            </div>
+          </Field>
+          {error && (
+            <p className="rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button type="submit" className="btn-seller" disabled={!dirty}>
+              Save changes
+            </button>
+            {dirty && (
+              <button type="button" className="btn-white" onClick={() => setF(structuredClone(shop))}>
+                Discard
+              </button>
+            )}
+          </div>
+        </div>
+
+        <aside className="lg:sticky lg:top-28 lg:self-start">
+          <p className="mb-3 text-sm font-semibold text-muted">Live card preview (saved version)</p>
+          <ShopCard shop={shop} />
+        </aside>
+      </form>
+    </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-sm font-semibold">{label}</p>
+      {children}
+    </div>
+  );
+}

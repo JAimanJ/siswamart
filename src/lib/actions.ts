@@ -7,14 +7,14 @@ import { update } from "./store";
 import { itemById, nowOf, shopById, shopStatus, unitPrice } from "./derive";
 import { toNaive } from "./time";
 
-const stamp = (s: DemoState) => toNaive(nowOf(s));
-const uid = () => Math.random().toString(36).slice(2, 9);
+export const stamp = (s: DemoState) => toNaive(nowOf(s));
+export const uid = () => Math.random().toString(36).slice(2, 9);
 
-function notify(s: DemoState, userId: string, text: string, emoji: string, href?: string) {
+export function notify(s: DemoState, userId: string, text: string, emoji: string, href?: string) {
   s.notifications.unshift({ id: `n-${uid()}`, userId, text, emoji, href, read: false, createdAt: stamp(s) });
 }
 
-function me(s: DemoState): User {
+export function me(s: DemoState): User {
   const u = s.users.find((x) => x.id === s.session?.userId);
   if (!u) throw new Error("Not logged in");
   return u;

@@ -331,7 +331,7 @@ export interface AdminSettings {
 export interface DemoState {
   version: number;
   clock: { anchor: string; startedAt: number; mode: "demo" | "real" };
-  session: { userId: string; activeRole: Role } | null;
+  session: { userId: string; activeRole: Role; shopId?: string } | null;
   location: Record<string, { college: CollegeId; block: string }>; // per user browsing location
   users: User[];
   shops: Shop[];

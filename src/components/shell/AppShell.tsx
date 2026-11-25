@@ -7,6 +7,7 @@ import { useDemo } from "@/lib/store";
 import { sessionUser } from "@/lib/derive";
 import { OverlayRoot } from "@/components/ui/overlay";
 import { TopNav } from "./TopNav";
+import { SellerNav, sellerMobileTabs } from "./SellerNav";
 import { MobileTabBar } from "./MobileTabBar";
 import { PrototypeBadge, ROLE_HOME } from "./menus";
 import { Splash } from "./Splash";
@@ -38,6 +39,19 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
   if (!user) return <Splash />;
+
+  const seller = pathname.startsWith("/seller") || pathname.startsWith("/closet");
+  if (seller) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-[linear-gradient(180deg,#FFF0F5_0%,#FFF7FA_45%,#FFF1F6_100%)]">
+        <SellerNav />
+        <main className="flex-1 pb-24 md:pb-0">{children}</main>
+        <Footer />
+        <MobileTabBar tabs={sellerMobileTabs(pathname)} accent="text-seller" />
+        <OverlayRoot />
+      </div>
+    );
+  }
 
   return (
     <>

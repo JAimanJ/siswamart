@@ -224,7 +224,7 @@ const shops: Shop[] = [
     id: "nasi-kaklin",
     ownerId: "lin",
     name: "Nasi Goreng Kak Lin",
-    emoji: "fried-rice",
+    emoji: "curry",
     kind: "food",
     college: "melati",
     block: "3A",
@@ -326,8 +326,8 @@ const menuItems: MenuItem[] = [
   mi({ id: "binding", shopId: "print-hana", name: "Comb Binding", emoji: "paperclip", tint: "#E3F5EA", price: 3, stock: null, addOns: [{ id: "clear-cover", name: "Clear cover", price: 1 }] }),
   mi({ id: "scan-pdf", shopId: "print-hana", name: "Scan to PDF", emoji: "memo", tint: "#E3F0FD", price: 0.2, unit: "/page", stock: null }),
   // Nasi Goreng Kak Lin
-  mi({ id: "nasi-goreng", shopId: "nasi-kaklin", name: "Nasi Goreng", emoji: "fried-rice", tint: "#FDEBD3", price: 3, stock: 15, addOns: [{ id: "add-egg", name: "Add egg", price: 1 }, { id: "sambal", name: "Extra sambal", price: 0.5 }] }),
-  mi({ id: "ng-kampung", shopId: "nasi-kaklin", name: "Nasi Goreng Kampung", emoji: "curry", tint: "#E3F5EA", price: 5, stock: 12, addOns: [{ id: "add-egg", name: "Add egg", price: 1 }] }),
+  mi({ id: "nasi-goreng", shopId: "nasi-kaklin", name: "Nasi Goreng", emoji: "curry", tint: "#FDEBD3", price: 3, stock: 15, addOns: [{ id: "add-egg", name: "Add egg", price: 1 }, { id: "sambal", name: "Extra sambal", price: 0.5 }] }),
+  mi({ id: "ng-kampung", shopId: "nasi-kaklin", name: "Nasi Goreng Kampung", emoji: "fried-rice", tint: "#E3F5EA", price: 5, stock: 12, addOns: [{ id: "add-egg", name: "Add egg", price: 1 }] }),
   mi({ id: "ng-pattaya", shopId: "nasi-kaklin", name: "Nasi Goreng Pattaya", emoji: "egg", tint: "#FBF3DC", price: 6, stock: 8 }),
   mi({ id: "mee-goreng", shopId: "nasi-kaklin", name: "Mee Goreng", emoji: "noodles", tint: "#FCE4EC", price: 4.5, stock: 10, addOns: [{ id: "add-egg", name: "Add egg", price: 1 }] }),
   // Dessert On The Go by Mira

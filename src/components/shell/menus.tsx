@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { CollegeId, Role } from "@/data/types";
-import { COLLEGES } from "@/data/seed";
+import { COLLEGES, DEMO_ACCOUNTS } from "@/data/seed";
 import { useDemo, resetDemo } from "@/lib/store";
-import { logout, markAllRead, setBrowsingLocation, switchRole } from "@/lib/actions";
+import { login, logout, markAllRead, setBrowsingLocation, switchRole } from "@/lib/actions";
 import { college, locationOf, nowOf, sessionUser, unreadCount, verifyState } from "@/lib/derive";
 import { ago } from "@/lib/time";
 import { Icon } from "@/components/ui/Icon";
@@ -125,6 +125,30 @@ export function ProfilePanel({ close }: { close: () => void }) {
         Admin panel (demo)
       </MenuLink>
       <div className="mx-3 my-2 border-t border-line" />
+      <div className="px-3 pt-1 pb-2">
+        <p className="text-[11px] font-bold tracking-[0.1em] text-muted uppercase">Demo · switch account</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {DEMO_ACCOUNTS.filter((d) => d.userId !== u.id).map((d) => {
+            const du = s.users.find((x) => x.id === d.userId);
+            if (!du) return null;
+            return (
+              <button
+                key={d.userId}
+                onClick={() => {
+                  login(d.userId, d.startRole);
+                  toast(`Now using ${du.name} (${d.role})`, "info");
+                  go(ROLE_HOME[d.startRole]);
+                }}
+                title={`${du.name} · ${d.role}`}
+                className="flex items-center gap-1.5 rounded-full border border-line bg-white py-1 pr-2.5 pl-1 text-xs font-medium hover:border-brand-300"
+              >
+                <Avatar name={du.name} color={du.avatarColor} size={22} />
+                {du.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
       <MenuLink onClick={() => setConfirmReset(true)} icon="refresh">
         Reset demo data
       </MenuLink>

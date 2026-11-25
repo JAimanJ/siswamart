@@ -51,7 +51,7 @@ function ShopPage() {
     return (
       <div className="container-x mt-10">
         <EmptyState
-          emoji="store"
+          emoji="takeout"
           title="Shop not found"
           body="This shop may have closed down, or the link is wrong."
           action={
