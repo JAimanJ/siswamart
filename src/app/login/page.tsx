@@ -176,7 +176,7 @@ function DemoAccounts() {
       </p>
       <p className="mt-1 text-xs text-[#8A6100]/80">Prototype only. No real login. Tap to enter as that person.</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-        {DEMO_ACCOUNTS.map((d) => {
+        {DEMO_ACCOUNTS.filter((d) => !d.menuOnly).map((d) => {
           const u = users.find((x) => x.id === d.userId)!;
           return (
             <li key={d.userId} className="min-w-0">

@@ -144,6 +144,7 @@ export function ProfilePanel({ close }: { close: () => void }) {
               >
                 <Avatar name={du.name} color={du.avatarColor} size={22} />
                 {du.name}
+                {d.chipHint && <span className="text-muted">· {d.chipHint}</span>}
               </button>
             );
           })}

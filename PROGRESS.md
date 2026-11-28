@@ -13,6 +13,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Lender (closet) | 24–27 | Done | `Lender closet` |
 | Verification + admin | 28–31 | Done | `Verification + admin` |
 | Phase 3 polish (375px, empty states, Coming soon) | all | Done | `Phase 3 polish` |
+| Aina + Syahirah in the demo account switcher | – | Done | `Demo switcher: Aina + Syahirah` |
 | Phase 4 (README walkthrough, Vercel deploy) | – | Waiting for Aiman | |
 
 ### Seller side (21–23)
@@ -26,7 +27,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - **Items**: add / edit / remove menu items (icon, colour, price, unit, stock or unlimited, add-ons), hide/show toggle.
 - **My Shop**: name, icon, description, banner text, card line, opening days and hours, pickup point, prep time, COD fee, payment methods.
 - Buyers get an in-app notification at every step.
-- Profile menu now has **Demo · switch account** (Shaza, Kak Lin, Aisyah, Admin, Balqis), so one tester can play both sides without logging out.
+- Profile menu now has **Demo · switch account** (Shaza, Kak Lin, Aisyah, Admin, Balqis; Aina and Syahirah added before Phase 4), so one tester can play both sides without logging out.
 
 ### Renter (13–19)
 - **Fashion home**: search, verify banner, Browse by Category / by Lender cards, Browse by Occasion chips with counts, New outfits, Popular for convocation, Lenders near you, AI try-on (Future label).
@@ -60,6 +61,12 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - **Prototype · demo data** badge in the footer and profile menu.
 - Regression: all flow scripts (buyer food, seller, renter, lender, verification/admin, reset, storage failure) pass with no console errors.
 
+### Before Phase 4: two more demo accounts
+- **Aina** (Ramen Malam by Aina, Blok 4A) and **Syahirah** (Syahirah's Convo Closet, owner of the Ivory Lace Baju Kurung) are in the profile menu's **Demo · switch account**, with a short hint on the chip (*Aina · Ramen*, *Syahirah · Ivory Lace*) because touch screens don't show tooltips. Testers who order ramen or request the Ivory Lace kurung can now switch over and accept it.
+- The login screen still shows the five "one per role" accounts; Aina and Syahirah are menu-only. Logging in by email as either one starts in Seller Mode / the closet.
+- The "Demo tip: switch to …" line after a booking request and the *Demo seller* tag now come from the demo-account list, so they work in browsers that saved data before this change (no data version bump, nobody is logged out).
+- New flow script (Shaza orders ramen + requests Ivory Lace → Aina accepts → Syahirah confirms) passes at 375 and 1280 px; all earlier flow scripts still pass, no console errors.
+
 ## Feature status (43 functions from the report)
 
 | # | Feature | Status | Notes |
@@ -68,7 +75,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | 2 | Student verification | Built (mocked) | Email OTP + campus-zone check, both mocked; manual review; dev test panel |
 | 3 | Profile management | Built | Name, phone, college/block/room |
 | 4 | Homepage & navigation | Built | Hub, Food & Services / Fashion Rental tabs, mobile tab bar |
-| 5 | Role switching | Built | Buyer / Food seller / Lender / Admin on one profile + demo account switcher |
+| 5 | Role switching | Built | Buyer / Food seller / Lender / Admin on one profile + demo account switcher (7 accounts) |
 | 6 | Seller / lender application | Built | Approval creates the shop or closet |
 | 7 | Search & filters | Built | Global search, food quick filters, fashion filters |
 | 8 | Fashion browsing by category / lender | Built | |
@@ -148,8 +155,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - **Data is per-browser.** Each tester's browser has its own copy; nothing is shared between devices. Reset demo data restores the seed.
 - If localStorage is full or blocked (e.g. some private modes), changes last until reload; a warning is logged to the console.
 - Seed changes only show after **Reset demo data** in a browser that already has saved data.
-- Orders to shops whose owner isn't a demo account (e.g. Ramen Malam by Aina) can only be accepted by logging in as that owner (`aina@student.uitm.edu.my` / `demo1234`). The walkthrough uses Nasi Goreng Kak Lin.
-- Rentals from closets whose owner isn't a demo account (e.g. Syahirah's Ivory Lace) can only be confirmed by logging in as that owner. The walkthrough uses Aisyah's items.
+- Orders and bookings sent to the other seeded shops and closets (Air Mira, Teh Syafiq, Nurul, Fatin, Dayana…) can only be answered by logging in as that owner (`<id>@student.uitm.edu.my` / `demo1234`, e.g. `mira@student.uitm.edu.my`). Ramen Malam (Aina) and Ivory Lace (Syahirah) are in the switch-account menu.
 - Toasts appear at the top of the screen and can briefly cover the nav.
 - The demo clock keeps running: after ~3 h of continuous testing late-night shops start closing (Ramen at 11:59 PM). Reloading after 3 h away resets the clock to 8:45 PM.
 - Admin panel has no access control (anyone can open it); it's labelled "demo access". Real admin roles need a server (Supabase).

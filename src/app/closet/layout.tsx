@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { isDemoAccount } from "@/data/seed";
 import { useDemo } from "@/lib/store";
 import { switchRole } from "@/lib/actions";
 import { myClosetOf } from "@/lib/lender-actions";
@@ -89,7 +90,7 @@ export default function ClosetLayout({ children }: { children: ReactNode }) {
             </Link>
           )}
           <div className="ml-auto flex items-center gap-2">
-            {u.isDemo && <span className="pill hidden bg-seller-100 text-seller md:inline-flex">Demo seller: {u.name}</span>}
+            {isDemoAccount(u.id) && <span className="pill hidden bg-seller-100 text-seller md:inline-flex">Demo seller: {u.name}</span>}
             <button
               className="btn-white py-2"
               onClick={() => {
