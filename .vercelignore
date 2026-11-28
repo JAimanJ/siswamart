@@ -1,0 +1,7 @@
+# Vercel CLI upload: send source only, Vercel builds it.
+node_modules
+.next
+.git
+*.tsbuildinfo
+next-env.d.ts
+.env*

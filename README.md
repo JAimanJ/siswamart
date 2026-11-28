@@ -1,10 +1,127 @@
 # SiswaMart by SiswaHub (prototype)
 
-Campus marketplace prototype for UiTM Shah Alam students (ENT600, report section 3.4.4).
-Next.js (App Router) + TypeScript + Tailwind CSS. **Demo data only, no backend:** everything lives in the
-browser's `localStorage`.
+Campus marketplace prototype for UiTM Shah Alam students (ENT600, report section 3.4.4):
+order food from students in your college, and rent or lend outfits for convocation and events.
 
-> Work in progress. The full README (demo accounts, testing walkthrough, deploy URL) comes in Phase 4.
+**Live demo:** link added after the first Vercel deploy.
+
+Next.js (App Router) + TypeScript + Tailwind CSS. **Demo data only, no backend:** everything lives in
+your browser's `localStorage`. Nothing you do reaches other testers, and no real payments, emails or
+location checks happen.
+
+## Before you test
+
+- Use a laptop or a phone. Both layouts are supported (phones get a bottom tab bar).
+- Your browser keeps its own copy of the data. If things look odd, open the profile menu
+  (your avatar, or **Me** on a phone) and choose **Reset demo data**.
+- The app runs on a **demo clock** that starts at **Wed 25 Nov 2026, 8:45 PM**, so the night shops are open.
+  If you are away for more than 3 hours it jumps back to 8:45 PM.
+- Use the **Demo · switch account** list in the profile menu to jump between people. That way one tester
+  can place an order and then accept it as the seller without logging out.
+
+## Demo accounts
+
+Every password is `demo1234`, or tap a demo account on the login screen.
+
+| Person | Role | Email |
+|---|---|---|
+| Shaza | Buyer / Renter (starts unverified) | shaza.demo@student.uitm.edu.my |
+| Kak Lin | Food seller: Nasi Goreng Kak Lin | kaklin.demo@student.uitm.edu.my |
+| Aisyah | Lender: Aisyah's Modest Closet | aisyah.demo@student.uitm.edu.my |
+| Admin | Admin | admin.demo@siswahub.my |
+| Balqis | New, unverified user | balqis.demo@student.uitm.edu.my |
+| Aina | Food seller: Ramen Malam by Aina (switch menu only) | aina@student.uitm.edu.my |
+| Syahirah | Lender: Ivory Lace kurung (switch menu only) | syahirah@student.uitm.edu.my |
+
+To register a new account, use any `@student.uitm.edu.my` email. The demo email code is always `246810`.
+
+## Testing walkthrough
+
+Each part takes about 5 minutes. Do them in order the first time, because part 3 verifies Shaza for part 4.
+Log in as **Shaza** to start.
+
+### 1. Order food (Shaza → Kak Lin)
+
+1. On the home page press **Explore** on **Food Marketplace**, then open **Nasi Goreng Kak Lin**.
+2. Press **+ Add** on Nasi Goreng. The order panel opens.
+3. Pick a time under **Choose a time**, keep Pickup, then press **Send Order Request**.
+4. Open **My Orders**. The order shows as *Requested*.
+5. Profile menu → **Demo · switch account** → **Kak Lin**. You land in pink **Seller Mode**.
+6. Go to **Orders**. Under New Requests press **Accept**, then **Start preparing**, then **Mark ready**.
+7. Switch back to **Shaza** → **My Orders**. The order is *Ready* and shows a **4-digit pickup code**. Note it down.
+8. Switch to **Kak Lin** → **Orders**. On the Ready card type the code into **Buyer's pickup code** and press **Complete**.
+   A wrong code is rejected. The order moves to Completed.
+
+Also try as Kak Lin: **Decline** an order (a reason is required), **Busy mode** and **Holiday mode** on
+**Today**, change stock on **Items**, and edit hours on **My Shop**. Shaza gets a notification (the bell) at every step.
+
+### 2. Ramen Malam (Shaza → Aina)
+
+1. As Shaza, order a **Cheese Ramen** from **Ramen Malam by Aina** in the same way.
+2. Switch to **Aina · Ramen** in the switch-account list and accept it under **Orders**.
+
+### 3. Student verification (Shaza)
+
+Renting and lending need a verified student. Ordering food does not.
+
+1. As Shaza, open the profile menu → **Student verification** (or press **Verify now** on the home banner).
+2. **Step 1:** enter `shaza.demo@student.uitm.edu.my`, press **Send code**, type `246810`, press **Verify email**.
+   A non-UiTM email or a wrong code is rejected.
+3. **Step 2:** under *Demo result of the next check* choose **Outside zone** and press **Check my location**.
+   It fails, and **Can't verify location?** offers a manual review.
+4. Choose **Inside zone** and press **Check my location** again. Shaza is now fully verified.
+   (The location check is simulated: the browser never asks for your real location.)
+5. Optional: the **Developer test panel** at the bottom jumps straight to Verified, Outside, Expired,
+   Manual review pending, Approved or back to unverified.
+
+### 4. Rent an outfit (Shaza → Aisyah)
+
+1. As Shaza, open **Fashion Rental** → browse, or search for **Navy Kebaya Labuh** (Aisyah's closet).
+2. In **Book this outfit**, tap **26 Nov** then **28 Nov**. The price shows 3 days × RM18 + RM40 refundable deposit = **RM94**.
+   Booked and blocked days (see the calendar legend) can't be picked.
+3. Press **Send booking request**, then **View My Rentals** to see the 5-step tracker.
+4. Switch to **Aisyah**. The closet **Overview** lists the request under **To do**.
+5. Open **Bookings** → **Pending** → **Accept**. Then **Confirmed** → **Mark picked up**.
+6. **Active** → **Mark returned** → **Check return & refund deposit**. Set late days to 1 and press **Complete rental**.
+   RM5 is kept from the deposit and the rest is refunded.
+7. Switch to **Shaza** → **My Orders** → **My Rentals** → Past. The rental is Completed and shows the deposit deduction.
+
+Also try as Aisyah: the pending booking **RT2014** shows a **date clash** warning and can only be declined.
+On **Listings** you can block dates (**Dates**), **Pause**, **Duplicate**, **Edit** and **+ Add Rental Item**.
+
+### 5. Ivory Lace (Shaza → Syahirah)
+
+1. As Shaza (verified), open **Ivory Lace Baju Kurung**, pick two free days and send a booking request.
+2. Switch to **Syahirah · Ivory Lace** → **Bookings** → **Accept**.
+
+### 6. Apply for a role and approve it (Balqis → Admin)
+
+1. Switch to **Balqis**. Profile menu → **Food seller → Apply** (or go to `/apply/food-seller`).
+2. Fill in the shop name, what you sell, pickup point and sample items written like `Maggi goreng RM4.50, Teh ais RM2`.
+   Tick the food handler declaration and press **Send application**.
+3. Switch to **Admin** → **Applications**. The new application carries a red *Student email NOT verified* warning.
+   Press **Approve**. (**Reject** and **Ask for more info** need a note.)
+4. Switch back to **Balqis**. The account now has the Food seller role, and the new shop's menu is made from the sample items.
+   New shops start **OFF** until the seller turns them on in **Today**.
+
+Admin also has **Users** (approve or reject manual location reviews, reset someone's verification) and
+**Zones** (turn zones on or off, add a zone, allowed email domains, how long a location check lasts).
+
+### 7. Things that are not built yet
+
+Buttons for planned features open a **Coming soon** note instead of doing nothing. These include chats,
+Kongsi Order, Quick Print, ratings for new orders, the saved-items page, 7-day sales reports, disputes,
+and AI try-on (marked *Future*). The full list is in [PROGRESS.md](PROGRESS.md#feature-status-43-functions-from-the-report).
+
+### Reporting a problem
+
+Tell us:
+
+- which account you were using and which step of this walkthrough you were on
+- phone or laptop, and which browser
+- what you expected and what happened (a screenshot helps)
+
+Then try **Reset demo data** to see if it happens again from a fresh start.
 
 ## Run locally
 
@@ -16,27 +133,24 @@ npm run build    # production build check
 
 No environment variables are needed.
 
-## Demo accounts
+## Deploy
 
-Every demo password is `demo1234`, or use the one-tap buttons on the login screen.
+The live demo is deployed with the Vercel CLI (no Git integration):
 
-| Role | Account |
-|---|---|
-| Buyer / Renter (starts unverified) | shaza.demo@student.uitm.edu.my |
-| Food Seller | kaklin.demo@student.uitm.edu.my |
-| Lender | aisyah.demo@student.uitm.edu.my |
-| Admin | admin.demo@siswahub.my |
-| Unverified user | balqis.demo@student.uitm.edu.my |
-
-Registering a new account uses the demo email code `246810`. Profile menu → **Reset demo data** restores the seed.
+```bash
+npx vercel          # preview deploy (first run links the project)
+npx vercel --prod   # production deploy
+```
 
 ## Where things live
 
-- `src/data/seed.ts`: demo data (shops, menus, outfits, bookings, users)
+- `src/data/seed.ts`: demo data (shops, menus, outfits, bookings, users, demo accounts)
 - `src/data/types.ts`: data model
 - `src/lib/store.ts`: the only data layer (localStorage with fallback to the seed)
 - `src/lib/actions.ts`: every write (orders, cart, roles…)
 - `src/lib/derive.ts`: business rules (open/closed, prices, proximity, verification)
+
+Build log, design decisions and known limitations: [PROGRESS.md](PROGRESS.md).
 
 ## Credits
 
