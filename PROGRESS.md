@@ -14,7 +14,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Verification + admin | 28–31 | Done | `Verification + admin` |
 | Phase 3 polish (375px, empty states, Coming soon) | all | Done | `Phase 3 polish` |
 | Aina + Syahirah in the demo account switcher | – | Done | `Demo switcher: Aina + Syahirah` |
-| Phase 4 (README walkthrough, Vercel deploy) | – | Waiting for Aiman | |
+| Phase 4 (README walkthrough, Vercel deploy) | – | Done · https://siswamart.vercel.app | `README testing walkthrough`, `Phase 4: live on Vercel` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs (Sales and Chats show *Soon*).
@@ -66,6 +66,13 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - The login screen still shows the five "one per role" accounts; Aina and Syahirah are menu-only. Logging in by email as either one starts in Seller Mode / the closet.
 - The "Demo tip: switch to …" line after a booking request and the *Demo seller* tag now come from the demo-account list, so they work in browsers that saved data before this change (no data version bump, nobody is logged out).
 - New flow script (Shaza orders ramen + requests Ivory Lace → Aina accepts → Syahirah confirms) passes at 375 and 1280 px; all earlier flow scripts still pass, no console errors.
+
+### Phase 4: README walkthrough + Vercel deploy
+- **README** now has a 7-part testing walkthrough (food order + pickup code, Ramen/Aina, verification, rental with return check, Ivory Lace/Syahirah, apply + admin approval, Coming soon), the full demo accounts table (7 accounts), deploy commands and a bug-report checklist.
+- **Live:** https://siswamart.vercel.app (Vercel project `siswamart` under Aiman's account, deployed from this folder with the Vercel CLI, no GitHub). `.vercelignore` keeps `node_modules` / `.next` out of the upload; Vercel builds on its side.
+- Vercel put the project's **first** deploy straight onto production (its rule for new projects), so the "preview first" step and production happened together. A second deploy with `--prod` was then made from the same commit.
+- Checked on the live site: every route returns 200 (unknown routes 404), emoji assets load, and all flow scripts (switch, seller, renter, lender, verification/admin, polish, reset/storage) pass at 375 and 1280 px with no console errors. The responsive audit is clean (no sideways scroll, no broken images at 375 / 768 / 1024 / 1280).
+- Redeploy: `npx vercel deploy --prod --project siswamart` (the CLI did not write a `.vercel` link folder, so the project name is passed each time).
 
 ## Feature status (43 functions from the report)
 
@@ -157,6 +164,8 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - Seed changes only show after **Reset demo data** in a browser that already has saved data.
 - Orders and bookings sent to the other seeded shops and closets (Air Mira, Teh Syafiq, Nurul, Fatin, Dayana…) can only be answered by logging in as that owner (`<id>@student.uitm.edu.my` / `demo1234`, e.g. `mira@student.uitm.edu.my`). Ramen Malam (Aina) and Ivory Lace (Syahirah) are in the switch-account menu.
 - Toasts appear at the top of the screen and can briefly cover the nav.
+- Switching account from inside Seller Mode or the closet briefly flashes the "You're not a food seller / lender yet" screen before the new account's home loads (the account changes a moment before the page does). It settles on the right page by itself.
+- Preview deployments (`siswamart-<hash>-aiman-j.vercel.app`) are behind Vercel Authentication (the default). Share only https://siswamart.vercel.app.
 - The demo clock keeps running: after ~3 h of continuous testing late-night shops start closing (Ramen at 11:59 PM). Reloading after 3 h away resets the clock to 8:45 PM.
 - Admin panel has no access control (anyone can open it); it's labelled "demo access". Real admin roles need a server (Supabase).
 - Nested dialogs both close on Escape.

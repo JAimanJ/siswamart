@@ -3,7 +3,7 @@
 Campus marketplace prototype for UiTM Shah Alam students (ENT600, report section 3.4.4):
 order food from students in your college, and rent or lend outfits for convocation and events.
 
-**Live demo:** link added after the first Vercel deploy.
+**Live demo:** https://siswamart.vercel.app
 
 Next.js (App Router) + TypeScript + Tailwind CSS. **Demo data only, no backend:** everything lives in
 your browser's `localStorage`. Nothing you do reaches other testers, and no real payments, emails or
@@ -135,12 +135,15 @@ No environment variables are needed.
 
 ## Deploy
 
-The live demo is deployed with the Vercel CLI (no Git integration):
+The live demo is deployed to the Vercel project `siswamart` with the Vercel CLI (no Git integration).
+Log in once with `npx vercel login`, then:
 
 ```bash
-npx vercel          # preview deploy (first run links the project)
-npx vercel --prod   # production deploy
+npx vercel deploy --project siswamart          # preview (needs a Vercel login to view)
+npx vercel deploy --prod --project siswamart   # production: https://siswamart.vercel.app
 ```
+
+Share only the production link with testers. Preview links are behind Vercel's login.
 
 ## Where things live
 
