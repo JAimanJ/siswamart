@@ -74,6 +74,13 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - Checked on the live site: every route returns 200 (unknown routes 404), emoji assets load, and all flow scripts (switch, seller, renter, lender, verification/admin, polish, reset/storage) pass at 375 and 1280 px with no console errors. The responsive audit is clean (no sideways scroll, no broken images at 375 / 768 / 1024 / 1280).
 - Redeploy: `npx vercel deploy --prod --project siswamart` (the CLI did not write a `.vercel` link folder, so the project name is passed each time).
 
+### Fix: seller application rejected short descriptions (tester report)
+- "What you sell / lend" needed 10+ characters, so short answers like "Lego kit" were blocked, and the only error showed at the bottom of the form. **Minimum is now 3 characters** with a hint under the box ("At least 3 characters. A few words is fine." + a live `n/200` count).
+- **Every required field now shows its own error directly under itself** (red border, warning line, `aria-invalid` + `aria-describedby`), all at once. Focus jumps to the first problem, errors clear as each field is fixed, and a short "Fix N fields above: …" summary stays above the button for phones.
+- Labels are now real `<label>`s linked to their inputs.
+- Required fields: shop/closet name (3+ chars), what you sell/lend (3+), sample items, food handler declaration (food). **Newly checked**, because clearing them used to send a broken application: pickup block / spot, payment, at least one opening day (food) and pickup times (lender). They're pre-filled, so this only shows if someone empties them.
+- New flow script for the form (both roles, incl. "Lego kit") passes at 375 and 1280 px; all earlier scripts still pass. Redeployed to https://siswamart.vercel.app.
+
 ## Feature status (43 functions from the report)
 
 | # | Feature | Status | Notes |

@@ -120,17 +120,44 @@ function ApplyForm({ role, existing }: { role: "food_seller" | "lender"; existin
   const [days, setDays] = useState<number[]>([0, 1, 2, 3, 4]);
   const [from, setFrom] = useState("21:00");
   const [to, setTo] = useState("23:30");
-  const [error, setError] = useState("");
+  // Errors show after the first submit attempt and then update live, so each one clears as it's fixed.
+  const [tried, setTried] = useState(false);
   const set = (p: Partial<ApplicationInput>) => setF((x) => ({ ...x, ...p }));
+  const errors = tried ? validateApplication(f, days) : {};
+  const errorList = FIELD_ORDER.filter((k) => errors[k]);
+  const labels = fieldLabels(food);
+
+  /** id, aria-invalid and aria-describedby for one field, so screen readers read its error. */
+  const a11y = (k: Field, hintId?: string) => ({
+    id: `apply-${k}`,
+    "aria-invalid": errors[k] ? true : undefined,
+    "aria-describedby": [errors[k] ? `apply-${k}-error` : "", hintId ?? ""].filter(Boolean).join(" ") || undefined,
+  });
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (f.shopName.trim().length < 3) return setError(`Give your ${food ? "shop" : "closet"} a name.`);
-    if (f.whatTheySell.trim().length < 10) return setError("Describe what you'll sell or lend (a sentence is enough).");
-    if (!f.sampleItems.trim()) return setError("List a few sample items with prices.");
-    if (food && !f.foodHandlerDeclaration) return setError("Tick the food handler declaration to apply as a food seller.");
-    const hours = food ? `${days.map((d) => DAYS[d]).join(" ")} · ${from}–${to}` : f.hours;
-    submitApplication({ ...f, shopName: f.shopName.trim(), hours }, existing?.id);
+    setTried(true);
+    const found = validateApplication(f, days);
+    const first = FIELD_ORDER.find((k) => found[k]);
+    if (first) {
+      const el = document.getElementById(`apply-${first}`);
+      el?.focus({ preventScroll: true });
+      el?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    const hours = food ? `${days.map((d) => DAYS[d]).join(" ")} · ${from}–${to}` : f.hours.trim();
+    submitApplication(
+      {
+        ...f,
+        shopName: f.shopName.trim(),
+        whatTheySell: f.whatTheySell.trim(),
+        pickupBlock: f.pickupBlock.trim(),
+        payment: f.payment.trim(),
+        sampleItems: f.sampleItems.trim(),
+        hours,
+      },
+      existing?.id,
+    );
     toast("Application sent to SiswaHub");
   };
 
@@ -152,48 +179,94 @@ function ApplyForm({ role, existing }: { role: "food_seller" | "lender"; existin
         </p>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <F label={food ? "Shop name" : "Closet name"}>
-          <input className="input" maxLength={40} value={f.shopName} onChange={(e) => set({ shopName: e.target.value })} placeholder={food ? "e.g. Nasi Lemak Kak Qis" : `e.g. ${u.name}'s Convo Closet`} />
+        <F label={labels.shopName} htmlFor="apply-shopName" error={errors.shopName} errorId="apply-shopName-error">
+          <input className="input" maxLength={40} value={f.shopName} onChange={(e) => set({ shopName: e.target.value })} placeholder={food ? "e.g. Nasi Lemak Kak Qis" : `e.g. ${u.name}'s Convo Closet`} {...a11y("shopName")} />
         </F>
-        <F label="Category">
+        <F label="Category" htmlFor="apply-category">
           {food ? (
-            <select className="input" value={f.category} onChange={(e) => set({ category: e.target.value })}>
+            <select id="apply-category" className="input" value={f.category} onChange={(e) => set({ category: e.target.value })}>
               {FOOD_CATEGORIES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           ) : (
-            <input className="input" value={f.category} onChange={(e) => set({ category: e.target.value })} placeholder="e.g. Baju Kurung, Accessories" />
+            <input id="apply-category" className="input" value={f.category} onChange={(e) => set({ category: e.target.value })} placeholder="e.g. Baju Kurung, Accessories" />
           )}
         </F>
       </div>
-      <F label={food ? "What you sell" : "What you'll lend"}>
-        <textarea className="input resize-none" rows={2} maxLength={200} value={f.whatTheySell} onChange={(e) => set({ whatTheySell: e.target.value })} placeholder={food ? "e.g. Nasi lemak bungkus with sambal sotong, every night after Isyak." : "e.g. Convocation kurung in size L and a few selendang."} />
+      <F
+        label={labels.whatTheySell}
+        htmlFor="apply-whatTheySell"
+        error={errors.whatTheySell}
+        errorId="apply-whatTheySell-error"
+        hint={
+          <span id="apply-whatTheySell-hint" className="flex justify-between gap-3">
+            <span>At least {MIN_SELL} characters. A few words is fine.</span>
+            <span className="tabular-nums" aria-hidden>
+              {f.whatTheySell.length}/{MAX_SELL}
+            </span>
+          </span>
+        }
+      >
+        <textarea
+          className="input resize-none"
+          rows={2}
+          maxLength={MAX_SELL}
+          value={f.whatTheySell}
+          onChange={(e) => set({ whatTheySell: e.target.value })}
+          placeholder={food ? "e.g. Nasi lemak bungkus with sambal sotong, every night after Isyak." : "e.g. Convocation kurung in size L and a few selendang."}
+          {...a11y("whatTheySell", "apply-whatTheySell-hint")}
+        />
       </F>
       <div className="grid gap-4 sm:grid-cols-2">
-        <F label={food ? "Pickup block" : "Pickup & return spot"}>
-          <input className="input" maxLength={40} value={f.pickupBlock} onChange={(e) => set({ pickupBlock: e.target.value })} />
+        <F label={labels.pickupBlock} htmlFor="apply-pickupBlock" error={errors.pickupBlock} errorId="apply-pickupBlock-error">
+          <input className="input" maxLength={40} value={f.pickupBlock} onChange={(e) => set({ pickupBlock: e.target.value })} placeholder={food ? "e.g. Blok 4B" : "e.g. Kolej Melati lobby"} {...a11y("pickupBlock")} />
         </F>
-        <F label="Payment">
-          <input className="input" maxLength={30} value={f.payment} onChange={(e) => set({ payment: e.target.value })} />
+        <F label={labels.payment} htmlFor="apply-payment" error={errors.payment} errorId="apply-payment-error">
+          <input className="input" maxLength={30} value={f.payment} onChange={(e) => set({ payment: e.target.value })} placeholder="e.g. Cash, QR" {...a11y("payment")} />
         </F>
       </div>
-      <F label="Sample items with prices">
-        <input className="input" value={f.sampleItems} onChange={(e) => set({ sampleItems: e.target.value })} placeholder={food ? "Nasi Lemak Biasa RM3, Nasi Lemak Sotong RM5" : "Maroon kurung RM18/day, Cream selendang RM6/day"} />
-        {food && <p className="mt-1 text-xs text-muted">Write them as “Name RM3, Name RM5”. Approved items appear on your menu automatically.</p>}
+      <F
+        label={labels.sampleItems}
+        htmlFor="apply-sampleItems"
+        error={errors.sampleItems}
+        errorId="apply-sampleItems-error"
+        hint={food ? <span id="apply-sampleItems-hint">Write them as “Name RM3, Name RM5”. Approved items appear on your menu automatically.</span> : undefined}
+      >
+        <input
+          className="input"
+          value={f.sampleItems}
+          onChange={(e) => set({ sampleItems: e.target.value })}
+          placeholder={food ? "Nasi Lemak Biasa RM3, Nasi Lemak Sotong RM5" : "Maroon kurung RM18/day, Cream selendang RM6/day"}
+          {...a11y("sampleItems", food ? "apply-sampleItems-hint" : undefined)}
+        />
       </F>
       {food ? (
-        <F label="Opening days & hours">
-          <div className="flex flex-wrap gap-1.5">
+        <F label={labels.hours}>
+          <div
+            id="apply-hours"
+            tabIndex={-1}
+            role="group"
+            aria-label="Opening days"
+            aria-describedby={errors.hours ? "apply-hours-error" : undefined}
+            className="flex flex-wrap gap-1.5 rounded-full outline-none"
+          >
             {DAYS.map((d, i) => {
               const on = days.includes(i);
               return (
-                <button key={d} type="button" aria-pressed={on} onClick={() => setDays(on ? days.filter((x) => x !== i) : [...days, i].sort())} className={`w-12 rounded-full py-2 text-sm ${on ? "bg-brand text-white" : "border border-line"}`}>
+                <button
+                  key={d}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setDays(on ? days.filter((x) => x !== i) : [...days, i].sort())}
+                  className={`w-12 rounded-full py-2 text-sm ${on ? "bg-brand text-white" : `border ${errors.hours ? "border-bad" : "border-line"}`}`}
+                >
                   {d}
                 </button>
               );
             })}
           </div>
+          {errors.hours && <FieldError id="apply-hours-error">{errors.hours}</FieldError>}
           <div className="mt-2 flex items-center gap-2">
             <input type="time" className="input w-36" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="Opens" />
             <span className="text-muted">–</span>
@@ -201,21 +274,31 @@ function ApplyForm({ role, existing }: { role: "food_seller" | "lender"; existin
           </div>
         </F>
       ) : (
-        <F label="When can renters pick up?">
-          <input className="input" value={f.hours} onChange={(e) => set({ hours: e.target.value })} />
+        <F label={labels.hours} htmlFor="apply-hours" error={errors.hours} errorId="apply-hours-error">
+          <input className="input" value={f.hours} onChange={(e) => set({ hours: e.target.value })} placeholder="e.g. Pickups after 5 PM on weekdays" {...a11y("hours")} />
         </F>
       )}
       {food && (
-        <label className="flex items-start gap-3 rounded-xl border border-line p-4 text-sm">
-          <input type="checkbox" className="mt-0.5 size-5 accent-[#6C5CE7]" checked={f.foodHandlerDeclaration} onChange={(e) => set({ foodHandlerDeclaration: e.target.checked })} />
-          <span>
-            <b>Food handler declaration.</b> I prepare food hygienically, follow my college&apos;s rules on cooking in rooms, and list allergens when asked.
-          </span>
-        </label>
+        <div>
+          <label className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${errors.declaration ? "border-bad bg-bad-bg/40" : "border-line"}`}>
+            <input
+              type="checkbox"
+              className="mt-0.5 size-5 accent-[#6C5CE7]"
+              checked={f.foodHandlerDeclaration}
+              onChange={(e) => set({ foodHandlerDeclaration: e.target.checked })}
+              {...a11y("declaration")}
+            />
+            <span>
+              <b>Food handler declaration.</b> I prepare food hygienically, follow my college&apos;s rules on cooking in rooms, and list allergens when asked.
+            </span>
+          </label>
+          {errors.declaration && <FieldError id="apply-declaration-error">{errors.declaration}</FieldError>}
+        </div>
       )}
-      {error && (
+      {errorList.length > 0 && (
         <p className="rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad" role="alert">
-          {error}
+          {errorList.length === 1 ? "Fix 1 field above: " : `Fix ${errorList.length} fields above: `}
+          {errorList.map((k) => labels[k]).join(", ")}.
         </p>
       )}
       <button className="btn-primary px-6 py-3">{existing ? "Resubmit application" : "Send application"}</button>
@@ -223,11 +306,81 @@ function ApplyForm({ role, existing }: { role: "food_seller" | "lender"; existin
   );
 }
 
-function F({ label, children }: { label: string; children: React.ReactNode }) {
+const MIN_NAME = 3;
+const MIN_SELL = 3;
+const MAX_SELL = 200;
+
+type Field = "shopName" | "whatTheySell" | "pickupBlock" | "payment" | "sampleItems" | "hours" | "declaration";
+/** Same order as on screen: the first invalid one gets focus. */
+const FIELD_ORDER: Field[] = ["shopName", "whatTheySell", "pickupBlock", "payment", "sampleItems", "hours", "declaration"];
+
+function fieldLabels(food: boolean): Record<Field, string> {
+  return {
+    shopName: food ? "Shop name" : "Closet name",
+    whatTheySell: food ? "What you sell" : "What you'll lend",
+    pickupBlock: food ? "Pickup block" : "Pickup & return spot",
+    payment: "Payment",
+    sampleItems: "Sample items with prices",
+    hours: food ? "Opening days & hours" : "When can renters pick up?",
+    declaration: "Food handler declaration",
+  };
+}
+
+/** Every required field at once, so all problems show together. */
+function validateApplication(f: ApplicationInput, days: number[]): Partial<Record<Field, string>> {
+  const food = f.role === "food_seller";
+  const e: Partial<Record<Field, string>> = {};
+  const name = f.shopName.trim().length;
+  if (!name) e.shopName = `Give your ${food ? "shop" : "closet"} a name.`;
+  else if (name < MIN_NAME) e.shopName = `Use at least ${MIN_NAME} characters.`;
+  const sell = f.whatTheySell.trim().length;
+  if (!sell) e.whatTheySell = food ? "Say what you'll sell, e.g. “Lego kits” or “Nasi lemak”." : "Say what you'll lend, e.g. “Convo kurung, size M”.";
+  else if (sell < MIN_SELL) e.whatTheySell = `Add ${MIN_SELL - sell} more character${MIN_SELL - sell === 1 ? "" : "s"} (at least ${MIN_SELL}).`;
+  if (!f.pickupBlock.trim()) e.pickupBlock = food ? "Say where buyers pick up, e.g. Blok 4B." : "Say where renters pick up and return.";
+  if (!f.payment.trim()) e.payment = "List how you take payment, e.g. Cash, QR.";
+  if (!f.sampleItems.trim()) e.sampleItems = "List a few sample items with prices.";
+  if (food && days.length === 0) e.hours = "Pick at least one opening day.";
+  if (!food && !f.hours.trim()) e.hours = "Say when renters can pick up.";
+  if (food && !f.foodHandlerDeclaration) e.declaration = "Tick the food handler declaration to apply as a food seller.";
+  return e;
+}
+
+function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} className="mt-1.5 flex items-start gap-1 text-xs font-medium text-bad">
+      <span aria-hidden>⚠</span>
+      {children}
+    </p>
+  );
+}
+
+function F({
+  label,
+  htmlFor,
+  error,
+  errorId,
+  hint,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  error?: string;
+  errorId?: string;
+  hint?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <p className="mb-1.5 text-sm font-semibold">{label}</p>
+      {htmlFor ? (
+        <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-semibold">
+          {label}
+        </label>
+      ) : (
+        <p className="mb-1.5 text-sm font-semibold">{label}</p>
+      )}
       {children}
+      {error && errorId && <FieldError id={errorId}>{error}</FieldError>}
+      {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
     </div>
   );
 }
