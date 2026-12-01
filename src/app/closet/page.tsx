@@ -10,7 +10,7 @@ import { addDays, dateKey, fmtDay, fmtDayTime, MONTHS_SHORT, parse, WEEKDAYS } f
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { DeclineBooking, ReturnCheck } from "@/components/closet/BookingCard";
 import { Emoji } from "@/components/ui/Emoji";
-import { showComingSoon, toast } from "@/components/ui/overlay";
+import { toast } from "@/components/ui/overlay";
 
 type Todo =
   | { kind: "request"; b: Booking; rank: number }
@@ -149,11 +149,7 @@ function TodoRow({ t }: { t: Todo }) {
               <button className="btn-danger" onClick={() => setDecline(true)}>
                 Decline
               </button>
-              {clash ? (
-                <button className="btn-white" onClick={() => showComingSoon("Message renter", "In-app chat is planned for a later version.")}>
-                  Message
-                </button>
-              ) : (
+              {!clash && (
                 <button
                   className="btn bg-ok-bg text-ok hover:bg-[#d6f3e0]"
                   onClick={() => {

@@ -12,7 +12,6 @@ import { OutfitCard } from "@/components/fashion/OutfitCard";
 import { GarmentSvg } from "@/components/fashion/GarmentArt";
 import { Avatar, SeeAll, SectionHeader } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
-import { ComingSoonButton } from "@/components/ui/overlay";
 
 export default function FashionHome() {
   const s = useDemo();
@@ -145,20 +144,6 @@ export default function FashionHome() {
         </div>
       </section>
 
-      <section className="container-x mt-10">
-        <div className="card flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-100 text-brand">
-            <Icon name="sparkle" size={22} />
-          </span>
-          <div className="flex-1">
-            <p className="font-semibold">AI virtual try-on</p>
-            <p className="text-sm text-muted">See an outfit on a photo of yourself before you rent. Planned for a future version.</p>
-          </div>
-          <ComingSoonButton feature="AI virtual try-on" note="Listed as future work in the report. Not part of this prototype.">
-            Learn more
-          </ComingSoonButton>
-        </div>
-      </section>
     </>
   );
 }

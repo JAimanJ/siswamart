@@ -15,9 +15,10 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Phase 3 polish (375px, empty states, Coming soon) | all | Done | `Phase 3 polish` |
 | Aina + Syahirah in the demo account switcher | – | Done | `Demo switcher: Aina + Syahirah` |
 | Phase 4 (README walkthrough, Vercel deploy) | – | Done · https://siswamart.vercel.app | `README testing walkthrough`, `Phase 4: live on Vercel` |
+| Remove Coming soon UI, drop AI try-on (group decision) | all | Done · redeployed | `Remove Coming soon UI and AI try-on` |
 
 ### Seller side (21–23)
-- Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs (Sales and Chats show *Soon*).
+- Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
 - "My shop" bar: shop switcher, live status, **+ Open a closet** (→ apply as lender), *Demo seller* tag, **Switch to Buyer Mode**.
 - **Today**: Shop ON/OFF switch, 4 stat cards, **Busy mode** (pause 15/30 min, resume, order limit tonight), **Holiday mode** (message + back-on date, notifies followers), item availability & stock steppers.
 - **Orders board**: New Requests → Accepted (incl. Preparing) → Ready for Pickup → Completed.
@@ -30,11 +31,11 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - Profile menu now has **Demo · switch account** (Shaza, Kak Lin, Aisyah, Admin, Balqis; Aina and Syahirah added before Phase 4), so one tester can play both sides without logging out.
 
 ### Renter (13–19)
-- **Fashion home**: search, verify banner, Browse by Category / by Lender cards, Browse by Occasion chips with counts, New outfits, Popular for convocation, Lenders near you, AI try-on (Future label).
+- **Fashion home**: search, verify banner, Browse by Category / by Lender cards, Browse by Occasion chips with counts, New outfits, Popular for convocation, Lenders near you.
 - **Browse**: category tiles with counts, sort (Newest / Lowest / Highest / Popularity), filters (search, size, price per day, pickup college, occasion, available today) as a sidebar on desktop and a sheet on mobile. Works from `?category=`, `?occasion=` and `?q=` links.
 - **Lenders**: list by college, lender profile with collection, reviews, Save lender.
 - **Listing**: illustration, status, condition, occasion tags, size & measurements, lender card, rental terms (screen 18), booking calendar (screen 19) with Available / Booked / Blocked / Pending states, min–max days, price × days + refundable deposit = total, note to lender, **Send booking request**.
-  Unverified users see "Verify to rent" instead. Request fitting = Coming soon (P2). Complete the look = same-occasion rule (P2, built because it's one function).
+  Unverified users see "Verify to rent" instead. Complete the look = same-occasion rule (P2, built because it's one function).
 - **My Rentals** (My Orders → My Rentals): Current / Past, 5-step tracker (Requested → Confirmed → Picked up → Returned → Completed), next-step text, cancel booking.
 
 ### Lender (24–27)
@@ -42,22 +43,21 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - **Overview**: Requests to answer, Pickups in 7 days, Out with renters (late count), Earned this month; **To do** sorted by urgency (requests with clash warning, fittings, pickups, returns due, return checks); **This week** 7-day strip (Pickup / Return / Out with renter / Fitting).
 - **Bookings**: Pending · Confirmed · Active · Completed · Cancelled · Disputed. Accept (blocked when dates clash with a confirmed booking or a blocked day), Decline with reason, **Mark picked up** (rental paid, deposit held), **Mark returned** → **Return check** (condition, late days × RM5, damage) → deposit refund or partial refund → Completed. Renter is notified at each step and sees the refund in My Rentals.
 - **Listings**: All / Active / Rented out / Paused table with price, requests, status, next booking, earned; **Edit**, **Dates** (tap to block/unblock days on the calendar), **Duplicate** (as a paused copy), **Pause/Resume**, add/remove listing form (category, size, condition, occasions, price, deposit, min/max days, pickup spot, measurements, illustration colour).
-- **Fittings**: answer seeded Try Before Rent requests (Accept / Other time). Renters can't create new ones yet (P2).
-- **Chats**: Coming soon (P2).
+- **Fittings**: answer seeded Try Before Rent requests (Accept / Other time). Renters sending new requests is a future feature.
 - Modals and sheets now render in a portal, so dialogs opened from dropdowns (e.g. Reset demo data) work with a real mouse click.
 
 ### Verification + admin (28–31), applications, profile
 - **Student verification**: 4 status cards; **Step 1** student email (domain must be in the admin's allowed list) → demo code `246810`; **Step 2** location eligibility, mocked: "Check my location" waits 1.2 s and returns Inside/Outside (you pick the next result), saves only zone + result + time + expiry (30 days by default), never coordinates; **Can't verify location?** → manual review request.
 - **Developer test panel** (screen 29): one tap to Verified / Outside / Expired / Manual review pending / Approved / Back to unverified.
 - **Apply** (`/apply/food-seller`, `/apply/lender`): shop/closet name, category, what you sell, pickup, sample items with prices, hours or availability, payment, food handler declaration (required for food). Pending state with withdraw; "needs more info" and "rejected" notes with resubmit.
-- **Admin** (`/admin`, open to every account as "demo access"): 7 stat cards; **Applications** (Open / Approved / Rejected / All, verification warning, detail grid, note required for Reject / Ask for more info, **Approve** unlocks the role and creates the shop or closet; for food shops the sample items become menu items); **Users** (manual location reviews approve/reject, all users with roles + verification, reset verification); **Zones** (toggle zones, add a zone, allowed email domains, location expiry days). Policy, Listings, Disputes, Reports, Categories = Coming soon.
+- **Admin** (`/admin`, open to every account as "demo access"): 7 stat cards; **Applications** (Open / Approved / Rejected / All, verification warning, detail grid, note required for Reject / Ask for more info, **Approve** unlocks the role and creates the shop or closet; for food shops the sample items become menu items); **Users** (manual location reviews approve/reject, all users with roles + verification, reset verification); **Zones** (toggle zones, add a zone, allowed email domains, location expiry days). The other admin tools are future features (see below).
 - **Profile**: display/full name, phone, college/block/room, roles, verification, quick links to apply.
 
 ### Phase 3 polish
 - **Responsive audit** (script visits every route as Shaza, Kak Lin, Aisyah and Balqis): no sideways scrolling and no broken images at **375, 768, 1024 and 1280 px**. Seller Mode switches to the bottom tab bar below 1024 px (the pink tab row didn't fit at tablet width).
 - **Empty states** on every list (orders, rentals, search, browse, lenders, menu, seller board columns, items, closet to-do, bookings, listings, fittings, admin applications and users).
 - **Error handling**: page error screen with *Try again* and *Reset demo data*; root fallback if the app shell itself fails; banner when the browser can't save (private mode / storage full); broken or old saved data falls back to the seed (data version bumped to 2, so old browsers get the new seed).
-- **Coming soon** labels for everything not built (see table). Added a "More ways to order" section for Kongsi Order and Quick Print, which had no label before.
+- **Coming soon** labels for everything not built (see table). Added a "More ways to order" section for Kongsi Order and Quick Print, which had no label before. *(All Coming soon UI was removed again later; see "Removed: Coming soon UI and AI try-on".)*
 - **Prototype · demo data** badge in the footer and profile menu.
 - Regression: all flow scripts (buyer food, seller, renter, lender, verification/admin, reset, storage failure) pass with no console errors.
 
@@ -80,6 +80,48 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - Labels are now real `<label>`s linked to their inputs.
 - Required fields: shop/closet name (3+ chars), what you sell/lend (3+), sample items, food handler declaration (food). **Newly checked**, because clearing them used to send a broken application: pickup block / spot, payment, at least one opening day (food) and pickup times (lender). They're pre-filled, so this only shows if someone empties them.
 - New flow script for the form (both roles, incl. "Lego kit") passes at 375 and 1280 px; all earlier scripts still pass. Redeployed to https://siswamart.vercel.app.
+
+### Removed: Coming soon UI and AI try-on (group decision, 2 Dec 2026)
+The group decided the app should only show features that work. Everything below is gone from the UI; nothing that worked was removed.
+
+**Dropped from the project (not future work)**
+- **AI virtual try-on** (function 13): the "AI virtual try-on" card on the Fashion home, the **Try on with AI** button on every listing, and its row in the feature table.
+
+**Removed from the UI, kept as future features**
+- **Admin tabs** Policy, Listings, Disputes, Reports, Categories, and the "Open reports" stat (always 0). Admin now has Applications / Users / Zones; old links like `/admin?tab=disputes` open Applications.
+- **Kongsi Order** and **Quick Print** cards (the "More ways to order" section on the Food page).
+- **In-app messaging**: Message seller (My Orders), Message buyer (seller order cards), Message renter (closet To do and booking cards), Message lender (My Rentals), the chat icon in the top nav, and the **Chats** tabs and pages (`/seller/chats`, `/closet/chats`, now 404).
+- **Request fitting** button for renters on the listing page. The lender's **Fittings** tab stays (it works on seeded requests); its "P2 feature" banner is now a one-line description.
+- **Sales** tab and page (`/seller/sales`, now 404). The Today screen's "Today's sales" card stays.
+- **Rate** buttons on completed orders and rentals.
+- **Report a problem** on active rentals.
+- **Saved items & lenders** menu link and the heart icon in the top nav (the saved-list page). Saving outfits and lenders with the heart still works.
+- **Shop announcements** bell on shop pages (Follow still works).
+- **Open another shop** in the seller's shop switcher.
+- **Forgot password?** on the login screen, replaced by a plain "Demo password: demo1234" line.
+- Code: the Coming soon dialog (`showComingSoon`), `ComingSoonButton`, `SoonTag` and `SoonPage` are deleted. Seller Mode and the closet now have 4 tabs each.
+
+**Checks:** `npm run build`, `npx eslint src`, `npx tsc --noEmit` pass. All flow scripts (switch, seller, renter, lender, verification/admin, apply form, polish/reset/storage, login/register) pass at 375 and 1280 px with no console errors (the admin script now checks that only Applications / Users / Zones exist). A new sweep script visits every route and the profile and shop menus as Shaza, Kak Lin, Aisyah and Balqis at 375 and 1280 px and finds no Coming soon, try-on, chat, rating, report or saved-list UI; the three removed routes return 404. The responsive audit is clean at 375 / 768 / 1024 / 1280.
+
+## Future features (not in the app)
+
+Planned for later versions. None of these show in the app.
+
+| # | Feature | What's left |
+|---|---|---|
+| 12 | Try Before Rent (renter side) | Renters requesting a fitting from the listing page |
+| 24 | Kongsi Order | Group order with blockmates, split COD fee |
+| 25 | Pre-order batches (seller side) | Seller-side batch management |
+| 26 | Quick Print / price compare | PDF upload and printing price compare |
+| 29 | Wishlist & favourites | Saved items & lenders list page |
+| 30 | Shop announcements | Announcements to followers |
+| 35 | Sales report (7-day) | Sales tab with 7-day chart |
+| 37 | In-app messaging | Chat between buyers, sellers, renters and lenders |
+| 39 | Ratings & reviews | Rating a new order or rental |
+| 40 | Reporting & disputes | Report a problem, admin dispute handling |
+| 41–43 | More admin tools | Policy, listing moderation, disputes, reports, categories |
+| – | Multiple shops per seller | "Open another shop" |
+| – | Password reset | Not needed while every demo password is demo1234 |
 
 ## Feature status (43 functions from the report)
 
@@ -110,22 +152,21 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | 32 | Listing management | Built | Menu items and rental listings: add / edit / remove / pause / duplicate |
 | 33 | Rental request approval | Built | Clash detection |
 | 34 | Food order management | Built | Orders board |
-| 41–43 | Admin dashboard, moderation, application review & verification settings | Partial | Applications, Users (manual reviews), Zones + settings built; Policy, Listings, Disputes, Reports, Categories = Coming soon (as agreed) |
+| 41–43 | Admin dashboard, moderation, application review & verification settings | Partial | Applications, Users (manual reviews), Zones + settings built; other admin tools are future features |
 | 16 | Rental return management | Built | Condition, late days, deposit refund |
-| 25 | Pre-order batches | Partial | Buyers reserve a slot; seller-side batch management not built |
-| 29 | Wishlist & favourites | Partial | Save outfits and lenders; saved list page = Coming soon |
-| 30 | Follow shops & announcements | Partial | Follow works; followers notified of holiday mode; announcements = Coming soon |
-| 35 | Sales report (7-day) | Coming soon | Today's sales card only |
+| 25 | Pre-order batches | Partial | Buyers reserve a slot; seller-side batch management = future |
+| 29 | Wishlist & favourites | Partial | Save outfits and lenders; saved list page = future |
+| 30 | Follow shops & announcements | Partial | Follow works; followers notified of holiday mode; announcements = future |
+| 35 | Sales report (7-day) | Future | Today's sales card only; Sales tab removed |
 | 36 | Transaction history | Partial | My Orders / My Rentals history; no separate page |
 | 38 | Notifications (in-app) | Built | Every order and booking step |
-| 39 | Ratings & reviews | Partial | Seeded reviews shown; rating a new order/rental = Coming soon |
+| 39 | Ratings & reviews | Partial | Seeded reviews shown; rating a new order/rental = future |
 | 14 | Outfit / accessory recommendations | Built | "Complete the look", same-occasion rule |
-| 12 | Try Before Rent | Partial | Lender answers seeded fitting requests; renter request = Coming soon |
-| 24 | Kongsi Order | Coming soon | |
-| 26 | Quick Print / price compare | Coming soon | |
-| 37 | In-app messaging | Coming soon | All Message buttons and Chats tabs |
-| 40 | Reporting & disputes | Coming soon | Seeded dispute shows as Disputed; admin tab Coming soon |
-| 13 | AI virtual try-on | Future | Label only |
+| 12 | Try Before Rent | Partial | Lender answers seeded fitting requests; renter request = future |
+| 24 | Kongsi Order | Future | Not shown in the app |
+| 26 | Quick Print / price compare | Future | Not shown in the app |
+| 37 | In-app messaging | Future | Message buttons and Chats tabs removed |
+| 40 | Reporting & disputes | Future | Seeded dispute shows as Disputed in the lender's Bookings; no report button or admin tab |
 
 ## Decisions (picked closest to the screenshots)
 
@@ -143,7 +184,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 12. Pickup code is visible to the buyer from **Accepted** onward (screenshot 12).
 13. Stock is reserved when the seller **accepts**, not when the buyer requests (an order request isn't a sale yet).
 14. "Payment received" is pre-ticked on completion for cash orders or when a receipt was uploaded; DuitNow orders without a receipt complete as unpaid unless the seller ticks it.
-15. Only one shop per seller in the prototype; "Open another shop" says Coming soon.
+15. Only one shop per seller in the prototype (the "Open another shop" item was removed with the Coming soon UI).
 16. Kak Lin's shop icon changed to the curry-rice bowl, closer to the orange bowl in screenshots 21–23.
 17. Ivory Lace's blocked days moved to 5–6 Dec (in screenshot 19 the 28th looks pale only mid-animation; screenshot 20 shows it selectable).
 18. A renter can request dates that overlap someone else's **pending** request (lender resolves the clash, as in screenshot 25); dates held by a **confirmed/active** booking or blocked by the lender can't be picked.
@@ -162,7 +203,8 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 31. Admin panel is reachable from every account's profile menu, labelled "Admin panel (demo)" as in screenshot 20; the Admin demo account also has the Admin role in the role switcher.
 32. Seller Mode uses the bottom tab bar below 1024 px (buyer side switches at 768 px) because the six seller tabs don't fit at tablet width.
 33. Stored data version bumped to 2 after seed changes; browsers with older data quietly get the new seed (and are logged out once).
-34. Kongsi Order and Quick Print get labelled "Coming soon" cards on the food page so every P2 feature is visible somewhere.
+34. ~~Kongsi Order and Quick Print get labelled "Coming soon" cards on the food page so every P2 feature is visible somewhere.~~ Replaced by 35.
+35. **The app only shows working features** (group decision, 2 Dec 2026). No Coming soon buttons, tabs or labels; unbuilt features are listed under "Future features" above. AI virtual try-on is dropped from the project.
 
 ## Known bugs & limitations
 

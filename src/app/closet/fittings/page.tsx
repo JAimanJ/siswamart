@@ -8,7 +8,7 @@ import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Chip, EmptyState } from "@/components/ui/bits";
 import { toast } from "@/components/ui/overlay";
 
-/** Try Before Rent (P2): lenders can answer seeded fitting requests; renters can't create new ones yet. */
+/** Try Before Rent: lenders answer fitting requests (seeded in the demo). */
 export default function ClosetFittings() {
   const s = useDemo();
   const closet = myClosetOf(s)!;
@@ -17,9 +17,7 @@ export default function ClosetFittings() {
 
   return (
     <div className="container-x mt-6">
-      <p className="rounded-xl border border-dashed border-[#E9C46A] bg-[#FFFBEF] px-4 py-3 text-sm text-[#8A6100]">
-        Try Before Rent is a P2 feature: you can answer fitting requests here, but renters can&apos;t send new ones in this prototype yet.
-      </p>
+      <p className="text-sm text-muted">Renters who want to try an outfit on before booking ask for a fitting here. Accept the time or suggest another.</p>
       <div className="mt-5 space-y-3">
         {list.length ? (
           list.map((f) => {

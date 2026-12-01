@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Emoji } from "@/components/ui/Emoji";
 import { Avatar } from "@/components/ui/bits";
 import { Popover } from "@/components/ui/Popover";
-import { Modal, showComingSoon, toast } from "@/components/ui/overlay";
+import { Modal, toast } from "@/components/ui/overlay";
 
 export const ROLE_HOME: Record<Role, string> = {
   buyer: "/",
@@ -114,9 +114,6 @@ export function ProfilePanel({ close }: { close: () => void }) {
       <div className="mx-3 my-2 border-t border-line" />
       <MenuLink onClick={() => go("/profile")} icon="user">
         Profile
-      </MenuLink>
-      <MenuLink onClick={() => (close(), showComingSoon("Saved items & lenders", "Wishlist and favourite lenders are planned (P1). You can already tap the heart on outfits; the saved list page comes next."))} icon="heart">
-        Saved items & lenders
       </MenuLink>
       <MenuLink onClick={() => go("/verify")} icon="shield" right={<span className={`text-xs ${vs === "full" ? "text-ok" : "text-muted"}`}>{VERIFY_LABEL[vs]}</span>}>
         Student verification
@@ -377,34 +374,5 @@ export function NotificationsMenu() {
         </div>
       )}
     </Popover>
-  );
-}
-
-export function ChatButton() {
-  return (
-    <button
-      onClick={() => showComingSoon("In-app messaging", "Chat between buyers, sellers and lenders is planned for a later version. For now, sellers share their contact after accepting.")}
-      className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-chip"
-      aria-label="Messages (coming soon)"
-    >
-      <Icon name="chat" size={20} />
-    </button>
-  );
-}
-
-export function SavedButton() {
-  return (
-    <button
-      onClick={() =>
-        showComingSoon(
-          "Saved items & lenders",
-          "Wishlist and favourite lenders are planned (P1). You can already tap the heart on outfits; the saved list page comes next.",
-        )
-      }
-      className="grid size-10 place-items-center rounded-full text-ink-2 hover:bg-chip"
-      aria-label="Saved items (coming soon)"
-    >
-      <Icon name="heart" size={20} />
-    </button>
   );
 }

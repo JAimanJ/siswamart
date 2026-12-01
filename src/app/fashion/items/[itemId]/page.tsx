@@ -18,7 +18,7 @@ import { BookingCalendar } from "@/components/fashion/BookingCalendar";
 import { Avatar, Chip, EmptyState, SectionHeader, Stars } from "@/components/ui/bits";
 import { Emoji } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
-import { ComingSoonButton, Modal } from "@/components/ui/overlay";
+import { Modal } from "@/components/ui/overlay";
 
 export default function ListingPage() {
   const { itemId } = useParams<{ itemId: string }>();
@@ -95,11 +95,6 @@ export default function ListingPage() {
           >
             <Icon name="heart" size={19} filled={saved} />
           </button>
-          <div className="absolute right-4 bottom-4">
-            <ComingSoonButton feature="AI virtual try-on" note="Listed as future work in the report. Not part of this prototype." className="btn-white py-2 text-xs">
-              <Icon name="sparkle" size={14} /> Try on with AI
-            </ComingSoonButton>
-          </div>
         </section>
 
         {/* Info */}
@@ -264,13 +259,6 @@ export default function ListingPage() {
                 >
                   {paused ? "Paused by lender" : "Send booking request"}
                 </button>
-                <ComingSoonButton
-                  feature="Try Before Rent"
-                  note="Requesting a fitting before you rent is planned (P2). Lenders can already see fitting requests in their closet."
-                  className="btn-white py-3.5"
-                >
-                  Request fitting
-                </ComingSoonButton>
               </div>
             )}
           </div>

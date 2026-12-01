@@ -19,17 +19,12 @@ import { ago } from "@/lib/time";
 import { Avatar, Chip, EmptyState, type Tone } from "@/components/ui/bits";
 import { Emoji } from "@/components/ui/Emoji";
 import { Toggle } from "@/components/ui/Toggle";
-import { SoonTag, toast } from "@/components/ui/overlay";
+import { toast } from "@/components/ui/overlay";
 
 const TABS = [
   { key: "applications", label: "Applications" },
   { key: "users", label: "Users" },
   { key: "zones", label: "Zones" },
-  { key: "policy", label: "Policy", soon: "Rental and food policies (deposit caps, late fees, banned items)." },
-  { key: "listings", label: "Listings", soon: "Moderating listings and menus (hide, flag, restore)." },
-  { key: "disputes", label: "Disputes", soon: "Resolving deposit disputes between renters and lenders (P2)." },
-  { key: "reports", label: "Reports", soon: "Reviewing reports about users, shops and listings (P2)." },
-  { key: "categories", label: "Categories", soon: "Editing fashion categories and occasions." },
 ] as const;
 
 export default function AdminRoute() {
@@ -45,7 +40,6 @@ function Admin() {
   const params = useSearchParams();
   const router = useRouter();
   const tab = TABS.find((t) => t.key === params.get("tab"))?.key ?? "applications";
-  const current = TABS.find((t) => t.key === tab)!;
 
   const stats = [
     { label: "Role applications to review", value: s.applications.filter((a) => a.status === "submitted").length },
@@ -54,7 +48,6 @@ function Admin() {
     { label: "Active listings", value: s.items.filter((i) => i.status === "active").length },
     { label: "Rentals in progress", value: s.bookings.filter((b) => ["confirmed", "active", "return_pending"].includes(b.status)).length },
     { label: "Open disputes", value: s.bookings.filter((b) => b.status === "disputed").length },
-    { label: "Open reports", value: 0 },
   ];
 
   return (
@@ -64,7 +57,7 @@ function Admin() {
       <h1 className="mt-1 text-[28px] font-semibold tracking-tight md:text-[34px]">SiswaHub admin</h1>
       <p className="mt-1 text-sm text-muted">Prototype admin tools. In production these checks would be enforced on the server with real admin roles.</p>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map((x) => (
           <div key={x.label} className="card p-4 md:p-5">
             <p className="min-h-[2.5em] text-[13px] leading-snug text-muted">{x.label}</p>
@@ -83,7 +76,6 @@ function Admin() {
             className={`flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium transition ${tab === t.key ? "bg-brand text-white shadow-[var(--shadow-btn)]" : "bg-white text-ink-2 shadow-sm"}`}
           >
             {t.label}
-            {"soon" in t && <SoonTag />}
           </button>
         ))}
       </div>
@@ -92,14 +84,6 @@ function Admin() {
         {tab === "applications" && <Applications />}
         {tab === "users" && <Users />}
         {tab === "zones" && <Zones />}
-        {"soon" in current && (
-          <div className="card flex flex-col items-center px-6 py-12 text-center">
-            <Emoji name="sparkles" size={48} />
-            <span className="pill mt-3 bg-[#FFF6D9] text-[#A16207]">Coming soon</span>
-            <p className="mt-3 font-semibold">{current.label}</p>
-            <p className="mt-1 max-w-md text-sm text-muted">{current.soon}</p>
-          </div>
-        )}
       </div>
     </div>
   );

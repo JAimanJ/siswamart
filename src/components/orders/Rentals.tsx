@@ -9,7 +9,7 @@ import { closetById, money, userById } from "@/lib/derive";
 import { BOOKING_STATUS } from "@/lib/fashion";
 import { fmtDay, fmtHM } from "@/lib/time";
 import { Chip, EmptyState } from "@/components/ui/bits";
-import { Modal, showComingSoon, toast } from "@/components/ui/overlay";
+import { Modal, toast } from "@/components/ui/overlay";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Icon } from "@/components/ui/Icon";
 
@@ -138,21 +138,6 @@ function RentalCard({ b }: { b: Booking }) {
         {(b.status === "pending" || b.status === "confirmed") && (
           <button className="btn-danger py-2" onClick={() => setConfirm(true)}>
             Cancel booking
-          </button>
-        )}
-        {b.status !== "declined" && b.status !== "cancelled" && (
-          <button className="btn-white py-2" onClick={() => showComingSoon("Message lender", "In-app chat is planned for a later version.")}>
-            <Icon name="chat" size={15} /> Message lender
-          </button>
-        )}
-        {b.status === "completed" && (
-          <button className="btn-white py-2" onClick={() => showComingSoon("Ratings & reviews", "Rating a rental is planned (P1). Lender pages already show reviews.")}>
-            Rate
-          </button>
-        )}
-        {(b.status === "active" || b.status === "return_pending") && (
-          <button className="btn-white py-2" onClick={() => showComingSoon("Report a problem", "Reporting and disputes are planned (P2). Admins can already see disputes.")}>
-            Report a problem
           </button>
         )}
       </div>

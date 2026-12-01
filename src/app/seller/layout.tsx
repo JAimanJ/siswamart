@@ -12,7 +12,7 @@ import { Emoji } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
 import { Chip } from "@/components/ui/bits";
 import { Popover } from "@/components/ui/Popover";
-import { showComingSoon, toast } from "@/components/ui/overlay";
+import { toast } from "@/components/ui/overlay";
 
 /** Guard + "My shop" bar for every Seller Mode page (screens 21–23). */
 export default function SellerLayout({ children }: { children: ReactNode }) {
@@ -106,15 +106,6 @@ export default function SellerLayout({ children }: { children: ReactNode }) {
                     <Emoji name="dress" size={22} /> My closet
                   </button>
                 )}
-                <button
-                  onClick={() => {
-                    close();
-                    showComingSoon("A second shop", "One shop per seller in the prototype. Multiple shops on one profile are planned.");
-                  }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-muted hover:bg-page"
-                >
-                  <Icon name="plus" size={18} /> Open another shop
-                </button>
               </div>
             )}
           </Popover>

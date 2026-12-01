@@ -3,13 +3,11 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
-import { Emoji } from "./Emoji";
 
-// ---------- tiny global UI store (toasts + "coming soon" dialog) ----------
+// ---------- tiny global UI store (toasts) ----------
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" | "info" };
 let toasts: Toast[] = [];
-let soon: { feature: string; note?: string } | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 const sub = (f: () => void) => {
@@ -27,56 +25,25 @@ export function toast(text: string, tone: Toast["tone"] = "ok") {
   }, 3200);
 }
 
-export function showComingSoon(feature: string, note?: string) {
-  soon = { feature, note };
-  emit();
-}
-
-function closeSoon() {
-  soon = null;
-  emit();
-}
-
 export function OverlayRoot() {
   const t = useSyncExternalStore(sub, () => toasts, () => toasts);
-  const cs = useSyncExternalStore(sub, () => soon, () => soon);
   return (
-    <>
-      <div
-        className="pointer-events-none fixed inset-x-0 top-3 z-[80] flex flex-col items-center gap-2 px-4 md:top-6"
-        aria-live="polite"
-      >
-        {t.map((x) => (
-          <div
-            key={x.id}
-            className={`anim-pop pointer-events-auto flex max-w-md items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
-              x.tone === "bad" ? "bg-bad" : x.tone === "info" ? "bg-ink" : "bg-[#1f9d55]"
-            }`}
-          >
-            <Icon name={x.tone === "bad" ? "alert" : x.tone === "info" ? "info" : "check"} size={16} />
-            {x.text}
-          </div>
-        ))}
-      </div>
-      <Modal open={!!cs} onClose={closeSoon} labelledBy="soon-title">
-        {cs && (
-          <div className="flex flex-col items-center px-6 pt-8 pb-6 text-center">
-            <Emoji name="sparkles" size={56} />
-            <span className="pill mt-4 bg-[#FFF6D9] text-[#A16207]">Coming soon</span>
-            <h2 id="soon-title" className="mt-3 text-xl font-semibold">
-              {cs.feature}
-            </h2>
-            <p className="mt-2 max-w-sm text-sm text-muted">
-              {cs.note ??
-                "This feature is planned for the next version of SiswaMart. It isn't part of this prototype yet."}
-            </p>
-            <button className="btn-primary mt-6 w-full" onClick={closeSoon}>
-              Got it
-            </button>
-          </div>
-        )}
-      </Modal>
-    </>
+    <div
+      className="pointer-events-none fixed inset-x-0 top-3 z-[80] flex flex-col items-center gap-2 px-4 md:top-6"
+      aria-live="polite"
+    >
+      {t.map((x) => (
+        <div
+          key={x.id}
+          className={`anim-pop pointer-events-auto flex max-w-md items-center gap-2 rounded-2xl px-4 py-3 text-sm font-medium text-white shadow-lg ${
+            x.tone === "bad" ? "bg-bad" : x.tone === "info" ? "bg-ink" : "bg-[#1f9d55]"
+          }`}
+        >
+          <Icon name={x.tone === "bad" ? "alert" : x.tone === "info" ? "info" : "check"} size={16} />
+          {x.text}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -161,36 +128,5 @@ export function Sheet({
       </div>
     </div>,
     document.body,
-  );
-}
-
-// ---------- Coming soon helpers ----------
-
-export function SoonTag({ className = "" }: { className?: string }) {
-  return (
-    <span className={`rounded-full bg-[#FFF6D9] px-1.5 py-0.5 text-[10px] font-semibold text-[#A16207] ${className}`}>
-      Soon
-    </span>
-  );
-}
-
-export function ComingSoonButton({
-  feature,
-  note,
-  className = "btn-white",
-  children,
-  showTag = true,
-}: {
-  feature: string;
-  note?: string;
-  className?: string;
-  children: ReactNode;
-  showTag?: boolean;
-}) {
-  return (
-    <button type="button" className={className} onClick={() => showComingSoon(feature, note)}>
-      {children}
-      {showTag && <SoonTag />}
-    </button>
   );
 }

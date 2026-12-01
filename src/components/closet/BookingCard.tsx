@@ -9,7 +9,7 @@ import { BOOKING_STATUS } from "@/lib/fashion";
 import { dateKey, daysBetweenInclusive, fmtDay } from "@/lib/time";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Chip } from "@/components/ui/bits";
-import { Modal, showComingSoon, toast } from "@/components/ui/overlay";
+import { Modal, toast } from "@/components/ui/overlay";
 
 export function ClosetBookingCard({ b }: { b: Booking }) {
   const s = useDemo();
@@ -94,11 +94,6 @@ export function ClosetBookingCard({ b }: { b: Booking }) {
         {b.status === "return_pending" && (
           <button className="btn-seller" onClick={() => setCheck(true)}>
             Check return & refund deposit
-          </button>
-        )}
-        {b.status !== "declined" && b.status !== "cancelled" && (
-          <button className="btn-white" onClick={() => showComingSoon("Message renter", "In-app chat is planned for a later version.")}>
-            Message
           </button>
         )}
       </div>

@@ -3,19 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconName } from "@/components/ui/Icon";
-import { SoonTag } from "@/components/ui/overlay";
 import { LogoMark, Wordmark } from "./Logo";
 import { NotificationsMenu, ProfileMenu } from "./menus";
 
-export type SellerTab = { href: string; label: string; icon: IconName; soon?: boolean; exact?: boolean };
+export type SellerTab = { href: string; label: string; icon: IconName; exact?: boolean };
 
 export const SHOP_TABS: SellerTab[] = [
   { href: "/seller", label: "Today", icon: "home", exact: true },
   { href: "/seller/orders", label: "Orders", icon: "orders" },
   { href: "/seller/items", label: "Items", icon: "bag" },
   { href: "/seller/shop", label: "My Shop", icon: "store" },
-  { href: "/seller/sales", label: "Sales", icon: "wallet", soon: true },
-  { href: "/seller/chats", label: "Chats", icon: "chat", soon: true },
 ];
 
 export const CLOSET_TABS: SellerTab[] = [
@@ -23,7 +20,6 @@ export const CLOSET_TABS: SellerTab[] = [
   { href: "/closet/listings", label: "Listings", icon: "hanger" },
   { href: "/closet/bookings", label: "Bookings", icon: "calendar" },
   { href: "/closet/fittings", label: "Fittings", icon: "dress" },
-  { href: "/closet/chats", label: "Chats", icon: "chat", soon: true },
 ];
 
 export const isTabActive = (t: SellerTab, p: string) => (t.exact ? p === t.href : p.startsWith(t.href));
@@ -59,7 +55,6 @@ export function SellerNav() {
                   }`}
                 >
                   {t.label}
-                  {t.soon && <SoonTag />}
                 </Link>
               );
             })}
@@ -75,6 +70,6 @@ export function SellerNav() {
 }
 
 export function sellerMobileTabs(pathname: string) {
-  const tabs = (pathname.startsWith("/closet") ? CLOSET_TABS : SHOP_TABS).filter((t) => !t.soon).slice(0, 4);
+  const tabs = (pathname.startsWith("/closet") ? CLOSET_TABS : SHOP_TABS).slice(0, 4);
   return tabs.map((t) => ({ href: t.href, label: t.label, icon: t.icon, match: (p: string) => isTabActive(t, p) }));
 }

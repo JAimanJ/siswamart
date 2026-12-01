@@ -8,7 +8,7 @@ import { money, nowOf, userById } from "@/lib/derive";
 import { ago, fmtHM } from "@/lib/time";
 import { Chip } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
-import { Modal, showComingSoon, toast } from "@/components/ui/overlay";
+import { Modal, toast } from "@/components/ui/overlay";
 
 const COLUMNS: { key: string; title: string; match: (o: FoodOrder) => boolean; empty: string }[] = [
   { key: "new", title: "New Requests", match: (o) => o.status === "requested", empty: "No orders here" },
@@ -207,11 +207,6 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
         </div>
       )}
       {o.status === "declined" && o.declineReason && <p className="mt-2 text-xs text-muted">Reason: {o.declineReason}</p>}
-      {(o.status !== "declined" && o.status !== "cancelled") && (
-        <button className="mt-2 text-xs font-semibold text-seller" onClick={() => showComingSoon("Message buyer", "In-app chat is planned for a later version.")}>
-          Message buyer
-        </button>
-      )}
 
       <DeclineModal open={decline} onClose={() => setDecline(false)} order={o} />
       <Modal open={receipt} onClose={() => setReceipt(false)} labelledBy={`rc-${o.id}`}>

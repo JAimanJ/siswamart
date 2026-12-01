@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Logo } from "./Logo";
-import { ChatButton, LocationMenu, NotificationsMenu, ProfileMenu, SavedButton } from "./menus";
+import { LocationMenu, NotificationsMenu, ProfileMenu } from "./menus";
 
 const NAV: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
   { href: "/", label: "Home", icon: "home", match: (p) => p === "/" },
@@ -75,10 +75,6 @@ export function TopNav() {
             </div>
             <div className="lg:hidden">
               <LocationMenu compact />
-            </div>
-            <div className="hidden lg:flex">
-              <ChatButton />
-              <SavedButton />
             </div>
             <NotificationsMenu />
             <div className="ml-1 hidden md:block">

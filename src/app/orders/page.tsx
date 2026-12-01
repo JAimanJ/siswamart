@@ -11,7 +11,7 @@ import { ago, fmtHM } from "@/lib/time";
 import { Chip, EmptyState } from "@/components/ui/bits";
 import { EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
-import { Modal, showComingSoon, toast } from "@/components/ui/overlay";
+import { Modal, toast } from "@/components/ui/overlay";
 import { DemoQR, OrderStatusChip, OrderTracker, PickupCode, readReceipt } from "@/components/orders/bits";
 import { Rentals } from "@/components/orders/Rentals";
 
@@ -132,9 +132,6 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
         </div>
         <div className="flex items-center gap-2">
           <OrderStatusChip status={o.status} />
-          <button className="btn-white px-3.5 py-2" onClick={() => showComingSoon("Message seller", "In-app chat is planned for a later version.")}>
-            <Icon name="chat" size={16} /> <span className="hidden sm:inline">Message seller</span>
-          </button>
         </div>
       </header>
 
@@ -197,9 +194,6 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
             Completed {ago(o.history[o.history.length - 1].at, now)}
           </p>
           <div className="flex gap-2">
-            <button className="btn-white" onClick={() => showComingSoon("Ratings & reviews", "Rating a completed order is planned (P1). Shop pages already show existing reviews.")}>
-              Rate
-            </button>
             <button
               className="btn-primary"
               disabled={!shopStatus(s, shop).canOrder}

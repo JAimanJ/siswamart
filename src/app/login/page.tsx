@@ -8,7 +8,6 @@ import { login, registerUser } from "@/lib/actions";
 import { Emoji } from "@/components/ui/Emoji";
 import { Avatar } from "@/components/ui/bits";
 import { LogoMark } from "@/components/shell/Logo";
-import { showComingSoon } from "@/components/ui/overlay";
 
 const DEMO_OTP = "246810";
 
@@ -140,9 +139,7 @@ function LoginForm({ onRegister }: { onRegister: () => void }) {
         Log in
       </button>
       <div className="mt-4 flex justify-between text-sm font-semibold text-brand">
-        <button type="button" onClick={() => showComingSoon("Forgot password", "Password reset isn't needed in the demo: every demo password is demo1234.")}>
-          Forgot password?
-        </button>
+        <span className="font-normal text-muted">Demo password: {DEMO_PASSWORD}</span>
         <button type="button" onClick={onRegister}>
           New here? Register
         </button>

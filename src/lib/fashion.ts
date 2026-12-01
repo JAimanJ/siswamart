@@ -55,7 +55,7 @@ export function lenderOf(s: DemoState, item: RentalItem) {
   return { closet, owner: userById(s, closet.ownerId)! };
 }
 
-/** "Complete the look": items sharing an occasion, from a different category. Simple rule (feature 14, P2). */
+/** "Complete the look": items sharing an occasion, from a different category. Simple rule (feature 14). */
 export function recommendations(s: DemoState, item: RentalItem, n = 4) {
   return s.items
     .filter((i) => i.id !== item.id && i.status === "active" && i.category !== item.category)

@@ -27,7 +27,7 @@ import { OrderPanel } from "@/components/food/OrderPanel";
 import { Avatar, EmptyState, SectionHeader, Stars } from "@/components/ui/bits";
 import { EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
-import { showComingSoon, toast } from "@/components/ui/overlay";
+import { toast } from "@/components/ui/overlay";
 
 export default function ShopPageRoute() {
   return (
@@ -127,13 +127,6 @@ function ShopPage() {
                   className={following ? "btn-soft px-6" : "btn-white px-6"}
                 >
                   <Icon name="heart" size={16} filled={following} /> {following ? "Following" : "Follow"}
-                </button>
-                <button
-                  onClick={() => showComingSoon("Shop announcements", "Follow already works. Push-style announcements from shops you follow are planned (P1).")}
-                  className="grid size-11 place-items-center rounded-xl border border-[#F7C9C9] bg-[#FFF5F5] text-bad"
-                  aria-label="Shop announcements (coming soon)"
-                >
-                  <Icon name="bell" size={18} />
                 </button>
               </div>
             </div>

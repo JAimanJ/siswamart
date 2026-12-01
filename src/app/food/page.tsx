@@ -25,7 +25,7 @@ import { CartBar, useAddToCart } from "@/components/food/cart-ui";
 import { EmptyState, SeeAll, SectionHeader } from "@/components/ui/bits";
 import { Emoji, EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
-import { ComingSoonButton, Modal, toast } from "@/components/ui/overlay";
+import { Modal, toast } from "@/components/ui/overlay";
 
 type Quick = "open" | "near" | "budget" | "late" | "preorder";
 
@@ -283,28 +283,6 @@ export default function FoodHome() {
       <section className="container-x mt-12">
         <SectionHeader eyebrow="Pre-order" title="Pre-order Batches" right={<span className="text-[13px] text-muted">Reserve a slot before the cut-off</span>} />
         <Batches batches={s.batches} onReserve={setReserve} />
-      </section>
-
-      {/* Planned (P2) */}
-      <section className="container-x mt-12">
-        <SectionHeader eyebrow="Coming soon" title="More ways to order" />
-        <div className="grid gap-4 md:grid-cols-2">
-          {[
-            { emoji: "bento", title: "Kongsi Order", body: "Group order with your blockmates: one order request, split the COD fee.", note: "Group ordering (Kongsi Order) is planned (P2). It isn't part of this prototype." },
-            { emoji: "printer", title: "Quick Print", body: "Upload a PDF and compare printing prices from sellers near your block.", note: "Quick Print and printing price compare are planned (P2). For now, order from Print & Scan by Hana and add your PDF note." },
-          ].map((c) => (
-            <div key={c.title} className="card flex items-center gap-4 p-5">
-              <EmojiTile name={c.emoji} size={52} tint="#F3F1FE" />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{c.title}</p>
-                <p className="text-sm text-muted">{c.body}</p>
-              </div>
-              <ComingSoonButton feature={c.title} note={c.note}>
-                Preview
-              </ComingSoonButton>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* All shops */}

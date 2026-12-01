@@ -109,9 +109,10 @@ Admin also has **Users** (approve or reject manual location reviews, reset someo
 
 ### 7. Things that are not built yet
 
-Buttons for planned features open a **Coming soon** note instead of doing nothing. These include chats,
-Kongsi Order, Quick Print, ratings for new orders, the saved-items page, 7-day sales reports, disputes,
-and AI try-on (marked *Future*). The full list is in [PROGRESS.md](PROGRESS.md#feature-status-43-functions-from-the-report).
+The app only shows features that work, so there are no "Coming soon" buttons to test. Features planned for
+later (in-app chat, Kongsi Order, Quick Print, ratings for new orders, the saved-items page, 7-day sales
+reports, reporting and disputes, more admin tools) are listed in
+[PROGRESS.md](PROGRESS.md#future-features-not-in-the-app).
 
 ### Reporting a problem
 
