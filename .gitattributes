@@ -1,0 +1,4 @@
+# Keep LF line endings in the repo on every OS (files were briefly committed with CRLF from Windows).
+* text=auto eol=lf
+*.png binary
+*.ico binary
