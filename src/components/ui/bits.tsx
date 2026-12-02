@@ -126,7 +126,7 @@ export function Stars({ rating, count }: { rating: number; count?: number }) {
     <span className="inline-flex items-center gap-1">
       <span className="text-[#F5A524]">★</span>
       {rating.toFixed(1)}
-      {count !== undefined && <span>({count} reviews)</span>}
+      {count !== undefined && <span>({count} review{count === 1 ? "" : "s"})</span>}
     </span>
   );
 }

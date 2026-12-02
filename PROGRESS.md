@@ -16,6 +16,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Aina + Syahirah in the demo account switcher | – | Done | `Demo switcher: Aina + Syahirah` |
 | Phase 4 (README walkthrough, Vercel deploy) | – | Done · https://siswamart.vercel.app | `README testing walkthrough`, `Phase 4: live on Vercel` |
 | Remove Coming soon UI, drop AI try-on (group decision) | all | Done · redeployed | `Remove Coming soon UI and AI try-on` |
+| Group feedback (Athiq) 1: ratings & reviews | – | Done · redeployed | `Ratings & reviews on completed orders and rentals` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -93,7 +94,7 @@ The group decided the app should only show features that work. Everything below 
 - **In-app messaging**: Message seller (My Orders), Message buyer (seller order cards), Message renter (closet To do and booking cards), Message lender (My Rentals), the chat icon in the top nav, and the **Chats** tabs and pages (`/seller/chats`, `/closet/chats`, now 404).
 - **Request fitting** button for renters on the listing page. The lender's **Fittings** tab stays (it works on seeded requests); its "P2 feature" banner is now a one-line description.
 - **Sales** tab and page (`/seller/sales`, now 404). The Today screen's "Today's sales" card stays.
-- **Rate** buttons on completed orders and rentals.
+- **Rate** buttons on completed orders and rentals. *(Back as a working feature: see "Group feedback (Athiq), part 1".)*
 - **Report a problem** on active rentals.
 - **Saved items & lenders** menu link and the heart icon in the top nav (the saved-list page). Saving outfits and lenders with the heart still works.
 - **Shop announcements** bell on shop pages (Follow still works).
@@ -102,6 +103,17 @@ The group decided the app should only show features that work. Everything below 
 - Code: the Coming soon dialog (`showComingSoon`), `ComingSoonButton`, `SoonTag` and `SoonPage` are deleted. Seller Mode and the closet now have 4 tabs each.
 
 **Checks:** `npm run build`, `npx eslint src`, `npx tsc --noEmit` pass. All flow scripts (switch, seller, renter, lender, verification/admin, apply form, polish/reset/storage, login/register) pass at 375 and 1280 px with no console errors (the admin script now checks that only Applications / Users / Zones exist). A new sweep script visits every route and the profile and shop menus as Shaza, Kak Lin, Aisyah and Balqis at 375 and 1280 px and finds no Coming soon, try-on, chat, rating, report or saved-list UI; the three removed routes return 404. The responsive audit is clean at 375 / 768 / 1024 / 1280.
+
+### Group feedback (Athiq), part 1: ratings & reviews (2 Dec 2026)
+- **Rate & review** button on every **Completed** food order (next to *Order again*) and every **completed rental** (My Rentals → Past).
+- Dialog: 1–5 stars (with a word: Bad … Excellent) + short comment (3–200 characters). Each field shows its own error. **One review per order / rental.**
+- After submitting, the button reads **Reviewed ★X**; tapping it shows your review read-only (no editing in the prototype).
+- The review appears first under **Reviews** on the shop page / **What renters say** on the lender page, with what was ordered or rented (*Ordered Teh Ais*, *Rented Navy Kebaya Labuh*). The shop's or closet's **average rating and review count update** everywhere they show (shop header, lender header, closet header, lender lists, search). Ratings are stored with 2 decimals and shown with 1.
+- The seller / lender gets a notification (*Shaza rated … 4★*).
+- Demo data: Shaza's seeded review of Kak Lin is now tied to order **#SM9285** (shows *Reviewed ★5*), Iman's and Nabila's closet reviews to their completed rentals, and Shaza has a new completed, unrated **Teh Ais order (#SM9240)** so testers can rate without playing the seller first. Her completed rentals RT1975 (Aisyah) and RT1988 (Nurul) are unrated.
+- Browsers that saved data before this change get the review links filled in on load (no data reset, nobody logged out). The new Teh Ais order only shows after **Reset demo data**.
+- Fix found while testing: on phones the review cards on the lender page were wider than the screen when a rented item had a long name. They now fit.
+- **Checks:** new review flow script (both field errors, save, average 4.7×88+4 → 4.69 / 89, closet 5,4,3 → 4.0 / 3, notifications, Reviewed ★X, persistence after reload, no card wider than the screen) passes at 375 and 1280 px; all earlier flow scripts, login/register/reset/storage and the responsive audit still pass.
 
 ## Future features (not in the app)
 
@@ -117,7 +129,6 @@ Planned for later versions. None of these show in the app.
 | 30 | Shop announcements | Announcements to followers |
 | 35 | Sales report (7-day) | Sales tab with 7-day chart |
 | 37 | In-app messaging | Chat between buyers, sellers, renters and lenders |
-| 39 | Ratings & reviews | Rating a new order or rental |
 | 40 | Reporting & disputes | Report a problem, admin dispute handling |
 | 41–43 | More admin tools | Policy, listing moderation, disputes, reports, categories |
 | – | Multiple shops per seller | "Open another shop" |
@@ -160,7 +171,7 @@ Planned for later versions. None of these show in the app.
 | 35 | Sales report (7-day) | Future | Today's sales card only; Sales tab removed |
 | 36 | Transaction history | Partial | My Orders / My Rentals history; no separate page |
 | 38 | Notifications (in-app) | Built | Every order and booking step |
-| 39 | Ratings & reviews | Partial | Seeded reviews shown; rating a new order/rental = future |
+| 39 | Ratings & reviews | Built | Rate & review on completed orders and rentals, one each; updates average + count |
 | 14 | Outfit / accessory recommendations | Built | "Complete the look", same-occasion rule |
 | 12 | Try Before Rent | Partial | Lender answers seeded fitting requests; renter request = future |
 | 24 | Kongsi Order | Future | Not shown in the app |

@@ -313,6 +313,9 @@ export interface Review {
   rating: number;
   text: string;
   createdAt: string;
+  /** The completed food order (shop reviews) or rental booking (closet reviews) this review is for. One review each. */
+  orderId?: string;
+  bookingId?: string;
 }
 
 export interface Zone {

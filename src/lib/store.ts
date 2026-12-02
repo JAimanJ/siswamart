@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { DemoState } from "@/data/types";
-import { STATE_VERSION, createSeed } from "@/data/seed";
+import { STATE_VERSION, createSeed, upgradeState } from "@/data/seed";
 import { DEMO_ANCHOR, REANCHOR_AFTER_MS } from "./time";
 
 const KEY = "siswamart:v1";
@@ -39,7 +39,7 @@ function writeStorage(s: DemoState) {
 
 function load(): DemoState {
   const stored = readStorage();
-  const s = stored ?? createSeed();
+  const s = stored ? upgradeState(stored) : createSeed();
   // New testing session after a long break: put the demo clock back to Wed 25 Nov, 8:45 PM.
   if (s.clock.mode === "demo" && Date.now() - s.clock.startedAt > REANCHOR_AFTER_MS) {
     s.clock = { ...s.clock, anchor: DEMO_ANCHOR, startedAt: Date.now() };
@@ -63,7 +63,7 @@ function subscribe(listener: () => void) {
     if (e.key !== KEY) return;
     const next = readStorage();
     if (next) {
-      state = next;
+      state = upgradeState(next);
       emit();
     }
   };

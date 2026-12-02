@@ -4,7 +4,7 @@
 
 import type { Cart, CollegeId, DemoState, FoodOrder, OrderLine, Role, User } from "@/data/types";
 import { update } from "./store";
-import { itemById, nowOf, shopById, shopStatus, unitPrice } from "./derive";
+import { closetById, itemById, nowOf, reviewFor, shopById, shopStatus, unitPrice } from "./derive";
 import { toNaive } from "./time";
 
 export const stamp = (s: DemoState) => toNaive(nowOf(s));
@@ -303,4 +303,55 @@ export function reserveBatch(batchId: string): boolean {
     ok = true;
   });
   return ok;
+}
+
+// ---------- reviews ----------
+
+/** Rate a completed food order or rental: 1–5 stars + a short comment, one review per order. */
+export function submitReview(input: { kind: "order" | "booking"; id: string; rating: number; text: string }): string | null {
+  let error: string | null = "Something went wrong.";
+  update((s) => {
+    const u = me(s);
+    const rating = Math.round(input.rating);
+    const text = input.text.trim();
+    if (rating < 1 || rating > 5) return void (error = "Pick 1 to 5 stars.");
+    if (text.length < 3) return void (error = "Write a short comment (at least 3 characters).");
+    if (reviewFor(s, input.kind, input.id)) return void (error = "You already reviewed this.");
+    let target: { rating: number; reviewCount: number; ownerId: string; name: string } | undefined;
+    let targetType: "shop" | "closet";
+    let targetId: string;
+    let href: string;
+    if (input.kind === "order") {
+      const o = s.orders.find((x) => x.id === input.id);
+      if (!o || o.buyerId !== u.id || o.status !== "completed") return void (error = "Only completed orders can be reviewed.");
+      target = shopById(s, o.shopId);
+      targetType = "shop";
+      targetId = o.shopId;
+      href = `/food/shops/${o.shopId}`;
+    } else {
+      const b = s.bookings.find((x) => x.id === input.id);
+      if (!b || b.renterId !== u.id || b.status !== "completed") return void (error = "Only completed rentals can be reviewed.");
+      target = closetById(s, b.closetId);
+      targetType = "closet";
+      targetId = b.closetId;
+      href = `/fashion/lenders/${b.closetId}`;
+    }
+    if (!target) return void (error = "That shop or closet no longer exists.");
+    s.reviews.unshift({
+      id: `rv-${uid()}`,
+      targetType,
+      targetId,
+      authorId: u.id,
+      rating,
+      text: text.slice(0, 200),
+      createdAt: stamp(s),
+      ...(input.kind === "order" ? { orderId: input.id } : { bookingId: input.id }),
+    });
+    const total = target.rating * target.reviewCount + rating;
+    target.reviewCount += 1;
+    target.rating = Math.round((total / target.reviewCount) * 100) / 100;
+    notify(s, target.ownerId, `${u.name} rated ${target.name} ${rating}★ (#${input.id}): “${text.slice(0, 60)}”`, "sparkles", href);
+    error = null;
+  });
+  return error;
 }

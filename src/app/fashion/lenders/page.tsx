@@ -52,7 +52,7 @@ export default function LendersPage() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[17px] font-semibold">{c.name}</p>
                       <p className="text-xs text-muted">
-                        By {o.name} · {college(c.college).name} · ★ {c.rating} ({c.reviewCount})
+                        By {o.name} · {college(c.college).name} · ★ {c.rating.toFixed(1)} ({c.reviewCount})
                       </p>
                     </div>
                   </div>

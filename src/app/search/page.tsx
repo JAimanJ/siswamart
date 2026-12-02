@@ -126,7 +126,7 @@ function SearchPage() {
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{c.name}</p>
                         <p className="truncate text-xs text-muted">
-                          {college(c.college).name} · ★ {c.rating}
+                          {college(c.college).name} · ★ {c.rating.toFixed(1)}
                         </p>
                       </div>
                     </Link>

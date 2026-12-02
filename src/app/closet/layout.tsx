@@ -121,7 +121,7 @@ export default function ClosetLayout({ children }: { children: ReactNode }) {
             <p className="eyebrow text-seller">Fashion rentals</p>
             <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-tight md:text-[34px]">{closet.name}</h1>
             <p className="mt-1 text-sm text-muted">
-              By {owner.name} · {college(closet.college).name} · {active} active listing{active === 1 ? "" : "s"} · ★ {closet.rating} ({closet.reviewCount} reviews)
+              By {owner.name} · {college(closet.college).name} · {active} active listing{active === 1 ? "" : "s"} · ★ {closet.rating.toFixed(1)} ({closet.reviewCount} review{closet.reviewCount === 1 ? "" : "s"})
             </p>
           </div>
           <div className="flex gap-2">

@@ -12,6 +12,7 @@ import { Chip, EmptyState } from "@/components/ui/bits";
 import { Modal, toast } from "@/components/ui/overlay";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Icon } from "@/components/ui/Icon";
+import { RateButton } from "./Review";
 
 const STEPS = ["Requested", "Confirmed", "Picked up", "Returned", "Completed"];
 const STEP_OF: Record<Booking["status"], number> = {
@@ -140,6 +141,7 @@ function RentalCard({ b }: { b: Booking }) {
             Cancel booking
           </button>
         )}
+        {b.status === "completed" && closet && <RateButton kind="booking" id={b.id} targetName={closet.name} className="btn-white py-2" />}
       </div>
       <Modal open={confirm} onClose={() => setConfirm(false)} labelledBy={`cb-${b.id}`}>
         <div className="p-6 pt-8">

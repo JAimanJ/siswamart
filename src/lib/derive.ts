@@ -214,6 +214,13 @@ export function unreadCount(s: DemoState, userId: string) {
   return s.notifications.filter((n) => n.userId === userId && !n.read).length;
 }
 
+// ---------- reviews ----------
+
+/** The review left for a completed food order or rental booking (one each). */
+export function reviewFor(s: DemoState, kind: "order" | "booking", id: string) {
+  return s.reviews.find((r) => (kind === "order" ? r.orderId === id : r.bookingId === id));
+}
+
 // ---------- fashion (used on the hub) ----------
 
 export function closetById(s: DemoState, id: string) {

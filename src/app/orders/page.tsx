@@ -14,6 +14,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Modal, toast } from "@/components/ui/overlay";
 import { DemoQR, OrderStatusChip, OrderTracker, PickupCode, readReceipt } from "@/components/orders/bits";
 import { Rentals } from "@/components/orders/Rentals";
+import { RateButton } from "@/components/orders/Review";
 
 export default function OrdersRoute() {
   return (
@@ -193,7 +194,8 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
             <Chip tone="ok">Paid ({o.payment.method === "cash" ? "cash" : "DuitNow"})</Chip>
             Completed {ago(o.history[o.history.length - 1].at, now)}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <RateButton kind="order" id={o.id} targetName={shop.name} />
             <button
               className="btn-primary"
               disabled={!shopStatus(s, shop).canOrder}

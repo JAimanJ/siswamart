@@ -51,6 +51,10 @@ Log in as **Shaza** to start.
 7. Switch back to **Shaza** → **My Orders**. The order is *Ready* and shows a **4-digit pickup code**. Note it down.
 8. Switch to **Kak Lin** → **Orders**. On the Ready card type the code into **Buyer's pickup code** and press **Complete**.
    A wrong code is rejected. The order moves to Completed.
+9. Switch to **Shaza** → **My Orders** → **Completed**. Next to **Order again** press **Rate & review**, pick 1–5 stars,
+   write a short comment and press **Submit review**. The button changes to **Reviewed ★X**, and the review shows
+   on Kak Lin's shop page with the new average and review count. Each order can be reviewed once.
+   (Shaza also has a ready-made completed Teh Ais order to rate straight away.)
 
 Also try as Kak Lin: **Decline** an order (a reason is required), **Busy mode** and **Holiday mode** on
 **Today**, change stock on **Items**, and edit hours on **My Shop**. Shaza gets a notification (the bell) at every step.
@@ -85,6 +89,8 @@ Renting and lending need a verified student. Ordering food does not.
 6. **Active** → **Mark returned** → **Check return & refund deposit**. Set late days to 1 and press **Complete rental**.
    RM5 is kept from the deposit and the rest is refunded.
 7. Switch to **Shaza** → **My Orders** → **My Rentals** → Past. The rental is Completed and shows the deposit deduction.
+8. Press **Rate & review** on it. The review shows under **What renters say** on Aisyah's lender page
+   (Fashion → Lenders → Aisyah's Modest Closet) and updates her rating.
 
 Also try as Aisyah: the pending booking **RT2014** shows a **date clash** warning and can only be declined.
 On **Listings** you can block dates (**Dates**), **Pause**, **Duplicate**, **Edit** and **+ Add Rental Item**.
@@ -110,7 +116,7 @@ Admin also has **Users** (approve or reject manual location reviews, reset someo
 ### 7. Things that are not built yet
 
 The app only shows features that work, so there are no "Coming soon" buttons to test. Features planned for
-later (in-app chat, Kongsi Order, Quick Print, ratings for new orders, the saved-items page, 7-day sales
+later (in-app chat, Kongsi Order, Quick Print, the saved-items page, 7-day sales
 reports, reporting and disputes, more admin tools) are listed in
 [PROGRESS.md](PROGRESS.md#future-features-not-in-the-app).
 

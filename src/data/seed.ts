@@ -594,6 +594,27 @@ export function createSeed(): DemoState {
         createdAt: at(-D - 50),
       },
       {
+        id: "SM9240",
+        buyerId: "shaza",
+        shopId: "teh-syafiq",
+        lines: [{ itemId: "teh-ais", qty: 2, addOnIds: [], name: "Teh Ais", unitPrice: 2.5, addOnNames: [] }],
+        method: "pickup",
+        preferredTime: "22:00",
+        subtotal: 5,
+        fee: 0,
+        total: 5,
+        status: "completed",
+        pickupCode: "2681",
+        payment: { method: "cash", status: "paid" },
+        history: [
+          { status: "requested", at: at(-2 * D + 60) },
+          { status: "accepted", at: at(-2 * D + 63) },
+          { status: "ready", at: at(-2 * D + 75) },
+          { status: "completed", at: at(-2 * D + 80) },
+        ],
+        createdAt: at(-2 * D + 60),
+      },
+      {
         id: "SM9102",
         buyerId: "iman",
         shopId: "nasi-kaklin",
@@ -731,9 +752,9 @@ export function createSeed(): DemoState {
     reviews: [
       { id: "rv1", targetType: "shop", targetId: "ramen-aina", authorId: "iman", rating: 5, text: "Cheese ramen with egg memang padu. Siap cepat.", createdAt: at(-3 * D) },
       { id: "rv2", targetType: "shop", targetId: "ramen-aina", authorId: "nabila", rating: 4, text: "Sedap, but carbonara slightly too salty for me.", createdAt: at(-6 * D) },
-      { id: "rv3", targetType: "shop", targetId: "nasi-kaklin", authorId: "shaza", rating: 5, text: "Portion besar, harga student.", createdAt: at(-20 * H) },
-      { id: "rv4", targetType: "closet", targetId: "closet-aisyah", authorId: "iman", rating: 5, text: "Kurung was clean and ironed. Aisyah was on time.", createdAt: at(-14 * D) },
-      { id: "rv5", targetType: "closet", targetId: "closet-aisyah", authorId: "nabila", rating: 4, text: "Nice fit, pickup was a bit late.", createdAt: at(-34 * D) },
+      { id: "rv3", targetType: "shop", targetId: "nasi-kaklin", authorId: "shaza", rating: 5, text: "Portion besar, harga student.", createdAt: at(-20 * H), orderId: "SM9285" },
+      { id: "rv4", targetType: "closet", targetId: "closet-aisyah", authorId: "iman", rating: 5, text: "Kurung was clean and ironed. Aisyah was on time.", createdAt: at(-14 * D), bookingId: "RT1990" },
+      { id: "rv5", targetType: "closet", targetId: "closet-aisyah", authorId: "nabila", rating: 4, text: "Nice fit, pickup was a bit late.", createdAt: at(-34 * D), bookingId: "RT1981" },
     ],
     settings: {
       allowedDomains: ["student.uitm.edu.my"],
@@ -748,6 +769,20 @@ export function createSeed(): DemoState {
     },
     counters: { order: 3600, booking: 2015, application: 1031 },
   };
+}
+
+/**
+ * Bring data saved by an older build up to date without a version bump (nobody is logged out and
+ * their orders stay). Only fills in fields that are missing.
+ */
+export function upgradeState(s: DemoState): DemoState {
+  const seed = createSeed();
+  for (const r of s.reviews) {
+    const fromSeed = seed.reviews.find((x) => x.id === r.id);
+    if (fromSeed?.orderId && !r.orderId) r.orderId = fromSeed.orderId;
+    if (fromSeed?.bookingId && !r.bookingId) r.bookingId = fromSeed.bookingId;
+  }
+  return s;
 }
 
 /**

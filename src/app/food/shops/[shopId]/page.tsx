@@ -11,7 +11,6 @@ import {
   kindLabel,
   locationOf,
   money,
-  nowOf,
   proximity,
   qtyInCart,
   sessionUser,
@@ -19,15 +18,16 @@ import {
   shopStatus,
   userById,
 } from "@/lib/derive";
-import { ago, fmtHM } from "@/lib/time";
+import { fmtHM } from "@/lib/time";
 import { ShopTabs } from "@/components/ShopTabs";
 import { MenuItemCard, StatusChipFor, VerifiedBadge } from "@/components/food/cards";
 import { CartBar, useAddToCart } from "@/components/food/cart-ui";
 import { OrderPanel } from "@/components/food/OrderPanel";
-import { Avatar, EmptyState, SectionHeader, Stars } from "@/components/ui/bits";
+import { EmptyState, SectionHeader, Stars } from "@/components/ui/bits";
 import { EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/overlay";
+import { ReviewCard } from "@/components/orders/Review";
 
 export default function ShopPageRoute() {
   return (
@@ -66,7 +66,6 @@ function ShopPage() {
 
   const me = sessionUser(s)!;
   const st = shopStatus(s, shop);
-  const now = nowOf(s);
   const loc = locationOf(s, me);
   const prox = proximity(shop.college, shop.block, loc);
   const following = me.followingShopIds.includes(shop.id);
@@ -204,22 +203,9 @@ function ShopPage() {
           <SectionHeader eyebrow="Reviews" title={<>What students say</>} right={<Stars rating={shop.rating} count={shop.reviewCount} />} />
           {reviews.length ? (
             <div className="grid gap-4 md:grid-cols-2">
-              {reviews.map((r) => {
-                const a = userById(s, r.authorId)!;
-                return (
-                  <div key={r.id} className="card p-5">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={a.name} color={a.avatarColor} size={32} />
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold">{a.name}</p>
-                        <p className="text-xs text-muted">{ago(r.createdAt, now)}</p>
-                      </div>
-                      <span className="text-sm text-[#F5A524]">{"★".repeat(r.rating)}</span>
-                    </div>
-                    <p className="mt-3 text-sm text-ink-2">{r.text}</p>
-                  </div>
-                );
-              })}
+              {reviews.map((r) => (
+                <ReviewCard key={r.id} r={r} />
+              ))}
             </div>
           ) : (
             <p className="text-sm text-muted">No written reviews yet.</p>

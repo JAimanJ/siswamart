@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useDemo } from "@/lib/store";
 import { toggleSaveLender } from "@/lib/renter-actions";
-import { closetById, college, nowOf, sessionUser, userById } from "@/lib/derive";
-import { ago } from "@/lib/time";
+import { closetById, college, sessionUser, userById } from "@/lib/derive";
 import { ShopTabs } from "@/components/ShopTabs";
 import { OutfitCard } from "@/components/fashion/OutfitCard";
 import { Avatar, EmptyState, SectionHeader, Stars } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/overlay";
+import { ReviewCard } from "@/components/orders/Review";
 
 export default function LenderProfile() {
   const { closetId } = useParams<{ closetId: string }>();
@@ -28,7 +28,6 @@ export default function LenderProfile() {
   const items = s.items.filter((i) => i.closetId === closet.id && i.status === "active");
   const reviews = s.reviews.filter((r) => r.targetType === "closet" && r.targetId === closet.id);
   const saved = me.savedLenderIds.includes(closet.id);
-  const now = nowOf(s);
   const completed = s.bookings.filter((b) => b.closetId === closet.id && b.status === "completed").length;
 
   return (
@@ -80,25 +79,12 @@ export default function LenderProfile() {
         </section>
 
         <section className="mt-10">
-          <SectionHeader eyebrow="Reviews" title="What renters say" />
+          <SectionHeader eyebrow="Reviews" title="What renters say" right={<Stars rating={closet.rating} count={closet.reviewCount} />} />
           {reviews.length ? (
             <div className="grid gap-4 md:grid-cols-2">
-              {reviews.map((r) => {
-                const a = userById(s, r.authorId)!;
-                return (
-                  <div key={r.id} className="card p-5">
-                    <div className="flex items-center gap-3">
-                      <Avatar name={a.name} color={a.avatarColor} size={32} />
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold">{a.name}</p>
-                        <p className="text-xs text-muted">{ago(r.createdAt, now)}</p>
-                      </div>
-                      <span className="text-sm text-[#F5A524]">{"★".repeat(r.rating)}</span>
-                    </div>
-                    <p className="mt-3 text-sm text-ink-2">{r.text}</p>
-                  </div>
-                );
-              })}
+              {reviews.map((r) => (
+                <ReviewCard key={r.id} r={r} />
+              ))}
             </div>
           ) : (
             <p className="text-sm text-muted">No written reviews yet.</p>

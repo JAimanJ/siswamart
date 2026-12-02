@@ -135,7 +135,7 @@ export default function FashionHome() {
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{c.name}</p>
                   <p className="text-xs text-muted">
-                    {college(c.college).name} · ★ {c.rating} · {n} listing{n === 1 ? "" : "s"}
+                    {college(c.college).name} · ★ {c.rating.toFixed(1)} · {n} listing{n === 1 ? "" : "s"}
                   </p>
                 </div>
               </Link>
