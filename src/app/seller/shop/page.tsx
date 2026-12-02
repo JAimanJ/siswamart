@@ -67,8 +67,8 @@ function ShopForm({ shop }: { shop: Shop }) {
         </Link>
       </div>
 
-      <form onSubmit={save} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]" noValidate>
-        <div className="card space-y-5 p-5 md:p-7">
+      <form onSubmit={save} className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]" noValidate>
+        <div className="card min-w-0 space-y-5 p-5 md:p-7">
           <Field label="Shop name">
             <input className="input" maxLength={40} value={f.name} onChange={(e) => set({ name: e.target.value })} />
           </Field>
