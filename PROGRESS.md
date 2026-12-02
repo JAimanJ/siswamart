@@ -20,6 +20,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Group feedback (Athiq) 2: seller pickup time slots | – | Done · redeployed | `Seller pickup time slots`, `Fix sideways scroll on Shop details & hours` |
 | Group feedback (Athiq) 3: order chat + Suggest another time | – | Done · redeployed | `Order chat with Suggest another time` |
 | Group feedback (Athiq) 4: rental chat (renter ↔ lender) | – | Done · redeployed | `Rental chat between renter and lender` |
+| Remove Duplicate action (group decision) | 27 | Done · redeployed | `Remove Duplicate action from listings` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -46,7 +47,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 - Closet bar (closet name, college, active listings, **+ Open a shop** / My shop, *Demo seller* tag, Switch to Buyer Mode), Today chips (rental + fitting requests), closet header with **View public profile** and **+ Add Rental Item**.
 - **Overview**: Requests to answer, Pickups in 7 days, Out with renters (late count), Earned this month; **To do** sorted by urgency (requests with clash warning, fittings, pickups, returns due, return checks); **This week** 7-day strip (Pickup / Return / Out with renter / Fitting).
 - **Bookings**: Pending · Confirmed · Active · Completed · Cancelled · Disputed. Accept (blocked when dates clash with a confirmed booking or a blocked day), Decline with reason, **Mark picked up** (rental paid, deposit held), **Mark returned** → **Return check** (condition, late days × RM5, damage) → deposit refund or partial refund → Completed. Renter is notified at each step and sees the refund in My Rentals.
-- **Listings**: All / Active / Rented out / Paused table with price, requests, status, next booking, earned; **Edit**, **Dates** (tap to block/unblock days on the calendar), **Duplicate** (as a paused copy), **Pause/Resume**, add/remove listing form (category, size, condition, occasions, price, deposit, min/max days, pickup spot, measurements, illustration colour).
+- **Listings**: All / Active / Rented out / Paused table with price, requests, status, next booking, earned; **Edit**, **Dates** (tap to block/unblock days on the calendar), **Pause/Resume**, add/remove listing form (category, size, condition, occasions, price, deposit, min/max days, pickup spot, measurements, illustration colour).
 - **Fittings**: answer seeded Try Before Rent requests (Accept / Other time). Renters sending new requests is a future feature.
 - Modals and sheets now render in a portal, so dialogs opened from dropdowns (e.g. Reset demo data) work with a real mouse click.
 
@@ -152,6 +153,11 @@ The group decided the app should only show features that work. Everything below 
 - Demo data: a thread on Shaza's past rental **#RT1975** (Navy Kebaya Labuh, Aisyah's closet) about returning it at 9 PM, plus a new message from Aisyah 2 hours ago that is **unread** for Shaza, with a notification. It shows after **Reset demo data**.
 - **Checks:** new rental chat flow script (seeded unread badge + notification link, link opens on the Past tab, renter message notifies the lender with a Closet → Bookings link, closing keeps `?tab=rentals`, chat from the To do row notifies the renter, lender link opens on the Completed tab, renter reply, decline → read-only with history, no button on a cancelled booking without messages, food thread unaffected) passes at 375 and 1280 px. The food chat, renter, lender, review and removed-UI scripts were rerun after the change (the food chat script now counts only its own thread's messages), then the full suite.
 
+### Removed: Duplicate action (group decision, 2 Dec 2026)
+- The only Duplicate in the app was on the lender's **Closet → Listings** rows (between *Dates* and *Pause*). It made a paused "(copy)" of the listing. The button and its `duplicateListing` action in `src/lib/lender-actions.ts` are gone; every other listing action (Edit, Dates, Pause/Resume, + Add Rental Item) is unchanged. Food menu items never had a Duplicate action.
+- It is dropped, not future work. Copies made before this change are ordinary listings and stay until the lender removes them (or **Reset demo data**).
+- **Checks:** build, lint and typecheck pass; the lender flow script (now also checking that no Duplicate button is left on Listings) and the removed-UI sweep pass at 375 and 1280 px.
+
 ### Housekeeping: line endings
 - Parts 1–2 were edited from Windows and went in with CRLF line endings in ~25 files that were LF before. Commit `Restore LF line endings` strips them again (no code change) and adds `.gitattributes` (`* text=auto eol=lf`) so every OS commits LF.
 
@@ -199,7 +205,7 @@ Planned for later versions. None of these show in the app.
 | 27 | Checkout & payment | Built (demo) | Demo QR (marked not real) + local receipt preview; seller confirms |
 | 28 | Order & booking tracking + pickup code | Built | 4-digit code completes the order |
 | 31 | Seller / lender dashboard | Built | |
-| 32 | Listing management | Built | Menu items and rental listings: add / edit / remove / pause / duplicate |
+| 32 | Listing management | Built | Menu items and rental listings: add / edit / remove / pause |
 | 33 | Rental request approval | Built | Clash detection |
 | 34 | Food order management | Built | Orders board |
 | 41–43 | Admin dashboard, moderation, application review & verification settings | Partial | Applications, Users (manual reviews), Zones + settings built; other admin tools are future features |
@@ -244,7 +250,7 @@ Planned for later versions. None of these show in the app.
 22. "Active" bookings tab also lists **Return pending** items (the screenshot has no separate tab), with a chip.
 23. Return check is built (feature 16, P1) because the handoff's P0 flow needs Active → Return Pending → Completed; late fee defaults to RM5/day from the deposit.
 24. A lender whose verification lapsed can still see the closet but can't add listings (banner links to /verify).
-25. Duplicated listings start **paused** so a lender can edit before renters see the copy.
+25. ~~Duplicated listings start **paused** so a lender can edit before renters see the copy.~~ The Duplicate action was removed (group decision, 2 Dec 2026).
 26. Removing a listing is blocked while it has open bookings (pause instead).
 27. "Earned this month" = rental totals of bookings completed this month (deposits excluded).
 28. Location check is fully mocked: the browser's real geolocation is never requested (handoff: OTP and location mocked). A small "Demo result of the next check" switch picks Inside/Outside.

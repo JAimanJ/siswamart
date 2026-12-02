@@ -191,15 +191,6 @@ export function saveListing(input: ListingInput, itemId?: string): string {
   return id;
 }
 
-export function duplicateListing(itemId: string) {
-  update((s) => {
-    const c = myCloset(s);
-    const it = s.items.find((i) => i.id === itemId && i.closetId === c.id);
-    if (!it) return;
-    s.items.unshift({ ...structuredClone(it), id: `it-${uid()}`, title: `${it.title} (copy)`, status: "paused", blockedDates: [], pastRentals: 0, createdAt: stamp(s) });
-  });
-}
-
 /** Returns an error if the item still has upcoming or running bookings. */
 export function removeListing(itemId: string): string | null {
   let error: string | null = null;

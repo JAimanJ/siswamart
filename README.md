@@ -115,7 +115,7 @@ Renting and lending need a verified student. Ordering food does not.
    (Fashion → Lenders → Aisyah's Modest Closet) and updates her rating.
 
 Also try as Aisyah: the pending booking **RT2014** shows a **date clash** warning and can only be declined.
-On **Listings** you can block dates (**Dates**), **Pause**, **Duplicate**, **Edit** and **+ Add Rental Item**.
+On **Listings** you can block dates (**Dates**), **Pause**, **Edit** and **+ Add Rental Item**.
 
 ### 5. Ivory Lace (Shaza → Syahirah)
 

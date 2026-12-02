@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { RentalItem } from "@/data/types";
 import { categoryLabel } from "@/data/catalog";
 import { useDemo } from "@/lib/store";
-import { duplicateListing, myClosetOf, setListingStatus, toggleBlockDate } from "@/lib/lender-actions";
+import { myClosetOf, setListingStatus, toggleBlockDate } from "@/lib/lender-actions";
 import { money, nowOf, userById } from "@/lib/derive";
 import { isOutToday } from "@/lib/fashion";
 import { dateKey, fmtDay } from "@/lib/time";
@@ -140,15 +140,6 @@ function Row({ it, onEdit, onDates }: { it: RentalItem; onEdit: () => void; onDa
         </button>
         <button className="btn-white px-3 py-2" onClick={onDates}>
           Dates
-        </button>
-        <button
-          className="btn-white px-3 py-2"
-          onClick={() => {
-            duplicateListing(it.id);
-            toast("Duplicated as a paused copy. Edit it, then resume.", "info");
-          }}
-        >
-          Duplicate
         </button>
         <button
           className="btn-white px-3 py-2"
