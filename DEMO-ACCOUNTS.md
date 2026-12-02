@@ -101,3 +101,10 @@ Shaza's rental **#RT2012** (*Dusty Pink Baju Kurung Moden*, Aisyah's closet) is 
 5. Pick the final refund: **Keep lender's deduction**, **Split the difference**, **Full refund**, or type an amount (RM0 up to the deposit). Write a decision note → **Resolve dispute**.
 6. The booking is **Completed**. **Tab 1** updates live: Shaza's card under **Past** shows the SiswaHub decision and the refund. Both people get a notification. A booking can only be disputed once.
 - Disputes are for rentals only, within 7 days of the return check.
+
+### 8. Sales report and Chats (Kak Lin, Aisyah)
+
+1. Log in as **Kak Lin** → Seller Mode → **Sales** (on a phone it's in the row of sections under the header). It covers the **last 7 days** up to today: total sales, completed orders, average order value, a bar per day (hover or tap a bar for its numbers, or **Show as table**), the list of completed orders and the top items. Only completed orders count.
+2. Complete a new order (script 1), then open **Sales** again: the total, the order count and today's bar go up.
+3. **Chats** lists every order and rental chat Kak Lin is part of: the other person, the order or booking number, the last message, when it was sent and a red unread badge. The **Chats** tab shows the unread count too. Tap a row to open the chat. **Food orders** / **Rentals** filter the list.
+4. Lenders have the same **Chats** tab in the closet: log in as **Aisyah** → **Closet → Chats** shows her chat with Shaza about #RT1975.

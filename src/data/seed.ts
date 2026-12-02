@@ -1,5 +1,6 @@
 import type {
   Booking,
+  FoodOrder,
   College,
   DemoState,
   MenuItem,
@@ -603,6 +604,64 @@ const bookings: Booking[] = [
   }),
 ];
 
+/**
+ * A week of completed orders for the Sales report (Kak Lin, plus a few for Aina). Times are when the order was
+ * completed; orders after midnight belong to the night before but count on the calendar day they finished.
+ * None are tonight, so they don't fill tonight's pickup slots.
+ */
+type SaleLine = [itemId: string, name: string, unitPrice: number, qty: number, addOn?: string];
+const SALES: [id: string, shopId: string, buyerId: string, completed: string, lines: SaleLine[]][] = [
+  ["SM8801", "nasi-kaklin", "iman", "2026-11-19T21:10", [["ng-kampung", "Nasi Goreng Kampung", 5, 1]]],
+  ["SM8802", "nasi-kaklin", "danish", "2026-11-19T22:40", [["nasi-goreng", "Nasi Goreng", 4, 2, "Add egg"]]],
+  ["SM8803", "nasi-kaklin", "hidayah", "2026-11-20T20:50", [["mee-goreng", "Mee Goreng", 4.5, 1]]],
+  ["SM8804", "nasi-kaklin", "balqis", "2026-11-20T21:35", [["ng-pattaya", "Nasi Goreng Pattaya", 6, 1]]],
+  ["SM8805", "nasi-kaklin", "qistina", "2026-11-20T23:15", [["nasi-goreng", "Nasi Goreng", 3, 1]]],
+  ["SM8806", "nasi-kaklin", "iman", "2026-11-21T21:20", [["nasi-goreng", "Nasi Goreng", 4, 1, "Add egg"], ["mee-goreng", "Mee Goreng", 4.5, 1]]],
+  ["SM8807", "nasi-kaklin", "nabila", "2026-11-21T22:05", [["ng-kampung", "Nasi Goreng Kampung", 5, 2]]],
+  ["SM8808", "nasi-kaklin", "danish", "2026-11-22T20:40", [["ng-pattaya", "Nasi Goreng Pattaya", 6, 1]]],
+  ["SM8809", "nasi-kaklin", "hidayah", "2026-11-22T21:50", [["nasi-goreng", "Nasi Goreng", 4, 1, "Add egg"]]],
+  ["SM8810", "nasi-kaklin", "mira", "2026-11-22T22:30", [["ng-kampung", "Nasi Goreng Kampung", 5, 1]]],
+  ["SM8811", "nasi-kaklin", "balqis", "2026-11-23T21:15", [["mee-goreng", "Mee Goreng", 4.5, 2]]],
+  ["SM8812", "nasi-kaklin", "iman", "2026-11-23T23:40", [["nasi-goreng", "Nasi Goreng", 3, 2]]],
+  ["SM8813", "nasi-kaklin", "nabila", "2026-11-24T21:00", [["ng-kampung", "Nasi Goreng Kampung", 5, 1], ["nasi-goreng", "Nasi Goreng", 3, 1]]],
+  ["SM8814", "nasi-kaklin", "danish", "2026-11-25T00:30", [["ng-pattaya", "Nasi Goreng Pattaya", 6, 1]]],
+  ["SM8815", "nasi-kaklin", "qistina", "2026-11-25T01:05", [["nasi-goreng", "Nasi Goreng", 4, 1, "Add egg"]]],
+  ["SM8816", "ramen-aina", "iman", "2026-11-22T21:30", [["cheese-ramen", "Cheese Ramen", 7, 1, "Egg"]]],
+  ["SM8817", "ramen-aina", "hidayah", "2026-11-23T22:10", [["carbonara-ramen", "Carbonara Ramen", 6, 2]]],
+  ["SM8818", "ramen-aina", "danish", "2026-11-24T21:45", [["original-ramen", "Original Ramen", 6, 1]]],
+];
+
+function pastSales(): FoodOrder[] {
+  return SALES.map(([id, shopId, buyerId, completed, lines], i) => {
+    const done = `${completed}:00`;
+    const placed = addMinutes(done, -35);
+    const start = `${placed.slice(11, 14)}${Number(placed.slice(14, 16)) < 30 ? "00" : "30"}`;
+    const subtotal = lines.reduce((t, l) => t + l[2] * l[3], 0);
+    return {
+      id,
+      buyerId,
+      shopId,
+      lines: lines.map(([itemId, name, unitPrice, qty, addOn]) => ({ itemId, qty, addOnIds: addOn ? [addOn === "Egg" ? "egg" : "add-egg"] : [], name, unitPrice, addOnNames: addOn ? [addOn] : [] })),
+      method: "pickup",
+      preferredTime: start,
+      slotEnd: addMinutes(`2026-01-01T${start}:00`, 30).slice(11, 16),
+      subtotal,
+      fee: 0,
+      total: subtotal,
+      status: "completed",
+      pickupCode: String(2000 + i * 337).slice(0, 4),
+      payment: { method: i % 2 ? "cash" : "duitnow", status: "paid" },
+      history: [
+        { status: "requested", at: placed },
+        { status: "accepted", at: addMinutes(placed, 3) },
+        { status: "ready", at: addMinutes(done, -5) },
+        { status: "completed", at: done },
+      ],
+      createdAt: placed,
+    };
+  });
+}
+
 export function createSeed(): DemoState {
   return {
     version: STATE_VERSION,
@@ -754,6 +813,7 @@ export function createSeed(): DemoState {
         history: [{ status: "completed", at: at(-2 * D) }],
         createdAt: at(-2 * D - 40),
       },
+      ...pastSales(),
     ],
     carts: {},
     batches: [

@@ -15,21 +15,21 @@ import { Modal, Sheet, toast } from "@/components/ui/overlay";
 import { SlotChoice } from "@/components/food/OrderPanel";
 import { ORDER_STATUS } from "./bits";
 
-type Target = { order: FoodOrder; booking?: never } | { booking: Booking; order?: never };
+export type ChatTarget = { order: FoodOrder; booking?: never } | { booking: Booking; order?: never };
 
-const refOf = (t: Target): ChatRef => (t.order ? { kind: "order", id: t.order.id } : { kind: "booking", id: t.booking!.id });
+const refOf = (t: ChatTarget): ChatRef => (t.order ? { kind: "order", id: t.order.id } : { kind: "booking", id: t.booking!.id });
 
 /**
  * "Chat" button on a food order card (buyer ↔ seller) or a rental booking card (renter ↔ lender), with an
  * unread badge. Opens by itself when the URL has ?chat=<order or booking id> (links in notifications).
  */
-export function ChatButton({ side, className = "btn-white", ...target }: Target & { side: ChatSide; className?: string }) {
+export function ChatButton({ side, className = "btn-white", ...target }: ChatTarget & { side: ChatSide; className?: string }) {
   const s = useDemo();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const ref = refOf(target as Target);
+  const ref = refOf(target as ChatTarget);
   const linked = params.get("chat") === ref.id;
   const meId = s.session?.userId;
   const thread = threadOf(s, ref);
@@ -68,12 +68,12 @@ export function ChatButton({ side, className = "btn-white", ...target }: Target 
           <span className="grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-[11px] leading-none font-bold text-white">{unread}</span>
         )}
       </button>
-      <ChatSheet target={target as Target} side={side} open={open || linked} onClose={close} />
+      <ChatSheet target={target as ChatTarget} side={side} open={open || linked} onClose={close} />
     </>
   );
 }
 
-function ChatSheet({ target, side, open, onClose }: { target: Target; side: ChatSide; open: boolean; onClose: () => void }) {
+export function ChatSheet({ target, side, open, onClose }: { target: ChatTarget; side: ChatSide; open: boolean; onClose: () => void }) {
   const s = useDemo();
   const ref = refOf(target);
   const parties = chatParties(s, ref)!;
@@ -187,7 +187,7 @@ function ChatSheet({ target, side, open, onClose }: { target: Target; side: Chat
   );
 }
 
-function Bubble({ m, target, side, mine }: { m: OrderMessage; target: Target; side: ChatSide; mine: boolean }) {
+function Bubble({ m, target, side, mine }: { m: OrderMessage; target: ChatTarget; side: ChatSide; mine: boolean }) {
   const s = useDemo();
   const author = userById(s, m.fromId);
   const shop = target.order && shopById(s, target.order.shopId);

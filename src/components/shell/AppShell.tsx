@@ -7,7 +7,7 @@ import { isStorageOk, useDemo } from "@/lib/store";
 import { sessionUser } from "@/lib/derive";
 import { OverlayRoot } from "@/components/ui/overlay";
 import { TopNav } from "./TopNav";
-import { SellerNav, sellerMobileTabs } from "./SellerNav";
+import { SellerNav, SellerSectionTabs, sellerMobileTabs } from "./SellerNav";
 import { MobileTabBar } from "./MobileTabBar";
 import { ROLE_HOME } from "./menus";
 import { Splash } from "./Splash";
@@ -55,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-dvh flex-col bg-[linear-gradient(180deg,#FFF0F5_0%,#FFF7FA_45%,#FFF1F6_100%)]">
         <SellerNav />
+        <SellerSectionTabs />
         <StorageWarning />
         <main className="flex-1 pb-24 lg:pb-0">{children}</main>
         <Footer seller />
