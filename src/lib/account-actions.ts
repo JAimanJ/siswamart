@@ -2,16 +2,19 @@
 
 // Verification (mocked OTP + mocked campus-zone check), role applications, admin tools, profile.
 
-import type { CollegeId, DemoState, RoleApplication, Shop, ShopKind, User, Verification, Zone } from "@/data/types";
+import type { CollegeId, DemoState, RoleApplication, Shop, ShopKind, User, Zone } from "@/data/types";
 import { update } from "./store";
 import { nowOf } from "./derive";
 import { toNaive } from "./time";
 import { defaultSlots } from "./slots";
 import { me, notify, stamp, uid } from "./actions";
 
-export const DEMO_EMAIL_CODE = "246810";
-
 const inDays = (s: DemoState, days: number) => toNaive(new Date(nowOf(s).getTime() + days * 86400000));
+
+/** Admin tools only work for an account that has the Admin role. */
+export function isAdmin(s: DemoState) {
+  return !!s.session && me(s).roles.includes("admin");
+}
 
 // ---------- verification ----------
 
@@ -44,8 +47,8 @@ export function confirmEmailCode(code: string): string | null {
   update((s) => {
     const v = me(s).verification;
     if (v.email !== "code_sent") return;
-    if (code.trim() !== DEMO_EMAIL_CODE) {
-      error = `That code doesn't match. The demo code is ${DEMO_EMAIL_CODE}.`;
+    if (code.trim() !== me(s).emailCode) {
+      error = "That code doesn't match. Check the latest email from SiswaHub and try again.";
       return;
     }
     v.email = "verified";
@@ -64,15 +67,22 @@ export function resetEmail() {
   });
 }
 
-/** Mocked location check: no coordinates are read or stored, only the zone, result, time and expiry. */
-export function checkLocation(result: "inside" | "outside", zoneId = "z-campus") {
+/**
+ * Location check. The result is fixed per account in the seed (no real GPS is read), and only the
+ * zone, result, time and expiry are saved, never coordinates.
+ */
+export function checkLocation(zoneId = "z-campus"): "inside" | "outside" {
+  let result: "inside" | "outside" = "inside";
   update((s) => {
-    const v = me(s).verification;
+    const u = me(s);
+    result = u.locationResult;
+    const v = u.verification;
     v.location = result;
     v.checkedAt = stamp(s);
     v.zoneId = result === "inside" ? zoneId : undefined;
     v.expiresAt = result === "inside" ? inDays(s, s.settings.locationExpiryDays) : undefined;
   });
+  return result;
 }
 
 export function requestManualReview(reason: string) {
@@ -81,26 +91,6 @@ export function requestManualReview(reason: string) {
     u.verification.manualReview = "pending";
     u.verification.manualReason = reason.trim();
     s.users.filter((x) => x.roles.includes("admin")).forEach((a) => notify(s, a.id, `${u.name} asked for a manual location review.`, "shield", "/admin?tab=users"));
-  });
-}
-
-export type Scenario = "verified" | "outside" | "expired" | "pending" | "approved" | "unverified";
-
-/** Developer test panel: jump straight to an outcome for demos. */
-export function simulateScenario(sc: Scenario) {
-  update((s) => {
-    const u = me(s);
-    const email = u.email.endsWith("@student.uitm.edu.my") ? u.email : `${u.id}@student.uitm.edu.my`;
-    const base: Verification = { email: "verified", verifiedEmail: email, location: "none" };
-    const map: Record<Scenario, Verification> = {
-      verified: { ...base, location: "inside", zoneId: "z-campus", checkedAt: stamp(s), expiresAt: inDays(s, s.settings.locationExpiryDays) },
-      outside: { ...base, location: "outside", checkedAt: stamp(s) },
-      expired: { ...base, location: "inside", zoneId: "z-campus", checkedAt: inDays(s, -40), expiresAt: inDays(s, -10) },
-      pending: { ...base, location: "outside", checkedAt: stamp(s), manualReview: "pending", manualReason: "Living off-campus in Seksyen 13 this semester (demo)." },
-      approved: { ...base, location: "outside", checkedAt: stamp(s), manualReview: "approved", manualReason: "Approved by admin (demo)." },
-      unverified: { email: "none", location: "none" },
-    };
-    u.verification = map[sc];
   });
 }
 
@@ -148,6 +138,7 @@ const EMOJI_FOR: Record<ShopKind, string> = { food: "bento", drinks: "cup-straw"
 /** Approving unlocks the role on the same profile and creates the shop or closet with the chosen name. */
 export function approveApplication(id: string, note: string) {
   update((s) => {
+    if (!isAdmin(s)) return;
     const a = s.applications.find((x) => x.id === id);
     const u = a && s.users.find((x) => x.id === a.userId);
     if (!a || !u || a.status === "approved") return;
@@ -202,6 +193,7 @@ export function approveApplication(id: string, note: string) {
 
 export function rejectApplication(id: string, note: string) {
   update((s) => {
+    if (!isAdmin(s)) return;
     const a = s.applications.find((x) => x.id === id);
     if (!a || a.status === "approved") return;
     a.status = "rejected";
@@ -212,6 +204,7 @@ export function rejectApplication(id: string, note: string) {
 
 export function askForInfo(id: string, note: string) {
   update((s) => {
+    if (!isAdmin(s)) return;
     const a = s.applications.find((x) => x.id === id);
     if (!a || a.status === "approved") return;
     a.status = "needs_info";
@@ -224,6 +217,7 @@ export function askForInfo(id: string, note: string) {
 
 export function decideManualReview(userId: string, approve: boolean) {
   update((s) => {
+    if (!isAdmin(s)) return;
     const u = s.users.find((x) => x.id === userId);
     if (!u || u.verification.manualReview !== "pending") return;
     u.verification.manualReview = approve ? "approved" : "rejected";
@@ -234,6 +228,7 @@ export function decideManualReview(userId: string, approve: boolean) {
 
 export function revokeVerification(userId: string) {
   update((s) => {
+    if (!isAdmin(s)) return;
     const u = s.users.find((x) => x.id === userId);
     if (!u) return;
     u.verification = { email: "none", location: "none" };
@@ -243,6 +238,7 @@ export function revokeVerification(userId: string) {
 
 export function setZoneActive(zoneId: string, active: boolean) {
   update((s) => {
+    if (!isAdmin(s)) return;
     const z = s.settings.zones.find((x) => x.id === zoneId);
     if (z) z.active = active;
   });
@@ -250,12 +246,14 @@ export function setZoneActive(zoneId: string, active: boolean) {
 
 export function addZone(name: string, type: Zone["type"]) {
   update((s) => {
+    if (!isAdmin(s)) return;
     s.settings.zones.push({ id: `z-${uid()}`, name: name.trim(), type, active: true });
   });
 }
 
 export function setVerificationSettings(patch: { allowedDomains?: string[]; locationExpiryDays?: number }) {
   update((s) => {
+    if (!isAdmin(s)) return;
     if (patch.allowedDomains) s.settings.allowedDomains = patch.allowedDomains.map((d) => d.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
     if (patch.locationExpiryDays) s.settings.locationExpiryDays = Math.max(1, Math.min(365, Math.round(patch.locationExpiryDays)));
   });

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
-import { isDemoAccount } from "@/data/seed";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useDemo } from "@/lib/store";
 import { switchRole } from "@/lib/actions";
 import { myShopOf, selectShop } from "@/lib/seller-actions";
@@ -23,9 +22,13 @@ export default function SellerLayout({ children }: { children: ReactNode }) {
   const shop = myShopOf(s);
   const needsSwitch = isSeller && s.session?.activeRole !== "food_seller";
 
+  // Opening this page in another role switches to it once. Not again afterwards: when the user picks
+  // another role from the menu here, the role changes a moment before the page does.
+  const switchOnOpen = useRef(needsSwitch);
   useEffect(() => {
-    if (needsSwitch) switchRole("food_seller");
-  }, [needsSwitch]);
+    if (switchOnOpen.current) switchRole("food_seller");
+    switchOnOpen.current = false;
+  }, []);
 
   if (!isSeller || !shop) {
     const pending = s.applications.find((a) => a.userId === u.id && a.role === "food_seller" && a.status !== "rejected" && a.status !== "approved");
@@ -50,7 +53,6 @@ export default function SellerLayout({ children }: { children: ReactNode }) {
               </Link>
             )}
           </div>
-          <p className="mt-6 text-xs text-muted">Demo: Kak Lin is a ready-made seller (profile menu → Demo · switch account).</p>
         </div>
       </div>
     );
@@ -129,7 +131,6 @@ export default function SellerLayout({ children }: { children: ReactNode }) {
             </Link>
           )}
           <div className="ml-auto flex items-center gap-2">
-            {isDemoAccount(u.id) && <span className="pill hidden bg-seller-100 text-seller md:inline-flex">Demo seller: {u.name}</span>}
             <button
               className="btn-white py-2"
               onClick={() => {

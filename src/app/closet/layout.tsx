@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { isDemoAccount } from "@/data/seed";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDemo } from "@/lib/store";
 import { switchRole } from "@/lib/actions";
 import { myClosetOf } from "@/lib/lender-actions";
@@ -22,9 +21,13 @@ export default function ClosetLayout({ children }: { children: ReactNode }) {
   const needsSwitch = isLender && s.session?.activeRole !== "lender";
   const [adding, setAdding] = useState(false);
 
+  // Opening this page in another role switches to it once. Not again afterwards: when the user picks
+  // another role from the menu here, the role changes a moment before the page does.
+  const switchOnOpen = useRef(needsSwitch);
   useEffect(() => {
-    if (needsSwitch) switchRole("lender");
-  }, [needsSwitch]);
+    if (switchOnOpen.current) switchRole("lender");
+    switchOnOpen.current = false;
+  }, []);
 
   if (!isLender || !closet) {
     const pending = s.applications.find((a) => a.userId === u.id && a.role === "lender" && (a.status === "submitted" || a.status === "needs_info"));
@@ -49,7 +52,6 @@ export default function ClosetLayout({ children }: { children: ReactNode }) {
               </Link>
             )}
           </div>
-          <p className="mt-6 text-xs text-muted">Demo: Aisyah is a ready-made lender (profile menu → Demo · switch account).</p>
         </div>
       </div>
     );
@@ -90,7 +92,6 @@ export default function ClosetLayout({ children }: { children: ReactNode }) {
             </Link>
           )}
           <div className="ml-auto flex items-center gap-2">
-            {isDemoAccount(u.id) && <span className="pill hidden bg-seller-100 text-seller md:inline-flex">Demo seller: {u.name}</span>}
             <button
               className="btn-white py-2"
               onClick={() => {

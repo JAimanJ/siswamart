@@ -9,7 +9,7 @@ import { OverlayRoot } from "@/components/ui/overlay";
 import { TopNav } from "./TopNav";
 import { SellerNav, sellerMobileTabs } from "./SellerNav";
 import { MobileTabBar } from "./MobileTabBar";
-import { PrototypeBadge, ROLE_HOME } from "./menus";
+import { ROLE_HOME } from "./menus";
 import { Splash } from "./Splash";
 
 /**
@@ -23,13 +23,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const user = sessionUser(s);
   const isAuthPage = pathname === "/login";
+  const isResetPage = pathname === "/reset";
 
   const role = s.session?.activeRole ?? "buyer";
   useEffect(() => {
+    if (isResetPage) return;
     if (!user && !isAuthPage) router.replace("/login");
     if (user && isAuthPage) router.replace(ROLE_HOME[role]);
-  }, [user, isAuthPage, router, role]);
+  }, [user, isAuthPage, isResetPage, router, role]);
 
+  if (isResetPage) {
+    return (
+      <>
+        {children}
+        <OverlayRoot />
+      </>
+    );
+  }
   if (isAuthPage) {
     return (
       <>
@@ -73,10 +83,7 @@ function Footer({ seller = false }: { seller?: boolean }) {
         <p>
           <span className="font-semibold text-ink-2">SiswaMart</span> by SiswaHub · UiTM Shah Alam · ENT600 prototype
         </p>
-        <div className="flex items-center gap-3">
-          <span>Data stays in this browser</span>
-          <PrototypeBadge />
-        </div>
+        <span>Data stays in this browser</span>
       </div>
     </footer>
   );
@@ -89,7 +96,7 @@ function StorageWarning() {
   return (
     <div className="container-x mt-3">
       <p className="rounded-xl border border-[#F3D9A4] bg-warn-bg px-4 py-2.5 text-sm text-warn" role="status">
-        This browser isn&apos;t saving demo data (private mode or storage full). Your changes last until you reload the page.
+        This browser isn&apos;t saving your changes (private mode or storage full). Your changes last until you reload the page.
       </p>
     </div>
   );

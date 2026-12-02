@@ -123,7 +123,7 @@ function ProfileForm({ u }: { u: User }) {
               )}
             </div>
           </div>
-          <p className="px-1 text-xs text-muted">Profile data is demo data stored in this browser only.</p>
+          <p className="px-1 text-xs text-muted">Your profile is saved in this browser.</p>
         </aside>
       </div>
     </div>

@@ -84,7 +84,6 @@ function ChatSheet({ target, side, open, onClose }: { target: Target; side: Chat
   const [suggest, setSuggest] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const customer = userById(s, parties.customerId);
-  const owner = userById(s, parties.ownerId);
   const other = side === "customer" ? parties.ownerName : (customer?.name ?? "them");
   const o = target.order;
   const b = target.booking;
@@ -141,8 +140,8 @@ function ChatSheet({ target, side, open, onClose }: { target: Target; side: Chat
 
       <div className="flex-1 space-y-3 overflow-y-auto bg-page/60 px-4 py-4 md:px-6" aria-live="polite">
         <p className="mx-auto max-w-sm rounded-xl bg-white px-3 py-2 text-center text-xs text-muted shadow-sm">
-          {o ? "Messages about this order only, e.g. agreeing on a different pickup time." : "Messages about this rental only, e.g. pickup or return times."} Demo: switch
-          account to reply as {side === "customer" ? (owner?.name ?? other) : other}.
+          {o ? "Messages about this order only, e.g. agreeing on a different pickup time." : "Messages about this rental only, e.g. pickup or return times."}{" "}
+          {other} gets a notification for every message.
         </p>
         {thread.map((m) => (
           <Bubble key={m.id} m={m} target={target} side={side} mine={m.fromId === meId} />

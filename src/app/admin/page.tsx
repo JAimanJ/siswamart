@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import type { RoleApplication, User, Zone } from "@/data/types";
@@ -7,6 +8,7 @@ import { useDemo } from "@/lib/store";
 import {
   addZone,
   approveApplication,
+  isAdmin,
   askForInfo,
   decideManualReview,
   rejectApplication,
@@ -37,6 +39,29 @@ export default function AdminRoute() {
 
 function Admin() {
   const s = useDemo();
+  if (!isAdmin(s)) return <AdminsOnly />;
+  return <AdminPanel />;
+}
+
+/** Shown to every account without the Admin role (the admin actions refuse them too). */
+function AdminsOnly() {
+  return (
+    <div className="container-x mt-10">
+      <title>Admins only · SiswaMart</title>
+      <div className="card mx-auto flex max-w-lg flex-col items-center px-6 py-12 text-center">
+        <Emoji name="lock" size={56} />
+        <h1 className="mt-4 text-2xl font-semibold">Admins only</h1>
+        <p className="mt-2 max-w-sm text-sm text-muted">The SiswaHub admin panel is only available to admin accounts.</p>
+        <Link href="/" className="btn-primary mt-6">
+          Back to home
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function AdminPanel() {
+  const s = useDemo();
   const params = useSearchParams();
   const router = useRouter();
   const tab = TABS.find((t) => t.key === params.get("tab"))?.key ?? "applications";
@@ -53,9 +78,9 @@ function Admin() {
   return (
     <div className="container-x mt-6 md:mt-8">
       <title>SiswaHub admin · SiswaMart</title>
-      <p className="eyebrow text-[#A16207]">Admin · demo access</p>
+      <p className="eyebrow text-[#A16207]">Admin</p>
       <h1 className="mt-1 text-[28px] font-semibold tracking-tight md:text-[34px]">SiswaHub admin</h1>
-      <p className="mt-1 text-sm text-muted">Prototype admin tools. In production these checks would be enforced on the server with real admin roles.</p>
+      <p className="mt-1 text-sm text-muted">Review role applications, verification and campus zones.</p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {stats.map((x) => (
@@ -261,7 +286,7 @@ function UserRow({ u }: { u: User }) {
       <Avatar name={u.name} color={u.avatarColor} size={34} />
       <div className="min-w-[180px] flex-1">
         <p className="text-sm font-semibold">
-          {u.fullName} {u.isDemo && <span className="pill ml-1 bg-[#FFF6D9] px-2 py-0.5 text-[10px] text-[#A16207]">demo</span>}
+          {u.fullName}
         </p>
         <p className="truncate text-xs text-muted">
           {u.email} · {college(u.college).short} {u.block}

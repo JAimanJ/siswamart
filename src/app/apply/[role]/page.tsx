@@ -81,9 +81,6 @@ function Pending({ app }: { app: RoleApplication }) {
         <Chip tone="gold">Submitted</Chip>
       </div>
       <p className="mt-1 text-sm text-muted">Sent {ago(app.createdAt, nowOf(s))}. The SiswaHub team reviews applications within a day. You&apos;ll get a notification.</p>
-      <p className="mt-4 rounded-xl border border-dashed border-[#E9C46A] bg-[#FFFBEF] px-3 py-2 text-xs text-[#8A6100]">
-        Demo tip: switch to the Admin account (profile menu → Demo · switch account) and approve it under Admin → Applications.
-      </p>
       <button
         className="btn-danger mt-4"
         onClick={() => {

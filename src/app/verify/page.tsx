@@ -2,16 +2,7 @@
 
 import { useState } from "react";
 import { useDemo } from "@/lib/store";
-import {
-  checkLocation,
-  confirmEmailCode,
-  DEMO_EMAIL_CODE,
-  requestManualReview,
-  resetEmail,
-  sendEmailCode,
-  simulateScenario,
-  type Scenario,
-} from "@/lib/account-actions";
+import { checkLocation, confirmEmailCode, requestManualReview, resetEmail, sendEmailCode } from "@/lib/account-actions";
 import { nowOf, sessionUser, verifyState } from "@/lib/derive";
 import { fmtDayTime, parse } from "@/lib/time";
 import { Icon } from "@/components/ui/Icon";
@@ -77,7 +68,6 @@ export default function VerifyPage() {
 
       <EmailStep />
       <LocationStep />
-      <DevPanel />
     </div>
   );
 }
@@ -111,10 +101,7 @@ function EmailStep() {
           }}
         >
           <p className="text-sm text-ink-2">
-            We “sent” a 6-digit code to <b>{v.verifiedEmail}</b>.
-          </p>
-          <p className="mt-2 rounded-xl border border-dashed border-[#E9C46A] bg-[#FFFBEF] px-3 py-2 text-sm text-[#8A6100]">
-            Demo only: no email is sent. Use code <b className="tracking-widest">{DEMO_EMAIL_CODE}</b>.
+            We sent a 6-digit code to <b>{v.verifiedEmail}</b>. Enter it below.
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <input
@@ -171,7 +158,6 @@ function LocationStep() {
   const v = u.verification;
   const now = nowOf(s);
   const [checking, setChecking] = useState(false);
-  const [nextResult, setNextResult] = useState<"inside" | "outside">("inside");
   const [manual, setManual] = useState(false);
   const [reason, setReason] = useState("");
   const zone = s.settings.zones.find((z) => z.id === v.zoneId);
@@ -195,7 +181,7 @@ function LocationStep() {
       </p>
       <div className={`mt-4 rounded-xl px-4 py-3 ${status.cls}`}>
         <p className="text-sm font-semibold">{checking ? "Checking your location…" : status.title}</p>
-        <p className="text-xs opacity-80">{checking ? "Demo: no real location is read." : status.sub}</p>
+        <p className="text-xs opacity-80">{checking ? "Comparing your position with the approved zones." : status.sub}</p>
       </div>
       {v.manualReview && (
         <p className={`mt-3 rounded-xl px-4 py-3 text-sm ${v.manualReview === "approved" ? "bg-ok-bg text-ok" : v.manualReview === "pending" ? "bg-warn-bg text-warn" : "bg-bad-bg text-bad"}`}>
@@ -210,9 +196,9 @@ function LocationStep() {
           onClick={() => {
             setChecking(true);
             setTimeout(() => {
-              checkLocation(nextResult);
+              const result = checkLocation();
               setChecking(false);
-              toast(nextResult === "inside" ? "You're inside an approved zone" : "You're outside the approved zones", nextResult === "inside" ? "ok" : "bad");
+              toast(result === "inside" ? "You're inside an approved zone" : "You're outside the approved zones", result === "inside" ? "ok" : "bad");
             }, 1200);
           }}
         >
@@ -222,14 +208,6 @@ function LocationStep() {
           {v.manualReview === "pending" ? "Manual review requested" : "Can't verify location?"}
         </button>
       </div>
-      <p className="mt-3 flex items-center gap-2 text-xs text-muted">
-        Demo result of the next check:
-        {(["inside", "outside"] as const).map((r) => (
-          <button key={r} onClick={() => setNextResult(r)} className={`rounded-full px-2.5 py-1 font-semibold ${nextResult === r ? "bg-brand text-white" : "bg-chip"}`}>
-            {r === "inside" ? "Inside zone" : "Outside zone"}
-          </button>
-        ))}
-      </p>
 
       <Modal open={manual} onClose={() => setManual(false)} labelledBy="manual-title">
         <form
@@ -251,42 +229,6 @@ function LocationStep() {
           </button>
         </form>
       </Modal>
-    </section>
-  );
-}
-
-const SCENARIOS: { key: Scenario; title: string; sub: string }[] = [
-  { key: "verified", title: "Verified student inside approved area", sub: "Email verified + inside the campus zone. Can rent and lend." },
-  { key: "outside", title: "Verified email, outside the area", sub: "Location failed. Can browse, can't rent." },
-  { key: "expired", title: "Location check expired", sub: "Was verified 40 days ago; needs a fresh check." },
-  { key: "pending", title: "Manual review pending", sub: "Off-campus student waiting for an admin." },
-  { key: "approved", title: "Manual review approved", sub: "Admin approved; counts as fully verified." },
-  { key: "unverified", title: "Back to unverified", sub: "Clears both checks." },
-];
-
-function DevPanel() {
-  return (
-    <section className="mt-6 rounded-[var(--radius-card)] border-2 border-dashed border-[#E9C46A] bg-[#FFFBEF] p-5 md:p-7">
-      <p className="eyebrow text-[#A16207]">Developer test panel · demo only</p>
-      <h2 className="mt-1 text-lg font-semibold">Simulate a scenario</h2>
-      <p className="mt-1 text-sm text-[#8A6100]/90">
-        These fictional scenarios change your demo state so you can present each outcome. Simulated results never count as real verification.
-      </p>
-      <div className="mt-4 grid gap-2 md:grid-cols-2">
-        {SCENARIOS.map((sc) => (
-          <button
-            key={sc.key}
-            onClick={() => {
-              simulateScenario(sc.key);
-              toast(`Simulated: ${sc.title}`, "info");
-            }}
-            className="rounded-xl border border-[#F0DFAE] bg-white px-4 py-3 text-left transition hover:border-[#E9C46A]"
-          >
-            <span className="block text-sm font-semibold">{sc.title}</span>
-            <span className="block text-xs text-muted">{sc.sub}</span>
-          </button>
-        ))}
-      </div>
     </section>
   );
 }

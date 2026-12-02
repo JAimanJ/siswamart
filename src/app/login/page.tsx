@@ -2,14 +2,11 @@
 
 import { useState } from "react";
 import type { CollegeId } from "@/data/types";
-import { COLLEGES, DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/data/seed";
+import { COLLEGES } from "@/data/seed";
 import { getState } from "@/lib/store";
 import { login, registerUser } from "@/lib/actions";
 import { Emoji } from "@/components/ui/Emoji";
-import { Avatar } from "@/components/ui/bits";
 import { LogoMark } from "@/components/shell/Logo";
-
-const DEMO_OTP = "246810";
 
 export default function LoginPage() {
   const [tab, setTab] = useState<"login" | "register">("login");
@@ -75,21 +72,50 @@ export default function LoginPage() {
   );
 }
 
+function PasswordInput({ id, value, onChange, autoComplete, placeholder }: { id: string; value: string; onChange: (v: string) => void; autoComplete: string; placeholder: string }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative mt-2">
+      <input
+        id={id}
+        type={show ? "text" : "password"}
+        autoComplete={autoComplete}
+        className="input pr-20"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg bg-chip px-3 py-1.5 text-xs font-semibold text-brand"
+      >
+        {show ? "Hide" : "Show"}
+      </button>
+    </div>
+  );
+}
+
+function FormError({ error }: { error: string }) {
+  if (!error) return null;
+  return (
+    <p className="mt-3 rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad" role="alert">
+      {error}
+    </p>
+  );
+}
+
 function LoginForm({ onRegister }: { onRegister: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
   const [error, setError] = useState("");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    const u = getState().users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
-    if (!email.trim() || !password) return setError("Enter your student email and password.");
-    if (!u) return setError("No account with that email. Register, or use a demo account below.");
-    if (password !== DEMO_PASSWORD) return setError(`Wrong password. In this demo every password is ${DEMO_PASSWORD}.`);
-    const demo = DEMO_ACCOUNTS.find((d) => d.userId === u.id);
-    login(u.id, demo?.startRole);
+    if (!email.trim() || !password) return setError("Enter your email and password.");
+    const err = login(email, password);
+    if (err) setError(err);
   };
 
   return (
@@ -112,177 +138,66 @@ function LoginForm({ onRegister }: { onRegister: () => void }) {
       <label className="mt-5 block text-sm font-semibold" htmlFor="password">
         Password
       </label>
-      <div className="relative mt-2">
-        <input
-          id="password"
-          type={show ? "text" : "password"}
-          autoComplete="current-password"
-          className="input pr-20"
-          placeholder="Your password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button
-          type="button"
-          onClick={() => setShow((s) => !s)}
-          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg bg-chip px-3 py-1.5 text-xs font-semibold text-brand"
-        >
-          {show ? "Hide" : "Show"}
-        </button>
-      </div>
-      {error && (
-        <p className="mt-3 rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad" role="alert">
-          {error}
-        </p>
-      )}
+      <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="current-password" placeholder="Your password" />
+      <FormError error={error} />
       <button type="submit" className="btn-primary mt-6 w-full py-3.5 text-[15px]">
         Log in
       </button>
-      <div className="mt-4 flex justify-between text-sm font-semibold text-brand">
-        <span className="font-normal text-muted">Demo password: {DEMO_PASSWORD}</span>
-        <button type="button" onClick={onRegister}>
-          New here? Register
+      <p className="mt-5 text-center text-sm text-muted">
+        New to SiswaMart?{" "}
+        <button type="button" className="font-semibold text-brand" onClick={onRegister}>
+          Create an account
         </button>
-      </div>
-
-      <div className="my-6 flex items-center gap-3 text-xs text-faint">
-        <span className="h-px flex-1 bg-line" />
-        or
-        <span className="h-px flex-1 bg-line" />
-      </div>
-
-      <button type="button" className="btn-white w-full py-3.5 text-[15px]" onClick={() => login("shaza", "buyer")}>
-        Use demo account (Shaza)
-      </button>
-      <p className="mt-3 text-center text-xs text-muted">
-        Demo: shaza.demo@student.uitm.edu.my · {DEMO_PASSWORD}
       </p>
-
-      <DemoAccounts />
     </form>
   );
 }
 
-function DemoAccounts() {
-  const users = getState().users;
-  return (
-    <div className="mt-7 rounded-2xl border border-dashed border-[#E9C46A] bg-[#FFFBEF] p-4">
-      <p className="flex items-center gap-2 text-xs font-bold tracking-[0.08em] text-[#8A6100] uppercase">
-        <span className="size-1.5 rounded-full bg-[#E9A23B]" />
-        Demo accounts · one per role
-      </p>
-      <p className="mt-1 text-xs text-[#8A6100]/80">Prototype only. No real login. Tap to enter as that person.</p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-        {DEMO_ACCOUNTS.filter((d) => !d.menuOnly).map((d) => {
-          const u = users.find((x) => x.id === d.userId)!;
-          return (
-            <li key={d.userId} className="min-w-0">
-              <button
-                type="button"
-                onClick={() => login(d.userId, d.startRole)}
-                className="flex w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left transition hover:border-brand-300 hover:shadow-sm"
-              >
-                <Avatar name={u.name} color={u.avatarColor} size={34} />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold">
-                    {u.name} <span className="font-medium text-brand">· {d.role}</span>
-                  </span>
-                  <span className="block truncate text-[11px] text-muted">{d.blurb}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 function RegisterForm({ onLogin }: { onLogin: () => void }) {
-  const [step, setStep] = useState<"details" | "otp">("details");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [col, setCol] = useState<CollegeId>("melati");
   const [block, setBlock] = useState("4B");
-  const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
 
   const blocks = COLLEGES.find((c) => c.id === col)!.blocks;
 
-  const sendCode = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     if (name.trim().length < 2) return setError("Enter your name.");
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setError("Enter a valid email address.");
     if (getState().users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase()))
       return setError("That email already has an account. Log in instead.");
-    setStep("otp");
+    if (password.length < 6) return setError("Choose a password with at least 6 characters.");
+    registerUser({ name: name.trim(), email: email.trim(), password, college: col, block });
   };
-
-  const verify = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (otp.trim() !== DEMO_OTP) return setError(`That code doesn't match. The demo code is ${DEMO_OTP}.`);
-    registerUser({ name: name.trim(), email: email.trim(), college: col, block });
-  };
-
-  if (step === "otp") {
-    return (
-      <form onSubmit={verify} className="mt-7" noValidate>
-        <h2 className="text-[28px] font-bold tracking-tight">Check your email</h2>
-        <p className="mt-1 text-sm text-muted">
-          We “sent” a 6-digit code to <span className="font-semibold text-ink">{email}</span>.
-        </p>
-        <p className="mt-4 rounded-xl border border-dashed border-[#E9C46A] bg-[#FFFBEF] px-3 py-2 text-sm text-[#8A6100]">
-          Demo only: no email is sent. Use code <b className="tracking-widest">{DEMO_OTP}</b>.
-        </p>
-        <label className="mt-5 block text-sm font-semibold" htmlFor="otp">
-          6-digit code
-        </label>
-        <input
-          id="otp"
-          inputMode="numeric"
-          maxLength={6}
-          className="input mt-2 text-center text-lg tracking-[0.5em]"
-          value={otp}
-          onChange={(e) => {
-            setError("");
-            setOtp(e.target.value.replace(/\D/g, ""));
-          }}
-        />
-        {error && (
-          <p className="mt-3 rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="submit" className="btn-primary mt-6 w-full py-3.5">
-          Create account
-        </button>
-        <button type="button" className="mt-3 w-full text-sm font-semibold text-brand" onClick={() => setStep("details")}>
-          ← Change details
-        </button>
-      </form>
-    );
-  }
 
   return (
-    <form onSubmit={sendCode} className="mt-7" noValidate>
+    <form onSubmit={submit} className="mt-7" noValidate>
       <h2 className="text-[28px] font-bold tracking-tight">Create your account</h2>
-      <p className="mt-1 text-sm text-muted">Browsing is open to everyone. Verify later to rent, sell or lend.</p>
+      <p className="mt-1 text-sm text-muted">Browsing is open to everyone. Verify your student email and location to rent, sell or lend.</p>
       <label className="mt-6 block text-sm font-semibold" htmlFor="name">
         Full name
       </label>
-      <input id="name" className="input mt-2" placeholder="e.g. Nur Aisyah" value={name} onChange={(e) => setName(e.target.value)} />
+      <input id="name" className="input mt-2" autoComplete="name" placeholder="e.g. Nur Aisyah" value={name} onChange={(e) => setName(e.target.value)} />
       <label className="mt-5 block text-sm font-semibold" htmlFor="remail">
         Email
       </label>
       <input
         id="remail"
         type="email"
+        autoComplete="email"
         className="input mt-2"
         placeholder="name@student.uitm.edu.my"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
+      <label className="mt-5 block text-sm font-semibold" htmlFor="rpassword">
+        Password
+      </label>
+      <PasswordInput id="rpassword" value={password} onChange={setPassword} autoComplete="new-password" placeholder="At least 6 characters" />
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div>
           <label className="block text-sm font-semibold" htmlFor="college">
@@ -316,15 +231,10 @@ function RegisterForm({ onLogin }: { onLogin: () => void }) {
           </select>
         </div>
       </div>
-      {error && (
-        <p className="mt-3 rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad" role="alert">
-          {error}
-        </p>
-      )}
+      <FormError error={error} />
       <button type="submit" className="btn-primary mt-6 w-full py-3.5">
-        Send code
+        Create account
       </button>
-      <p className="mt-3 text-center text-xs text-muted">Demo: no real email is sent. The code appears on the next step.</p>
       <button type="button" className="mt-4 w-full text-sm font-semibold text-brand" onClick={onLogin}>
         Already have an account? Log in
       </button>

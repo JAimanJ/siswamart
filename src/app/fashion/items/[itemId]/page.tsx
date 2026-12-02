@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { isDemoAccount } from "@/data/seed";
 import { categoryLabel, occasionLabel } from "@/data/catalog";
 import { useDemo } from "@/lib/store";
 import { toggleSaveItem } from "@/lib/actions";
@@ -294,11 +293,6 @@ export default function ListingPage() {
               Keep browsing
             </button>
           </div>
-          {isDemoAccount(owner.id) && (
-            <p className="mt-5 rounded-xl border border-dashed border-[#E9C46A] bg-[#FFFBEF] px-3 py-2 text-xs text-[#8A6100]">
-              Demo tip: switch to {owner.name} (profile menu → Demo · switch account) to confirm it.
-            </p>
-          )}
         </div>
       </Modal>
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 // Chat between the two people on a food order (buyer ↔ shop owner) or a rental booking (renter ↔ lender).
-// One thread each, stored locally like everything else; the other side replies by switching accounts.
+// One thread each, stored locally like everything else; the other person is notified and replies from their own account.
 
 import type { Booking, DemoState, FoodOrder, OrderMessage } from "@/data/types";
 import { update } from "./store";

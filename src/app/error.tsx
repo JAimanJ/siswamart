@@ -17,7 +17,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
         <Emoji name="sparkles" size={52} />
         <h1 className="mt-4 text-2xl font-semibold">Something went wrong</h1>
         <p className="mt-2 max-w-sm text-sm text-muted">
-          This page hit an error. If it keeps happening, the demo data in this browser may be out of date. Resetting puts everything back to the starting demo.
+          This page hit an error. If it keeps happening, the data saved in this browser may be out of date. Resetting puts everything back to the starting data.
         </p>
         <div className="mt-6 flex gap-2">
           <button className="btn-white" onClick={() => reset()}>
@@ -31,7 +31,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
               reset();
             }}
           >
-            Reset demo data
+            Reset app data
           </button>
         </div>
       </div>

@@ -6,6 +6,7 @@ import type { Cart, CollegeId, DemoState, FoodOrder, OrderLine, Role, User } fro
 import { update } from "./store";
 import { closetById, findOpenSlot, itemById, nowOf, reviewFor, shopById, shopStatus, unitPrice } from "./derive";
 import { toNaive } from "./time";
+import { NEW_ACCOUNT_CODE } from "@/data/seed";
 
 export const stamp = (s: DemoState) => toNaive(nowOf(s));
 export const uid = () => Math.random().toString(36).slice(2, 9);
@@ -22,13 +23,23 @@ export function me(s: DemoState): User {
 
 // ---------- session ----------
 
-export function login(userId: string, role?: Role) {
+/** The mode a user lands in after logging in: their seller/lender/admin side if they have one. */
+export function homeRole(u: User): Role {
+  return (["admin", "food_seller", "lender"] as const).find((r) => u.roles.includes(r)) ?? "buyer";
+}
+
+/** Email + password login. Returns an error message, or null when logged in. */
+export function login(email: string, password: string): string | null {
+  let error: string | null = null;
   update((s) => {
-    const u = s.users.find((x) => x.id === userId);
-    if (!u) return;
-    const start = role && u.roles.includes(role) ? role : "buyer";
-    s.session = { userId, activeRole: start };
+    const u = s.users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
+    if (!u || u.password !== password) {
+      error = "Wrong email or password.";
+      return;
+    }
+    s.session = { userId: u.id, activeRole: homeRole(u) };
   });
+  return error;
 }
 
 export function logout() {
@@ -44,7 +55,7 @@ export function switchRole(role: Role) {
   });
 }
 
-export function registerUser(input: { name: string; email: string; college: CollegeId; block: string }) {
+export function registerUser(input: { name: string; email: string; password: string; college: CollegeId; block: string }) {
   let id = "";
   update((s) => {
     id = `u-${uid()}`;
@@ -53,7 +64,10 @@ export function registerUser(input: { name: string; email: string; college: Coll
       id,
       name: input.name.split(" ")[0] || "Student",
       fullName: input.name,
-      email: input.email,
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+      emailCode: NEW_ACCOUNT_CODE,
+      locationResult: "inside",
       college: input.college,
       block: input.block,
       avatarColor: colors[s.users.length % colors.length],

@@ -11,8 +11,11 @@ import type {
 import { DEMO_ANCHOR, addMinutes } from "@/lib/time";
 import { defaultSlots } from "@/lib/slots";
 
-export const STATE_VERSION = 2;
-export const DEMO_PASSWORD = "demo1234";
+export const STATE_VERSION = 3;
+/** Password of every seeded account (see DEMO-ACCOUNTS.md). Registered accounts choose their own. */
+export const SEED_PASSWORD = "siswa2026";
+/** Student-email code for accounts registered in the app (seeded accounts each have their own). */
+export const NEW_ACCOUNT_CODE = "135790";
 
 /** Minutes relative to the demo anchor (Wed 25 Nov 2026, 8:45 PM). */
 const at = (mins: number) => addMinutes(DEMO_ANCHOR, mins);
@@ -35,10 +38,16 @@ const verified = (email: string): Verification => ({
   expiresAt: at(10 * D),
 });
 
+/** Fixed 6-digit email code per background account (scenario accounts set theirs explicitly). */
+const codeFor = (id: string) => String(100000 + ([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 900000, 7) % 900000));
+
 function user(p: Partial<User> & Pick<User, "id" | "name" | "fullName" | "college" | "block" | "avatarColor">): User {
   const email = p.email ?? `${p.id}@student.uitm.edu.my`;
   return {
     email,
+    password: SEED_PASSWORD,
+    emailCode: codeFor(p.id),
+    locationResult: "inside",
     roles: ["buyer"],
     verification: verified(email),
     shopIds: [],
@@ -63,7 +72,6 @@ const users: User[] = [
     verification: unverified,
     followingShopIds: ["ramen-aina"],
     savedItemIds: ["ivory-lace-kurung"],
-    isDemo: true,
   }),
   user({
     id: "lin",
@@ -75,7 +83,6 @@ const users: User[] = [
     avatarColor: "#E8457E",
     roles: ["buyer", "food_seller"],
     shopIds: ["nasi-kaklin"],
-    isDemo: true,
   }),
   user({
     id: "aisyah",
@@ -87,7 +94,6 @@ const users: User[] = [
     avatarColor: "#B5651D",
     roles: ["buyer", "lender"],
     closetId: "closet-aisyah",
-    isDemo: true,
   }),
   user({
     id: "admin",
@@ -98,7 +104,6 @@ const users: User[] = [
     block: "3A",
     avatarColor: "#1E1E2D",
     roles: ["buyer", "admin"],
-    isDemo: true,
   }),
   user({
     id: "balqis",
@@ -110,16 +115,15 @@ const users: User[] = [
     avatarColor: "#0EA5A4",
     verification: unverified,
     joinedAt: at(-2 * D),
-    isDemo: true,
   }),
-  user({ id: "aina", name: "Aina", fullName: "Nur Aina Sofiya", college: "melati", block: "4A", avatarColor: "#EF4444", roles: ["buyer", "food_seller"], shopIds: ["ramen-aina"], isDemo: true }),
+  user({ id: "aina", name: "Aina", fullName: "Nur Aina Sofiya", college: "melati", block: "4A", avatarColor: "#EF4444", roles: ["buyer", "food_seller"], shopIds: ["ramen-aina"]}),
   user({ id: "mira", name: "Mira", fullName: "Amira Zulkifli", college: "melati", block: "4A", avatarColor: "#3B82F6", roles: ["buyer", "food_seller"], shopIds: ["air-mira"] }),
   user({ id: "syafiq", name: "Syafiq", fullName: "Muhammad Syafiq", college: "melati", block: "4B", avatarColor: "#F59E0B", roles: ["buyer", "food_seller"], shopIds: ["teh-syafiq"] }),
   user({ id: "hana", name: "Hana", fullName: "Hana Batrisyia", college: "melati", block: "4B", avatarColor: "#8B5CF6", roles: ["buyer", "food_seller"], shopIds: ["print-hana"] }),
   user({ id: "mirah", name: "Mira", fullName: "Nur Amirah Hassan", college: "melati", block: "3B", avatarColor: "#EC4899", roles: ["buyer", "food_seller"], shopIds: ["dessert-mira"] }),
   user({ id: "wani", name: "Wani", fullName: "Syazwani Idris", college: "mawar", block: "1B", avatarColor: "#10B981", roles: ["buyer", "food_seller"], shopIds: ["kuih-wani"] }),
   user({ id: "ana", name: "Ana", fullName: "Farhana Yusof", college: "perindu", block: "5B", avatarColor: "#06B6D4", roles: ["buyer", "food_seller"], shopIds: ["frozen-ana"] }),
-  user({ id: "syahirah", name: "Syahirah", fullName: "Nur Syahirah", college: "mawar", block: "2A", avatarColor: "#12A39A", roles: ["buyer", "lender"], closetId: "closet-syahirah", isDemo: true }),
+  user({ id: "syahirah", name: "Syahirah", fullName: "Nur Syahirah", college: "mawar", block: "2A", avatarColor: "#12A39A", roles: ["buyer", "lender"], closetId: "closet-syahirah"}),
   user({ id: "nurul", name: "Nurul", fullName: "Nurul Izzati", college: "perindu", block: "5A", avatarColor: "#D63A6A", roles: ["buyer", "lender"], closetId: "closet-nurul" }),
   user({ id: "fatin", name: "Fatin", fullName: "Fatin Najwa", college: "melati", block: "3B", avatarColor: "#1E88E5", roles: ["buyer", "lender"], closetId: "closet-fatin" }),
   user({ id: "dayana", name: "Dayana", fullName: "Dayana Qaisara", college: "mawar", block: "1A", avatarColor: "#7C3AED", roles: ["buyer", "lender"], closetId: "closet-dayana" }),
@@ -877,30 +881,3 @@ export function upgradeState(s: DemoState): DemoState {
   }
   return s;
 }
-
-/**
- * Demo accounts. The first five (one per role) are shown on the login screen; all of them are in the
- * profile menu's "Demo · switch account". Aina and Syahirah own the other shop and closet the
- * walkthrough touches, so testers can accept orders/bookings sent to them.
- */
-export const DEMO_ACCOUNTS: {
-  userId: string;
-  role: string;
-  blurb: string;
-  startRole: "buyer" | "food_seller" | "lender" | "admin";
-  /** Only in the switch-account menu, not on the login screen's "one per role" grid. */
-  menuOnly?: boolean;
-  /** Short hint after the name on the switch-account chip (touch screens have no tooltip). */
-  chipHint?: string;
-}[] = [
-  { userId: "shaza", role: "Buyer / Renter", blurb: "Orders food and rents outfits. Starts unverified.", startRole: "buyer" },
-  { userId: "lin", role: "Food Seller", blurb: "Runs Nasi Goreng Kak Lin in Blok 3A.", startRole: "food_seller" },
-  { userId: "aisyah", role: "Lender", blurb: "Runs Aisyah's Modest Closet in Kolej Melati.", startRole: "lender" },
-  { userId: "admin", role: "Admin", blurb: "Reviews applications, users and zones.", startRole: "admin" },
-  { userId: "balqis", role: "Unverified user", blurb: "Brand-new account, no history yet.", startRole: "buyer" },
-  { userId: "aina", role: "Food Seller · Ramen Malam", blurb: "Runs Ramen Malam by Aina in Blok 4A.", startRole: "food_seller", menuOnly: true, chipHint: "Ramen" },
-  { userId: "syahirah", role: "Lender · Ivory Lace closet", blurb: "Runs Syahirah's Convo Closet (Ivory Lace kurung) in Kolej Mawar.", startRole: "lender", menuOnly: true, chipHint: "Ivory Lace" },
-];
-
-/** True for accounts testers can switch into (works even in browsers saved before an account was added). */
-export const isDemoAccount = (userId: string) => DEMO_ACCOUNTS.some((d) => d.userId === userId);

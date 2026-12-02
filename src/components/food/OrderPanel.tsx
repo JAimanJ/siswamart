@@ -67,10 +67,6 @@ export function OrderPanel({ shop, open, onClose }: { shop: Shop; open: boolean;
               Keep browsing
             </button>
           </div>
-          <p className="mt-6 max-w-sm rounded-xl border border-dashed border-[#E9C46A] bg-[#FFFBEF] px-3 py-2 text-xs text-[#8A6100]">
-            Demo tip: to see the seller side, log out and log in as this shop&apos;s owner (
-            {s.users.find((u) => u.id === shop.ownerId)?.email}, password demo1234). Kak Lin is the ready-made demo seller.
-          </p>
         </div>
       ) : !mine || mine.lines.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center px-8 text-center">

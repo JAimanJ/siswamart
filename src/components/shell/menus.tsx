@@ -1,18 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import type { CollegeId, Role } from "@/data/types";
-import { COLLEGES, DEMO_ACCOUNTS } from "@/data/seed";
-import { useDemo, resetDemo } from "@/lib/store";
-import { login, logout, markAllRead, setBrowsingLocation, switchRole } from "@/lib/actions";
+import { COLLEGES } from "@/data/seed";
+import { useDemo } from "@/lib/store";
+import { logout, markAllRead, setBrowsingLocation, switchRole } from "@/lib/actions";
 import { college, locationOf, nowOf, sessionUser, unreadCount, verifyState } from "@/lib/derive";
 import { ago } from "@/lib/time";
 import { Icon } from "@/components/ui/Icon";
 import { Emoji } from "@/components/ui/Emoji";
 import { Avatar } from "@/components/ui/bits";
 import { Popover } from "@/components/ui/Popover";
-import { Modal, toast } from "@/components/ui/overlay";
+import { toast } from "@/components/ui/overlay";
 
 export const ROLE_HOME: Record<Role, string> = {
   buyer: "/",
@@ -37,7 +36,6 @@ export function ProfilePanel({ close }: { close: () => void }) {
   const active = s.session!.activeRole;
   const vs = verifyState(s, u);
   const loc = locationOf(s, u);
-  const [confirmReset, setConfirmReset] = useState(false);
   const pendingApp = (role: "food_seller" | "lender") =>
     s.applications.find((a) => a.userId === u.id && a.role === role && (a.status === "submitted" || a.status === "needs_info"));
 
@@ -118,38 +116,7 @@ export function ProfilePanel({ close }: { close: () => void }) {
       <MenuLink onClick={() => go("/verify")} icon="shield" right={<span className={`text-xs ${vs === "full" ? "text-ok" : "text-muted"}`}>{VERIFY_LABEL[vs]}</span>}>
         Student verification
       </MenuLink>
-      <MenuLink onClick={() => go("/admin")} icon="lock">
-        Admin panel (demo)
-      </MenuLink>
       <div className="mx-3 my-2 border-t border-line" />
-      <div className="px-3 pt-1 pb-2">
-        <p className="text-[11px] font-bold tracking-[0.1em] text-muted uppercase">Demo · switch account</p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {DEMO_ACCOUNTS.filter((d) => d.userId !== u.id).map((d) => {
-            const du = s.users.find((x) => x.id === d.userId);
-            if (!du) return null;
-            return (
-              <button
-                key={d.userId}
-                onClick={() => {
-                  login(d.userId, d.startRole);
-                  toast(`Now using ${du.name} (${d.role})`, "info");
-                  go(ROLE_HOME[d.startRole]);
-                }}
-                title={`${du.name} · ${d.role}`}
-                className="flex items-center gap-1.5 rounded-full border border-line bg-white py-1 pr-2.5 pl-1 text-xs font-medium hover:border-brand-300"
-              >
-                <Avatar name={du.name} color={du.avatarColor} size={22} />
-                {du.name}
-                {d.chipHint && <span className="text-muted">· {d.chipHint}</span>}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <MenuLink onClick={() => setConfirmReset(true)} icon="refresh">
-        Reset demo data
-      </MenuLink>
       <MenuLink
         onClick={() => {
           close();
@@ -160,37 +127,6 @@ export function ProfilePanel({ close }: { close: () => void }) {
       >
         Log out
       </MenuLink>
-      <div className="px-3 pt-2 pb-2">
-        <PrototypeBadge />
-      </div>
-
-      <Modal open={confirmReset} onClose={() => setConfirmReset(false)} labelledBy="reset-title">
-        <div className="p-6 pt-8">
-          <h2 id="reset-title" className="text-lg font-semibold">
-            Reset demo data?
-          </h2>
-          <p className="mt-2 text-sm text-muted">
-            This puts every shop, order, booking and account back to the starting demo state, on this browser only. You
-            stay logged in.
-          </p>
-          <div className="mt-6 flex gap-2">
-            <button className="btn-white flex-1" onClick={() => setConfirmReset(false)}>
-              Cancel
-            </button>
-            <button
-              className="btn-primary flex-1"
-              onClick={() => {
-                resetDemo(true);
-                setConfirmReset(false);
-                toast("Demo data restored");
-                go("/");
-              }}
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-      </Modal>
     </div>
   );
 }
@@ -216,17 +152,6 @@ function MenuLink({
       <span className="flex-1">{children}</span>
       {right}
     </button>
-  );
-}
-
-export function PrototypeBadge({ className = "" }: { className?: string }) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#E9C46A] bg-[#FFF9E6] px-2.5 py-1 text-[11px] font-semibold text-[#8A6100] ${className}`}
-    >
-      <span className="size-1.5 rounded-full bg-[#E9A23B]" />
-      Prototype · demo data
-    </span>
   );
 }
 

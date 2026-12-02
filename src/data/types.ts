@@ -39,7 +39,12 @@ export interface User {
   savedItemIds: string[];
   savedLenderIds: string[];
   joinedAt: string;
-  isDemo?: boolean;
+  /** Prototype login: stored in this browser only (no server). */
+  password: string;
+  /** The 6-digit code "emailed" to this student when they verify their student email. */
+  emailCode: string;
+  /** What the (mocked) location check returns for this student: no real GPS is read. */
+  locationResult: "inside" | "outside";
 }
 
 export type ShopKind = "food" | "drinks" | "services" | "dessert" | "kuih" | "frozen";
