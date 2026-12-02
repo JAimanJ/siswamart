@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import type { Booking } from "@/data/types";
+import type { Booking, FittingRequest } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { cancelBooking } from "@/lib/renter-actions";
-import { closetById, money, userById } from "@/lib/derive";
+import { answerSuggestion, cancelFitting, OPEN_FITTING } from "@/lib/fitting-actions";
+import { closetById, money, nowOf, userById } from "@/lib/derive";
 import { BOOKING_STATUS } from "@/lib/fashion";
-import { fmtDay, fmtHM } from "@/lib/time";
-import { Chip, EmptyState } from "@/components/ui/bits";
+import { fmtDay, fmtDayTime, fmtHM, parse } from "@/lib/time";
+import { Chip, EmptyState, type Tone } from "@/components/ui/bits";
 import { Modal, toast } from "@/components/ui/overlay";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Icon } from "@/components/ui/Icon";
@@ -35,13 +36,19 @@ export function Rentals() {
   const mine = s.bookings.filter((b) => b.renterId === me).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const isCurrent = (b: Booking) => ["pending", "confirmed", "active", "return_pending", "disputed"].includes(b.status);
   // A chat link (/orders?tab=rentals&chat=RT…) opens on the tab that holds that booking.
-  const [filter, setFilter] = useState<"current" | "past">(() => {
+  // Fitting notifications link to /orders?tab=rentals&show=fittings.
+  const [filter, setFilter] = useState<"current" | "past" | "fittings">(() => {
+    if (params.get("show") === "fittings") return "fittings";
     const linked = mine.find((b) => b.id === params.get("chat"));
     return linked && !isCurrent(linked) ? "past" : "current";
   });
   const current = mine.filter(isCurrent);
   const past = mine.filter((b) => ["completed", "declined", "cancelled"].includes(b.status));
   const list = filter === "current" ? current : past;
+  const fittings = s.fittings
+    .filter((f) => f.renterId === me)
+    .sort((a, b) => Number(OPEN_FITTING.includes(b.status)) - Number(OPEN_FITTING.includes(a.status)) || b.at.localeCompare(a.at));
+  const count = { current: current.length, past: past.length, fittings: fittings.filter((f) => OPEN_FITTING.includes(f.status)).length };
 
   return (
     <>
@@ -49,7 +56,7 @@ export function Rentals() {
       <h1 className="mt-1 text-[28px] font-semibold tracking-tight md:text-[34px]">Your rental bookings</h1>
       <p className="mt-1 text-sm text-muted">Lenders confirm first. You pay the rental and deposit at pickup.</p>
       <div className="mt-5 flex gap-2" role="tablist">
-        {(["current", "past"] as const).map((k) => (
+        {(["current", "past", "fittings"] as const).map((k) => (
           <button
             key={k}
             role="tab"
@@ -57,12 +64,27 @@ export function Rentals() {
             onClick={() => setFilter(k)}
             className={`rounded-full px-5 py-2.5 text-sm font-medium capitalize ${filter === k ? "bg-brand text-white" : "bg-white text-ink-2 shadow-sm"}`}
           >
-            {k} · {(k === "current" ? current : past).length}
+            {k} · {count[k]}
           </button>
         ))}
       </div>
       <div className="mt-6 space-y-4">
-        {list.length ? (
+        {filter === "fittings" ? (
+          fittings.length ? (
+            fittings.map((f) => <FittingCard key={f.id} f={f} />)
+          ) : (
+            <EmptyState
+              emoji="dress"
+              title="No fittings yet"
+              body="Want to try something on before renting? Tap Request fitting on any outfit."
+              action={
+                <Link href="/fashion" className="btn-primary">
+                  Browse outfits
+                </Link>
+              }
+            />
+          )
+        ) : list.length ? (
           list.map((b) => <RentalCard key={b.id} b={b} />)
         ) : (
           <EmptyState
@@ -177,6 +199,80 @@ function RentalCard({ b }: { b: Booking }) {
           </div>
         </div>
       </Modal>
+    </article>
+  );
+}
+
+const FIT_CHIP: Record<FittingRequest["status"], { label: string; tone: Tone }> = {
+  pending: { label: "Requested", tone: "brand" },
+  reschedule: { label: "New time suggested", tone: "warn" },
+  accepted: { label: "Accepted", tone: "ok" },
+  cancelled: { label: "Cancelled", tone: "muted" },
+};
+
+/** Try Before Rent, renter side: status of a fitting request and the answer to a suggested time. */
+function FittingCard({ f }: { f: FittingRequest }) {
+  const s = useDemo();
+  const item = s.items.find((i) => i.id === f.itemId);
+  const closet = item && closetById(s, item.closetId);
+  const owner = closet ? userById(s, closet.ownerId) : undefined;
+  const done = f.status === "accepted" && parse(f.at) < nowOf(s);
+  const chip = done ? { label: "Done", tone: "muted" as Tone } : FIT_CHIP[f.status];
+  const info = {
+    pending: `Waiting for ${owner?.name ?? "the lender"} to accept or suggest another time.`,
+    reschedule: "",
+    accepted: done ? "Hope it fit! Book it from the outfit page." : `Meet ${owner?.name ?? "the lender"} at ${f.place}. Bring your student card.`,
+    cancelled: "This fitting was cancelled.",
+  }[f.status];
+  return (
+    <article className="card p-4 md:p-6" data-fitting={f.id}>
+      <div className="flex items-start gap-4">
+        {item && (
+          <Link href={`/fashion/items/${item.id}`}>
+            <GarmentArt art={item.art} size={52} className="size-16 shrink-0 rounded-xl md:size-20" />
+          </Link>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="truncate font-semibold">Fitting · {item?.title ?? "Removed listing"}</p>
+              <p className="truncate text-xs text-muted">
+                {closet?.name} · #{f.id}
+              </p>
+            </div>
+            <Chip tone={chip.tone}>{chip.label}</Chip>
+          </div>
+          <p className={`mt-1.5 text-sm ${f.status === "reschedule" ? "text-muted line-through" : "text-ink-2"}`}>
+            {fmtDayTime(f.at)} · {f.place}
+          </p>
+        </div>
+      </div>
+      {f.status === "reschedule" && f.suggested ? (
+        <div className="mt-4 rounded-xl border border-[#F3D9A4] bg-warn-bg px-4 py-3">
+          <p className="text-sm font-semibold text-warn">
+            {owner?.name ?? "The lender"} suggested {fmtDayTime(f.suggested.at)} at {f.suggested.place}
+          </p>
+          {f.suggested.note && <p className="mt-0.5 text-sm text-warn">“{f.suggested.note}”</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button className="btn-primary py-2" onClick={() => (answerSuggestion(f.id, true), toast("New fitting time accepted"))}>
+              Accept new time
+            </button>
+            <button className="btn-white py-2" onClick={() => (answerSuggestion(f.id, false), toast("Fitting cancelled", "info"))}>
+              Can&apos;t make it
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-3 flex items-start gap-2 text-sm text-ink-2">
+          <Icon name="info" size={16} className="mt-0.5 shrink-0 text-brand" />
+          {info}
+        </p>
+      )}
+      {(f.status === "pending" || (f.status === "accepted" && !done)) && (
+        <button className="btn-danger mt-3 py-2" onClick={() => (cancelFitting(f.id), toast("Fitting cancelled", "info"))}>
+          Cancel fitting
+        </button>
+      )}
     </article>
   );
 }

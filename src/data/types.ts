@@ -278,18 +278,34 @@ export interface Booking {
   status: BookingStatus;
   rentalPaid: boolean;
   depositStatus: "not_collected" | "held" | "refunded" | "partial_refund";
-  returnCheck?: { condition: string; lateDays: number; deduction: number; note?: string };
+  returnCheck?: { condition: string; lateDays: number; deduction: number; note?: string; at?: string };
+  /** Renter disagreed with the return-check deduction; an admin sets the final refund. */
+  dispute?: BookingDispute;
   note?: string;
   createdAt: string;
 }
 
+export interface BookingDispute {
+  reason: string; // renter's side
+  openedAt: string;
+  /** Deposit refund before the dispute (deposit minus the lender's deduction). */
+  refundBefore: number;
+  lenderReply?: string; // lender's side, on top of the return check
+  resolution?: { refund: number; note: string; at: string; byId: string };
+}
+
+/** Try Before Rent: a renter asks to try an outfit on before booking it. */
 export interface FittingRequest {
-  id: string;
+  id: string; // "FT302"
   itemId: string;
   renterId: string;
-  at: string;
+  at: string; // naive date-time of the fitting
   place: string;
-  status: "pending" | "accepted" | "reschedule";
+  note?: string;
+  /** pending = waiting for the lender; reschedule = lender suggested `suggested`, waiting for the renter. */
+  status: "pending" | "accepted" | "reschedule" | "cancelled";
+  suggested?: { at: string; place: string; note?: string };
+  createdAt?: string;
 }
 
 export interface RoleApplication {
@@ -379,5 +395,5 @@ export interface DemoState {
   reviews: Review[];
   messages: OrderMessage[];
   settings: AdminSettings;
-  counters: { order: number; booking: number; application: number };
+  counters: { order: number; booking: number; application: number; fitting?: number };
 }

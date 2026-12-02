@@ -50,7 +50,7 @@ function OrdersPage() {
           My Rentals · {myRentals.length}
         </button>
       </div>
-      {tab === "food" ? <FoodOrders /> : <Rentals />}
+      {tab === "food" ? <FoodOrders /> : <Rentals key={params.get("show") ?? ""} />}
     </div>
   );
 }

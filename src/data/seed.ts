@@ -816,7 +816,11 @@ export function createSeed(): DemoState {
     ],
     items: structuredClone(items),
     bookings: structuredClone(bookings),
-    fittings: [{ id: "FT301", itemId: "sage-green-kurung", renterId: "nabila", at: "2026-11-26T14:00:00", place: "Library entrance", status: "pending" }],
+    fittings: [
+      { id: "FT301", itemId: "sage-green-kurung", renterId: "nabila", at: "2026-11-26T14:00:00", place: "Library entrance", status: "pending", createdAt: at(-5 * H) },
+      // Shaza's example in My Rentals → Fittings: Syahirah already accepted it.
+      { id: "FT302", itemId: "ivory-lace-kurung", renterId: "shaza", at: "2026-11-28T16:00:00", place: "Kolej Mawar lobby", note: "Checking the fit for my convo on 5 Dec.", status: "accepted", createdAt: at(-1 * D) },
+    ],
     applications: [
       {
         id: "TK-1028",
@@ -856,6 +860,8 @@ export function createSeed(): DemoState {
       { id: "n4", userId: "aisyah", text: "Balqis requested Sage Green Baju Kurung for Sat 28 – Mon 30 Nov.", href: "/closet/bookings", emoji: "dress", read: false, createdAt: at(-3 * H) },
       { id: "n6", userId: "shaza", text: "Ramen Malam by Aina suggested a new time for #SM3595: 10:00–10:30 PM. Open the chat to accept.", href: "/orders?chat=SM3595", emoji: "calendar", read: false, createdAt: at(-4) },
       { id: "n7", userId: "shaza", text: "Aisyah's Modest Closet · #RT1975: “Hi Shaza! I just listed a new kurung in size M, in case you need one for convo.”", href: "/orders?tab=rentals&chat=RT1975", emoji: "memo", read: false, createdAt: at(-2 * H) },
+      { id: "n8", userId: "shaza", text: "Syahirah accepted your fitting for Ivory Lace Baju Kurung: Sat 28 Nov, 4:00 PM at Kolej Mawar lobby.", href: "/orders?tab=rentals&show=fittings", emoji: "check", read: true, createdAt: at(-20 * H) },
+      { id: "n9", userId: "aisyah", text: "Nabila asked to try on Sage Green Baju Kurung: Thu 26 Nov, 2:00 PM at Library entrance.", href: "/closet/fittings", emoji: "dress", read: false, createdAt: at(-5 * H) },
       { id: "n5", userId: "lin", text: "Shaza rated Nasi Goreng Kak Lin 5 stars.", emoji: "sparkles", read: false, createdAt: at(-20 * H) },
     ],
     reviews: [
@@ -894,7 +900,7 @@ export function createSeed(): DemoState {
         { id: "z-s7", name: "Seksyen 7 student housing", type: "nearby", active: true },
       ],
     },
-    counters: { order: 3600, booking: 2015, application: 1031 },
+    counters: { order: 3600, booking: 2015, application: 1031, fitting: 302 },
   };
 }
 

@@ -109,24 +109,6 @@ export function completeReturn(id: string, check: { condition: string; lateDays:
   });
 }
 
-// ---------- fittings (Try Before Rent, P2: lender side only) ----------
-
-export function answerFitting(id: string, status: "accepted" | "reschedule") {
-  update((s) => {
-    const c = myCloset(s);
-    const f = s.fittings.find((x) => x.id === id);
-    const item = f && s.items.find((i) => i.id === f.itemId && i.closetId === c.id);
-    if (!f || !item) return;
-    f.status = status;
-    notify(
-      s,
-      f.renterId,
-      status === "accepted" ? `${me(s).name} accepted your fitting for ${item.title} at ${f.place}.` : `${me(s).name} asked to find another time for your ${item.title} fitting.`,
-      "dress",
-    );
-  });
-}
-
 // ---------- listings ----------
 
 export function toggleBlockDate(itemId: string, day: string) {

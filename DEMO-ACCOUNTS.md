@@ -79,3 +79,13 @@ Each script starts from fresh data (`/reset`). Tab 1 and Tab 2 are two tabs in t
 2. Fill in the shop name (e.g. *Maggi Malam Danish*), what you sell, sample items with prices (e.g. `Maggi Goreng RM4, Maggi Sup Telur RM4.50`), tick the food handler declaration → **Send application**. Status: *Submitted*.
 3. **Tab 2**: **Admin** → **Applications**: Danish's application, verified (no red warning). Tap **Approve**.
 4. **Tab 1**: Danish gets "You're approved!". The profile menu now has **Food seller**. Seller Mode shows his new shop, which starts **OFF**, with the sample items as menu items.
+
+### 6. Try Before Rent (Shaza ↔ Aisyah)
+
+1. **Tab 1**: **Shaza** → **Fashion** → *Navy Kebaya Labuh*. Under **Try before you rent**, tap **Request fitting**.
+2. Pick a date and time (e.g. tomorrow 5:00 PM). The place is already filled in with Aisyah's pickup spot (*Kolej Melati lobby*), and you can change it. Add a note if you like → **Send fitting request**.
+3. **Tab 2**: **Aisyah** gets a notification. **Closet → Fittings** (or the *fitting requests* chip under Today) shows Shaza's request as **New request**.
+4. Either tap **Accept**, or tap **Suggest another time**, pick a new time or place → **Send suggestion**.
+5. **Tab 1**: **My Orders → My Rentals → Fittings** shows the status live: *Accepted*, or *New time suggested* with **Accept new time** / **Can't make it**. Shaza's answer notifies Aisyah.
+- Only verified students can request a fitting (log in as Balqis before she verifies: the button is disabled).
+- Shaza already has an accepted fitting for the *Ivory Lace Baju Kurung* (Syahirah), and Aisyah has a pending one from Nabila. Both are there after a reset.

@@ -7,17 +7,19 @@ import { categoryLabel, occasionLabel } from "@/data/catalog";
 import { useDemo } from "@/lib/store";
 import { toggleSaveItem } from "@/lib/actions";
 import { requestBooking } from "@/lib/renter-actions";
-import { canTransact, college, money, sessionUser, verifyState } from "@/lib/derive";
+import { OPEN_FITTING, RENTER_FITTINGS_HREF, requestFitting } from "@/lib/fitting-actions";
+import { canTransact, college, money, nowOf, sessionUser, verifyState } from "@/lib/derive";
 import { isOutToday, lenderOf, priceFor, rangeError, recommendations } from "@/lib/fashion";
-import { daysBetweenInclusive, fmtDay, fmtHM } from "@/lib/time";
+import { addDays, dateKey, daysBetweenInclusive, fmtDay, fmtDayTime, fmtHM } from "@/lib/time";
 import { ShopTabs } from "@/components/ShopTabs";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { OutfitCard } from "@/components/fashion/OutfitCard";
 import { BookingCalendar } from "@/components/fashion/BookingCalendar";
+import { FittingForm } from "@/components/fashion/FittingForm";
 import { Avatar, Chip, EmptyState, SectionHeader, Stars } from "@/components/ui/bits";
 import { Emoji } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
-import { Modal } from "@/components/ui/overlay";
+import { Modal, toast } from "@/components/ui/overlay";
 
 export default function ListingPage() {
   const { itemId } = useParams<{ itemId: string }>();
@@ -29,6 +31,7 @@ export default function ListingPage() {
   const [note, setNote] = useState("");
   const [sendErr, setSendErr] = useState("");
   const [sent, setSent] = useState<string | null>(null);
+  const [fitting, setFitting] = useState(false);
 
   if (!item) {
     return (
@@ -50,6 +53,8 @@ export default function ListingPage() {
   const myOpen = s.bookings.find((b) => b.itemId === item.id && b.renterId === me.id && (b.status === "pending" || b.status === "confirmed"));
   const recs = recommendations(s, item);
   const paused = item.status === "paused";
+  const myFit = s.fittings.find((f) => f.itemId === item.id && f.renterId === me.id && OPEN_FITTING.includes(f.status));
+  const FIT_LABEL = { pending: "requested · waiting for", reschedule: "new time suggested by", accepted: "accepted by", cancelled: "" } as const;
 
   const onRange = (a?: string, b?: string) => {
     setRangeErr("");
@@ -263,6 +268,35 @@ export default function ListingPage() {
           </div>
         </section>
 
+        {/* Try Before Rent */}
+        {!mine && (
+          <section className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center md:p-7" id="fitting">
+            <Emoji name="dress" size={40} />
+            <div className="min-w-0 flex-1">
+              <p className="eyebrow">Try before you rent</p>
+              <h2 className="mt-1 text-lg font-semibold">Not sure it fits? Try it on first</h2>
+              {myFit ? (
+                <p className="mt-1 text-sm text-ink-2">
+                  Fitting {fmtDayTime(myFit.at)} at {myFit.place}: {FIT_LABEL[myFit.status]} {owner.name}.
+                </p>
+              ) : (
+                <p className="mt-1 text-sm text-muted">
+                  Ask {owner.name} for a time to meet and try it on. Free, no booking needed. {verified ? "" : "Needs a verified account."}
+                </p>
+              )}
+            </div>
+            {myFit ? (
+              <Link href={RENTER_FITTINGS_HREF} className="btn-white shrink-0">
+                View in My Rentals
+              </Link>
+            ) : (
+              <button className="btn-white shrink-0" disabled={!verified || paused} onClick={() => setFitting(true)}>
+                Request fitting
+              </button>
+            )}
+          </section>
+        )}
+
         {recs.length > 0 && (
           <section className="pt-5">
             <SectionHeader eyebrow="Complete the look" title="Matching & related items" right={<span className="text-[13px] text-muted">Same occasion, different piece</span>} />
@@ -274,6 +308,21 @@ export default function ListingPage() {
           </section>
         )}
       </div>
+
+      <FittingForm
+        open={fitting}
+        onClose={() => setFitting(false)}
+        title={`Request a fitting · ${item.title}`}
+        intro={`${owner.name} accepts or suggests another time. You'll get a notification either way.`}
+        submitLabel="Send fitting request"
+        initial={{ at: `${addDays(dateKey(nowOf(s)), 1)}T18:00:00`, place: item.pickupSpot }}
+        onSubmit={(v) => {
+          const r = requestFitting(item.id, v.at, v.place, v.note);
+          if (!r.ok) return r.error;
+          toast(`Fitting request sent to ${owner.name}`);
+          return null;
+        }}
+      />
 
       <Modal open={!!sent} onClose={() => setSent(null)} labelledBy="sent-title">
         <div className="flex flex-col items-center px-6 pt-9 pb-6 text-center">

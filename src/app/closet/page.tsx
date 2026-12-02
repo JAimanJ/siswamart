@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { Suspense, useState } from "react";
 import type { Booking, FittingRequest } from "@/data/types";
+import { acceptFitting } from "@/lib/fitting-actions";
 import { useDemo } from "@/lib/store";
-import { answerFitting, clashFor, confirmBooking, markPickedUp, markReturned, myClosetOf } from "@/lib/lender-actions";
+import { clashFor, confirmBooking, markPickedUp, markReturned, myClosetOf } from "@/lib/lender-actions";
 import { money, nowOf, userById, verifyState } from "@/lib/derive";
 import { addDays, dateKey, fmtDay, fmtDayTime, MONTHS_SHORT, parse, WEEKDAYS } from "@/lib/time";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
@@ -120,12 +121,12 @@ function TodoRow({ t }: { t: Todo }) {
           </p>
         </div>
         <div className="flex gap-2">
-          <button className="btn bg-ok-bg text-ok hover:bg-[#d6f3e0]" onClick={() => (answerFitting(t.f.id, "accepted"), toast("Fitting accepted"))}>
+          <button className="btn bg-ok-bg text-ok hover:bg-[#d6f3e0]" onClick={() => (acceptFitting(t.f.id), toast("Fitting accepted"))}>
             Accept
           </button>
-          <button className="btn-white" onClick={() => (answerFitting(t.f.id, "reschedule"), toast("Asked for another time", "info"))}>
+          <Link href="/closet/fittings" className="btn-white">
             Other time
-          </button>
+          </Link>
         </div>
       </li>
     );
