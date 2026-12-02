@@ -814,6 +814,7 @@ export function createSeed(): DemoState {
       { id: "n2", userId: "shaza", text: "Ramen Malam by Aina is open tonight until 11:59 PM.", href: "/food/shops/ramen-aina", emoji: "ramen", read: false, createdAt: at(-45) },
       { id: "n3", userId: "shaza", text: "Your rental of Satin Hijab Maroon is complete. Deposit refunded.", href: "/orders?tab=rentals", emoji: "sparkles", read: true, createdAt: at(-21 * D) },
       { id: "n4", userId: "aisyah", text: "Balqis requested Sage Green Baju Kurung for Sat 28 – Mon 30 Nov.", href: "/closet/bookings", emoji: "dress", read: false, createdAt: at(-3 * H) },
+      { id: "n6", userId: "shaza", text: "Ramen Malam by Aina suggested a new time for #SM3595: 10:00–10:30 PM. Open the chat to accept.", href: "/orders?chat=SM3595", emoji: "calendar", read: false, createdAt: at(-4) },
       { id: "n5", userId: "lin", text: "Shaza rated Nasi Goreng Kak Lin 5 stars.", emoji: "sparkles", read: false, createdAt: at(-20 * H) },
     ],
     reviews: [
@@ -822,6 +823,19 @@ export function createSeed(): DemoState {
       { id: "rv3", targetType: "shop", targetId: "nasi-kaklin", authorId: "shaza", rating: 5, text: "Portion besar, harga student.", createdAt: at(-20 * H), orderId: "SM9285" },
       { id: "rv4", targetType: "closet", targetId: "closet-aisyah", authorId: "iman", rating: 5, text: "Kurung was clean and ironed. Aisyah was on time.", createdAt: at(-14 * D), bookingId: "RT1990" },
       { id: "rv5", targetType: "closet", targetId: "closet-aisyah", authorId: "nabila", rating: 4, text: "Nice fit, pickup was a bit late.", createdAt: at(-34 * D), bookingId: "RT1981" },
+    ],
+    // Shaza's ramen (#SM3595) is in the 9:30 slot, which is full, so Aina has suggested 10:00 in the order chat.
+    messages: [
+      { id: "m1", orderId: "SM3595", fromId: "shaza", text: "Hi Aina! Less spicy ya, thank you.", at: at(-7), read: true },
+      {
+        id: "m2",
+        orderId: "SM3595",
+        fromId: "aina",
+        text: "Hi Shaza! 9:30 is packed tonight. Boleh ambil 10:00–10:30 PM instead?",
+        at: at(-4),
+        read: false,
+        proposal: { start: "22:00", end: "22:30", was: "9:30–10:00 PM", status: "pending" },
+      },
     ],
     settings: {
       allowedDomains: ["student.uitm.edu.my"],
@@ -844,6 +858,7 @@ export function createSeed(): DemoState {
  */
 export function upgradeState(s: DemoState): DemoState {
   const seed = createSeed();
+  if (!Array.isArray(s.messages)) s.messages = [];
   for (const shop of s.shops) {
     const fromSeed = seed.shops.find((x) => x.id === shop.id);
     if (!Array.isArray(shop.pickupSlots)) shop.pickupSlots = fromSeed?.pickupSlots ?? defaultSlots(shop.hours);

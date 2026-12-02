@@ -17,7 +17,8 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Phase 4 (README walkthrough, Vercel deploy) | – | Done · https://siswamart.vercel.app | `README testing walkthrough`, `Phase 4: live on Vercel` |
 | Remove Coming soon UI, drop AI try-on (group decision) | all | Done · redeployed | `Remove Coming soon UI and AI try-on` |
 | Group feedback (Athiq) 1: ratings & reviews | – | Done · redeployed | `Ratings & reviews on completed orders and rentals` |
-| Group feedback (Athiq) 2: seller pickup time slots | – | Done · redeployed | `Seller pickup time slots` |
+| Group feedback (Athiq) 2: seller pickup time slots | – | Done · redeployed | `Seller pickup time slots`, `Fix sideways scroll on Shop details & hours` |
+| Group feedback (Athiq) 3: order chat + Suggest another time | – | Done · redeployed | `Order chat with Suggest another time` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -92,7 +93,7 @@ The group decided the app should only show features that work. Everything below 
 **Removed from the UI, kept as future features**
 - **Admin tabs** Policy, Listings, Disputes, Reports, Categories, and the "Open reports" stat (always 0). Admin now has Applications / Users / Zones; old links like `/admin?tab=disputes` open Applications.
 - **Kongsi Order** and **Quick Print** cards (the "More ways to order" section on the Food page).
-- **In-app messaging**: Message seller (My Orders), Message buyer (seller order cards), Message renter (closet To do and booking cards), Message lender (My Rentals), the chat icon in the top nav, and the **Chats** tabs and pages (`/seller/chats`, `/closet/chats`, now 404).
+- **In-app messaging** *(food order chat is back as a working feature: see "Group feedback (Athiq), part 3")*: Message seller (My Orders), Message buyer (seller order cards), Message renter (closet To do and booking cards), Message lender (My Rentals), the chat icon in the top nav, and the **Chats** tabs and pages (`/seller/chats`, `/closet/chats`, now 404).
 - **Request fitting** button for renters on the listing page. The lender's **Fittings** tab stays (it works on seeded requests); its "P2 feature" banner is now a one-line description.
 - **Sales** tab and page (`/seller/sales`, now 404). The Today screen's "Today's sales" card stays.
 - **Rate** buttons on completed orders and rentals. *(Back as a working feature: see "Group feedback (Athiq), part 1".)*
@@ -127,6 +128,22 @@ The group decided the app should only show features that work. Everything below 
 - Fix found while testing: on phones the slot rows were cramped (times cut off, "booked tonight" wrapping word by word). Rows now put the times and delete button on one line with the status under them; wider screens keep one line. The opening/closing time inputs now have accessible names. The responsive audit then found **Shop details & hours** scrolling sideways at 375 px (the time inputs' natural width stretched the form card); the form column can no longer grow past the screen (checked at 320 / 375 / 414 px).
 - **Checks:** new slots flow script (hidden started slot, full and outside-hours slots disabled, can't send without a slot, saved slot range, filling a slot, stale slot rejected on send, decline frees a place, seller editor: bookings per slot, earlier closing flags 3 slots, invalid slot blocks saving, add/remove, capacity 1 → Full for the buyer) passes at 375 and 1280 px. The older seller and switch scripts now pick a slot instead of a time. All other flow scripts and the responsive audit still pass.
 
+### Group feedback (Athiq), part 3: order chat + "Suggest another time" (2 Dec 2026)
+- **One message thread per food order** between the buyer and the shop owner, stored in the browser like all demo data. Replies are made by switching accounts (the thread says so).
+- Opened from the order card on both sides: **Chat with seller** on My Orders (just *Chat* on phones) and **Chat with buyer** on every Seller Mode order card. A red badge shows unread messages; opening the chat marks them read.
+- The chat opens as a side panel (bottom sheet on phones) with the order number, status and current pickup time in the header. Enter sends. Messages up to 300 characters.
+- Every message notifies the other side, and the notification opens that order's chat directly (`/orders?chat=SM…`, `/seller/orders?chat=SM…`). The buyer's link opens on the tab that holds the order.
+- **Suggest another time** on the seller's **New Request** card (with Decline / Accept), and inside the chat for accepted / preparing orders. The seller picks one of their own free slots (the current one, started, full and outside-hours slots can't be picked) and can add a note. It is posted into the chat as a *New pickup time suggested* card, and the seller's order card shows *Suggested … · waiting*.
+- The buyer answers in the chat or straight from the yellow banner on the order card: **Accept** changes the order's slot (re-checked, so a slot that filled up meanwhile is refused), **Keep my time** leaves it. Either way a reply is posted and the seller is notified. A newer suggestion replaces one still waiting. Once the order is ready the time can't change.
+- Declined and cancelled orders keep their chat history read-only; closed orders without messages show no chat button.
+- Demo data: Shaza's ramen **#SM3595** is in the full 9:30 slot, so **Aina has already suggested 10:00–10:30 PM** (Shaza has 1 unread message and a notification). Accepting it moves the order and frees a 9:30 place.
+- Browsers that saved data before this change start with an empty message list (no data reset). The seeded thread only shows after **Reset demo data**.
+- The removed-UI sweep script no longer flags "Chat" / "Message seller" wording (chat is a real feature now); `/seller/chats` and `/closet/chats` still return 404.
+- **Checks:** new chat flow script (seeded suggestion banner + unread badge, `?chat=` link opens the chat and marks it read, Enter sends, notifications link to the chat, accept moves the order to 10:00 and frees a 9:30 place, seller sees 2 unread and replies, Suggest another time from the New Request card skips the current slot, waiting chip, a newer suggestion replaces the older one, buyer keeps their time from the card, full history in the chat, cancelled order's chat is read-only) passes at 375 and 1280 px. All earlier flow scripts, login/register/reset/storage and the responsive audit still pass.
+
+### Housekeeping: line endings
+- Parts 1–2 were edited from Windows and went in with CRLF line endings in ~25 files that were LF before. Commit `Restore LF line endings` strips them again (no code change) and adds `.gitattributes` (`* text=auto eol=lf`) so every OS commits LF.
+
 ## Future features (not in the app)
 
 Planned for later versions. None of these show in the app.
@@ -140,7 +157,7 @@ Planned for later versions. None of these show in the app.
 | 29 | Wishlist & favourites | Saved items & lenders list page |
 | 30 | Shop announcements | Announcements to followers |
 | 35 | Sales report (7-day) | Sales tab with 7-day chart |
-| 37 | In-app messaging | Chat between buyers, sellers, renters and lenders |
+| 37 | In-app messaging (rentals) | Chat between renters and lenders on bookings (food order chat is built) |
 | 40 | Reporting & disputes | Report a problem, admin dispute handling |
 | 41–43 | More admin tools | Policy, listing moderation, disputes, reports, categories |
 | – | Multiple shops per seller | "Open another shop" |
@@ -188,7 +205,7 @@ Planned for later versions. None of these show in the app.
 | 12 | Try Before Rent | Partial | Lender answers seeded fitting requests; renter request = future |
 | 24 | Kongsi Order | Future | Not shown in the app |
 | 26 | Quick Print / price compare | Future | Not shown in the app |
-| 37 | In-app messaging | Future | Message buttons and Chats tabs removed |
+| 37 | In-app messaging | Partial | Order chat between buyer and seller on every food order, with Suggest another time; renter ↔ lender chat = future |
 | 40 | Reporting & disputes | Future | Seeded dispute shows as Disputed in the lender's Bookings; no report button or admin tab |
 
 ## Decisions (picked closest to the screenshots)

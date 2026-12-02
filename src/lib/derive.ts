@@ -278,6 +278,13 @@ export function unreadCount(s: DemoState, userId: string) {
   return s.notifications.filter((n) => n.userId === userId && !n.read).length;
 }
 
+// ---------- order chat ----------
+
+/** The seller's time suggestion the buyer hasn't answered yet, if any. */
+export function pendingProposal(s: DemoState, orderId: string) {
+  return s.messages.find((m) => m.orderId === orderId && m.proposal?.status === "pending");
+}
+
 // ---------- reviews ----------
 
 /** The review left for a completed food order or rental booking (one each). */

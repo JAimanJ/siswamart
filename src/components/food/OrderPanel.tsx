@@ -258,7 +258,7 @@ function Choice({ on, onClick, title, sub, compact }: { on: boolean; onClick: ()
 
 const SLOT_NOTE: Record<SlotOption["state"], string> = { open: "", full: "Full", passed: "Passed", outside: "Outside hours" };
 
-function SlotChoice({ slot, on, onPick }: { slot: SlotOption; on: boolean; onPick: () => void }) {
+export function SlotChoice({ slot, on, onPick }: { slot: SlotOption; on: boolean; onPick: () => void }) {
   const open = slot.state === "open";
   return (
     <button

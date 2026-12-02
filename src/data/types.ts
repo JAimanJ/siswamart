@@ -327,6 +327,18 @@ export interface Review {
   bookingId?: string;
 }
 
+/** One message in a food order's chat (buyer ↔ shop owner). */
+export interface OrderMessage {
+  id: string;
+  orderId: string;
+  fromId: string;
+  text: string;
+  at: string;
+  read: boolean; // read by the other person
+  /** Seller's "Suggest another time": the buyer can accept it, which changes the order's slot. */
+  proposal?: { start: string; end: string; was: string; status: "pending" | "accepted" | "declined" | "replaced" };
+}
+
 export interface Zone {
   id: string;
   name: string;
@@ -359,6 +371,7 @@ export interface DemoState {
   applications: RoleApplication[];
   notifications: AppNotification[];
   reviews: Review[];
+  messages: OrderMessage[];
   settings: AdminSettings;
   counters: { order: number; booking: number; application: number };
 }

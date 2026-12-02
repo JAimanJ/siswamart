@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import type { FoodOrder } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { acceptOrder, completeOrder, declineOrder, markReady, myShopOf, setOrderPaid, startPreparing } from "@/lib/seller-actions";
-import { money, nowOf, orderTime, userById } from "@/lib/derive";
-import { ago } from "@/lib/time";
+import { money, nowOf, orderTime, pendingProposal, userById } from "@/lib/derive";
+import { ago, fmtRange } from "@/lib/time";
+import { ChatButton, SuggestTimeModal } from "@/components/orders/OrderChat";
 import { Chip } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
 import { Modal, toast } from "@/components/ui/overlay";
@@ -17,7 +18,16 @@ const COLUMNS: { key: string; title: string; match: (o: FoodOrder) => boolean; e
   { key: "done", title: "Completed", match: (o) => o.status === "completed", empty: "No orders here" },
 ];
 
-export default function SellerOrders() {
+export default function SellerOrdersRoute() {
+  // Suspense: order cards read ?chat=<orderId> to open that order's chat from a notification.
+  return (
+    <Suspense>
+      <SellerOrders />
+    </Suspense>
+  );
+}
+
+function SellerOrders() {
   const s = useDemo();
   const shop = myShopOf(s)!;
   const [showClosed, setShowClosed] = useState(false);
@@ -72,7 +82,9 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
   const now = nowOf(s);
   const buyer = userById(s, o.buyerId);
   const [decline, setDecline] = useState(false);
+  const [suggest, setSuggest] = useState(false);
   const [receipt, setReceipt] = useState(false);
+  const proposal = pendingProposal(s, o.id)?.proposal;
   const [code, setCode] = useState("");
   const [paidNow, setPaidNow] = useState(o.payment.status === "paid" || o.payment.method === "cash" || !!o.payment.receiptThumb);
   const [error, setError] = useState("");
@@ -105,6 +117,11 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
       <p className="mt-2 text-xs text-muted">
         {o.method === "cod" ? `COD to Blok ${o.codBlock}` : "Pickup"} · {orderTime(o)}
       </p>
+      {proposal && (
+        <p className="mt-1.5">
+          <Chip tone="gold">Suggested {fmtRange(proposal.start, proposal.end)} · waiting</Chip>
+        </p>
+      )}
       <div className="mt-2 flex items-center justify-between">
         <span className="text-[15px] font-bold">{money(o.total)}</span>
         {paid ? (
@@ -123,6 +140,9 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
         <>
           {error && <p className="mt-3 rounded-lg bg-bad-bg px-2.5 py-1.5 text-xs text-bad">{error}</p>}
           <div className="mt-3 grid grid-cols-2 gap-2">
+            <button className="btn-white col-span-2 py-2" onClick={() => setSuggest(true)}>
+              <Icon name="clock" size={15} /> Suggest another time
+            </button>
             <button className="btn-danger py-2" onClick={() => setDecline(true)}>
               Decline
             </button>
@@ -207,7 +227,11 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
         </div>
       )}
       {o.status === "declined" && o.declineReason && <p className="mt-2 text-xs text-muted">Reason: {o.declineReason}</p>}
+      <div className="mt-2">
+        <ChatButton order={o} side="seller" className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-seller hover:underline" />
+      </div>
 
+      <SuggestTimeModal order={o} open={suggest} onClose={() => setSuggest(false)} />
       <DeclineModal open={decline} onClose={() => setDecline(false)} order={o} />
       <Modal open={receipt} onClose={() => setReceipt(false)} labelledBy={`rc-${o.id}`}>
         <div className="p-6 pt-8">

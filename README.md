@@ -71,6 +71,18 @@ Set Orders per slot to 1 and order once: that slot then shows **Full** and can't
    (Aina closes at 11:59 PM), so neither can be picked. Slots that have already started tonight are hidden.
 2. Switch to **Aina · Ramen** in the switch-account list and accept it under **Orders**.
 
+**Order chat and a different pickup time (Shaza ↔ Aina):**
+
+1. As Shaza, open **My Orders**. Ramen order **#SM3595** has a yellow note: Aina suggested **10:00–10:30 PM**
+   because 9:30 is full, and **Chat with seller** (just *Chat* on phones) shows 1 new message.
+2. Open the chat. Send a message, then press **Accept 10:00–10:30 PM**. The order's time changes
+   (you can also accept or **Keep my time** straight from the yellow note on the card).
+3. Switch to **Aina** → **Orders**. **Chat with buyer** on the card shows the new messages. Reply in the chat.
+4. On a **New Request** card press **Suggest another time**, pick a free slot and send it. It appears in that
+   order's chat. Switch back to Shaza to accept it or keep the original time.
+
+Each message sends a notification to the other side; tapping it opens that order's chat.
+
 ### 3. Student verification (Shaza)
 
 Renting and lending need a verified student. Ordering food does not.
@@ -123,7 +135,7 @@ Admin also has **Users** (approve or reject manual location reviews, reset someo
 ### 7. Things that are not built yet
 
 The app only shows features that work, so there are no "Coming soon" buttons to test. Features planned for
-later (in-app chat, Kongsi Order, Quick Print, the saved-items page, 7-day sales
+later (chat for rentals, Kongsi Order, Quick Print, the saved-items page, 7-day sales
 reports, reporting and disputes, more admin tools) are listed in
 [PROGRESS.md](PROGRESS.md#future-features-not-in-the-app).
 

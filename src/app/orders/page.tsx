@@ -6,8 +6,8 @@ import { Suspense, useRef, useState } from "react";
 import type { FoodOrder } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { attachReceipt, cancelOrder, reorder, setOrderPayment } from "@/lib/actions";
-import { ACTIVE_ORDER, money, nowOf, orderTime, sessionUser, shopById, shopStatus, userById } from "@/lib/derive";
-import { ago } from "@/lib/time";
+import { ACTIVE_ORDER, money, nowOf, orderTime, pendingProposal, sessionUser, shopById, shopStatus, userById } from "@/lib/derive";
+import { ago, fmtRange } from "@/lib/time";
 import { Chip, EmptyState } from "@/components/ui/bits";
 import { EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
@@ -15,6 +15,7 @@ import { Modal, toast } from "@/components/ui/overlay";
 import { DemoQR, OrderStatusChip, OrderTracker, PickupCode, readReceipt } from "@/components/orders/bits";
 import { Rentals } from "@/components/orders/Rentals";
 import { RateButton } from "@/components/orders/Review";
+import { ChatButton, ProposalAnswer } from "@/components/orders/OrderChat";
 
 export default function OrdersRoute() {
   return (
@@ -59,8 +60,14 @@ function OrdersPage() {
 function FoodOrders() {
   const s = useDemo();
   const me = sessionUser(s)!;
-  const [filter, setFilter] = useState<"active" | "completed" | "cancelled">("active");
+  const params = useSearchParams();
   const mine = s.orders.filter((o) => o.buyerId === me.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // A chat link (/orders?chat=SM…) opens on the tab that holds that order.
+  const [filter, setFilter] = useState<"active" | "completed" | "cancelled">(() => {
+    const linked = mine.find((o) => o.id === params.get("chat"));
+    if (!linked || ACTIVE_ORDER.includes(linked.status)) return "active";
+    return linked.status === "completed" ? "completed" : "cancelled";
+  });
   const groups = {
     active: mine.filter((o) => ACTIVE_ORDER.includes(o.status)),
     completed: mine.filter((o) => o.status === "completed"),
@@ -116,6 +123,7 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
   const shop = shopById(s, o.shopId)!;
   const now = nowOf(s);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const proposal = pendingProposal(s, o.id);
   const live = o.status === "accepted" || o.status === "preparing" || o.status === "ready";
   const where = o.method === "cod" ? `Show this when the seller drops it at Blok ${o.codBlock}.` : `Show this at ${shop.pickupPoint}.`;
 
@@ -133,8 +141,21 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
         </div>
         <div className="flex items-center gap-2">
           <OrderStatusChip status={o.status} />
+          <ChatButton order={o} side="buyer" className="btn-white px-3.5 py-2" />
         </div>
       </header>
+
+      {proposal?.proposal && (
+        <div className="mt-4 rounded-2xl border border-[#E9C46A] bg-[#FFFBEF] px-4 py-3">
+          <p className="text-sm text-ink-2">
+            <b className="text-ink">{shop.name}</b> suggested <b className="text-ink">{fmtRange(proposal.proposal.start, proposal.proposal.end)}</b> instead of{" "}
+            {proposal.proposal.was}.
+          </p>
+          <div className="mt-2">
+            <ProposalAnswer messageId={proposal.id} label={fmtRange(proposal.proposal.start, proposal.proposal.end)} />
+          </div>
+        </div>
+      )}
 
       <div className="mt-5 grid gap-5 md:grid-cols-[1fr_minmax(280px,420px)] md:gap-10">
         <div>
