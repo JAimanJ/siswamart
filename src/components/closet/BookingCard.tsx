@@ -11,6 +11,7 @@ import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Chip } from "@/components/ui/bits";
 import { Modal, toast } from "@/components/ui/overlay";
 import { ChatButton } from "@/components/orders/OrderChat";
+import { DisputeDetails, DisputeReplyButton } from "@/components/orders/Dispute";
 
 export function ClosetBookingCard({ b }: { b: Booking }) {
   const s = useDemo();
@@ -53,17 +54,19 @@ export function ClosetBookingCard({ b }: { b: Booking }) {
         </p>
       )}
       {lateDays > 0 && <p className="mt-3 rounded-xl bg-bad-bg px-4 py-2.5 text-sm text-bad">{lateDays} day{lateDays > 1 ? "s" : ""} late. Late fee RM{(lateDays * (item?.lateFeePerDay ?? 5)).toFixed(2)} from the deposit.</p>}
-      {b.returnCheck && (
+      {b.returnCheck && !b.dispute && (
         <p className="mt-3 text-xs text-muted">
           Return check: {b.returnCheck.condition}
           {b.returnCheck.lateDays ? ` · ${b.returnCheck.lateDays} late day(s)` : ""} · kept {money(b.returnCheck.deduction)}
           {b.returnCheck.note ? ` · “${b.returnCheck.note}”` : ""}
         </p>
       )}
+      <DisputeDetails b={b} />
       {error && <p className="mt-3 rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad">{error}</p>}
 
       <div className="mt-4 flex flex-wrap justify-end gap-2">
         <ChatButton booking={b} side="owner" className="btn-white" />
+        <DisputeReplyButton b={b} />
         {b.status === "pending" && (
           <>
             <button className="btn-danger" onClick={() => setDecline(true)}>

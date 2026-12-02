@@ -16,6 +16,7 @@ import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Icon } from "@/components/ui/Icon";
 import { RateButton } from "./Review";
 import { ChatButton } from "./OrderChat";
+import { DisputeDetails, RaiseDisputeButton } from "./Dispute";
 
 const STEPS = ["Requested", "Confirmed", "Picked up", "Returned", "Completed"];
 const STEP_OF: Record<Booking["status"], number> = {
@@ -116,15 +117,16 @@ function RentalCard({ b }: { b: Booking }) {
     confirmed: `Pick it up at ${item?.pickupSpot} on ${fmtDay(b.start)} from ${item ? fmtHM(item.pickupTime) : "noon"}. Pay ${money(b.rentalTotal + b.deposit)} (incl. ${money(b.deposit)} deposit).`,
     active: `Return it at ${item?.pickupSpot} by ${item ? fmtHM(item.returnTime) : "8:00 PM"} on ${fmtDay(b.end)}.`,
     return_pending: `${owner?.name ?? "The lender"} is checking the item. Your deposit comes back after the check.`,
-    completed:
-      b.depositStatus === "refunded"
+    completed: b.dispute?.resolution
+      ? `Done. SiswaHub resolved your dispute: ${money(b.dispute.resolution.refund)} of the ${money(b.deposit)} deposit refunded.`
+      : b.depositStatus === "refunded"
         ? "Done. Deposit refunded in full."
         : b.returnCheck
           ? `Done. ${money(b.returnCheck.deduction)} kept from the deposit (${b.returnCheck.lateDays ? `${b.returnCheck.lateDays} late day(s)` : b.returnCheck.condition}).`
           : "Done.",
     declined: `${owner?.name ?? "The lender"} declined this request.`,
     cancelled: b.note ? `Cancelled: ${b.note}` : "Cancelled.",
-    disputed: "Under review by SiswaHub. Your deposit is held until it's resolved.",
+    disputed: `You disputed the return check. SiswaHub is reviewing both sides and will set the final refund (${money(b.dispute?.refundBefore ?? 0)} so far).`,
   };
 
   return (
@@ -165,6 +167,7 @@ function RentalCard({ b }: { b: Booking }) {
         <Icon name="info" size={16} className="mt-0.5 shrink-0 text-brand" />
         {next[b.status]}
       </p>
+      <DisputeDetails b={b} />
       <div className="mt-3 flex flex-wrap gap-2">
         {(b.status === "pending" || b.status === "confirmed") && (
           <button className="btn-danger py-2" onClick={() => setConfirm(true)}>
@@ -173,6 +176,7 @@ function RentalCard({ b }: { b: Booking }) {
         )}
         <ChatButton booking={b} side="customer" className="btn-white py-2" />
         {b.status === "completed" && closet && <RateButton kind="booking" id={b.id} targetName={closet.name} className="btn-white py-2" />}
+        <RaiseDisputeButton b={b} />
       </div>
       <Modal open={confirm} onClose={() => setConfirm(false)} labelledBy={`cb-${b.id}`}>
         <div className="p-6 pt-8">

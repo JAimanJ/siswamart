@@ -94,7 +94,7 @@ export function completeReturn(id: string, check: { condition: string; lateDays:
     const { b, item } = myBooking(s, id);
     if (b.status !== "return_pending") return;
     const deduction = Math.max(0, Math.min(b.deposit, check.deduction));
-    b.returnCheck = { ...check, deduction };
+    b.returnCheck = { ...check, deduction, at: stamp(s) };
     b.depositStatus = deduction > 0 ? "partial_refund" : "refunded";
     b.status = "completed";
     notify(

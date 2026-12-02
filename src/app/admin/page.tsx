@@ -22,10 +22,12 @@ import { Avatar, Chip, EmptyState, type Tone } from "@/components/ui/bits";
 import { Emoji } from "@/components/ui/Emoji";
 import { Toggle } from "@/components/ui/Toggle";
 import { toast } from "@/components/ui/overlay";
+import { Disputes } from "@/components/admin/Disputes";
 
 const TABS = [
   { key: "applications", label: "Applications" },
   { key: "users", label: "Users" },
+  { key: "disputes", label: "Disputes" },
   { key: "zones", label: "Zones" },
 ] as const;
 
@@ -108,6 +110,7 @@ function AdminPanel() {
       <div className="mt-5">
         {tab === "applications" && <Applications />}
         {tab === "users" && <Users />}
+        {tab === "disputes" && <Disputes />}
         {tab === "zones" && <Zones />}
       </div>
     </div>

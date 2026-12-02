@@ -583,7 +583,24 @@ const bookings: Booking[] = [
   bk({ id: "RT1988", itemId: "satin-hijab-maroon", renterId: "shaza", closetId: "closet-nurul", start: "2026-11-03", end: "2026-11-03", days: 1, rentalTotal: 5, deposit: 10, status: "completed", rentalPaid: true, depositStatus: "refunded", createdAt: at(-24 * D) }),
   bk({ id: "RT1999", itemId: "black-formal-blazer", renterId: "shaza", closetId: "closet-fatin", start: "2026-11-18", end: "2026-11-19", days: 2, rentalTotal: 24, deposit: 40, status: "cancelled", rentalPaid: false, depositStatus: "not_collected", note: "Presentation moved online", createdAt: at(-10 * D) }),
   bk({ id: "RT2010", itemId: "emerald-kebaya-nyonya", renterId: "iman", closetId: "closet-fatin", start: "2026-11-24", end: "2026-11-26", days: 3, rentalTotal: 60, deposit: 50, status: "active", rentalPaid: true, depositStatus: "held", createdAt: at(-4 * D) }),
-  bk({ id: "RT2003", itemId: "lilac-maxi-dress", renterId: "nabila", closetId: "closet-dayana", start: "2026-11-20", end: "2026-11-22", days: 3, rentalTotal: 48, deposit: 35, status: "disputed", rentalPaid: true, depositStatus: "held", note: "Renter says the zip was already broken", createdAt: at(-8 * D) }),
+  // Open dispute (admin → Disputes): Dayana kept RM20 for the zip; Nabila says it was already stiff.
+  bk({
+    id: "RT2003", itemId: "lilac-maxi-dress", renterId: "nabila", closetId: "closet-dayana", start: "2026-11-20", end: "2026-11-22", days: 3, rentalTotal: 48, deposit: 35,
+    status: "disputed", rentalPaid: true, depositStatus: "partial_refund", createdAt: at(-8 * D),
+    returnCheck: { condition: "Minor damage", lateDays: 0, deduction: 20, note: "Zip at the back is broken", at: at(-2 * D) },
+    dispute: {
+      reason: "The zip was already stiff when I picked it up. I told Dayana in the chat on the first day.",
+      openedAt: at(-1 * D - 3 * H),
+      refundBefore: 15,
+      lenderReply: "It closed fine when I checked it before pickup. Repair costs RM20.",
+    },
+  }),
+  // Shaza's rental with a deduction she can still dispute (return check yesterday: 1 late day + cleaning).
+  bk({
+    id: "RT2012", itemId: "dusty-pink-kurung", renterId: "shaza", closetId: "closet-aisyah", start: "2026-11-20", end: "2026-11-21", days: 2, rentalTotal: 30, deposit: 30,
+    status: "completed", rentalPaid: true, depositStatus: "partial_refund", createdAt: at(-9 * D),
+    returnCheck: { condition: "Needs washing", lateDays: 1, deduction: 15, note: "Came back a day late and needed washing.", at: at(-1 * D) },
+  }),
 ];
 
 export function createSeed(): DemoState {
@@ -862,6 +879,8 @@ export function createSeed(): DemoState {
       { id: "n7", userId: "shaza", text: "Aisyah's Modest Closet · #RT1975: “Hi Shaza! I just listed a new kurung in size M, in case you need one for convo.”", href: "/orders?tab=rentals&chat=RT1975", emoji: "memo", read: false, createdAt: at(-2 * H) },
       { id: "n8", userId: "shaza", text: "Syahirah accepted your fitting for Ivory Lace Baju Kurung: Sat 28 Nov, 4:00 PM at Kolej Mawar lobby.", href: "/orders?tab=rentals&show=fittings", emoji: "check", read: true, createdAt: at(-20 * H) },
       { id: "n9", userId: "aisyah", text: "Nabila asked to try on Sage Green Baju Kurung: Thu 26 Nov, 2:00 PM at Library entrance.", href: "/closet/fittings", emoji: "dress", read: false, createdAt: at(-5 * H) },
+      { id: "n10", userId: "shaza", text: "Rental of Dusty Pink Baju Kurung Moden complete. RM15.00 kept from your deposit; RM15.00 refunded.", href: "/orders?tab=rentals", emoji: "sparkles", read: true, createdAt: at(-1 * D) },
+      { id: "n11", userId: "admin", text: "New rental dispute #RT2003: Nabila disagrees with a RM20.00 deduction.", href: "/admin?tab=disputes", emoji: "shield", read: false, createdAt: at(-1 * D - 3 * H) },
       { id: "n5", userId: "lin", text: "Shaza rated Nasi Goreng Kak Lin 5 stars.", emoji: "sparkles", read: false, createdAt: at(-20 * H) },
     ],
     reviews: [
@@ -883,6 +902,12 @@ export function createSeed(): DemoState {
         read: false,
         proposal: { start: "22:00", end: "22:30", was: "9:30–10:00 PM", status: "pending" },
       },
+      // Nabila ↔ Dayana on the disputed #RT2003.
+      { id: "m7", bookingId: "RT2003", fromId: "nabila", text: "Hi Dayana, the zip feels a bit stiff. Is that normal?", at: "2026-11-20T13:10:00", read: true },
+      { id: "m8", bookingId: "RT2003", fromId: "dayana", text: "It should be fine, just pull it gently.", at: "2026-11-20T13:40:00", read: true },
+      // Shaza ↔ Aisyah on #RT2012: the later return Shaza says was agreed (she disputes the late fee).
+      { id: "m9", bookingId: "RT2012", fromId: "shaza", text: "Hi Aisyah, can I return the kurung on the 22nd at 7 PM? My lab runs late on the 21st.", at: "2026-11-21T09:15:00", read: true },
+      { id: "m10", bookingId: "RT2012", fromId: "aisyah", text: "Okay, see you at the lobby.", at: "2026-11-21T10:02:00", read: true },
       // Shaza ↔ Aisyah on Shaza's past rental #RT1975 (Navy Kebaya Labuh); Aisyah's latest message is unread.
       { id: "m3", bookingId: "RT1975", fromId: "shaza", text: "Hi Aisyah! Can I return the kebaya at 9 PM on the 17th? My class ends at 8.", at: at(-42 * D + 30), read: true },
       { id: "m4", bookingId: "RT1975", fromId: "aisyah", text: "Sure, 9 PM at Kolej Melati lobby is fine. Text me when you're on the way.", at: at(-42 * D + 55), read: true },

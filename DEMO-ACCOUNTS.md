@@ -89,3 +89,15 @@ Each script starts from fresh data (`/reset`). Tab 1 and Tab 2 are two tabs in t
 5. **Tab 1**: **My Orders → My Rentals → Fittings** shows the status live: *Accepted*, or *New time suggested* with **Accept new time** / **Can't make it**. Shaza's answer notifies Aisyah.
 - Only verified students can request a fitting (log in as Balqis before she verifies: the button is disabled).
 - Shaza already has an accepted fitting for the *Ivory Lace Baju Kurung* (Syahirah), and Aisyah has a pending one from Nabila. Both are there after a reset.
+
+### 7. Rental dispute (Shaza → Aisyah → Admin)
+
+Shaza's rental **#RT2012** (*Dusty Pink Baju Kurung Moden*, Aisyah's closet) is already done: Aisyah's return check kept **RM15** of the RM30 deposit (1 late day + washing). In the chat, Aisyah agreed to the later return. You can also make your own: finish script 2 with a deduction in the return check.
+
+1. **Tab 1**: **Shaza** → **My Orders → My Rentals → Past** → #RT2012 → **Raise a dispute**. The dialog shows the lender's check and the money. Write why you disagree (e.g. "I returned it on the 22nd at 7 PM as agreed in the chat.") → **Send dispute**.
+2. The booking moves to **Current** with a red **Disputed** chip and "Dispute open · SiswaHub is reviewing". Aisyah and the admin are notified.
+3. **Tab 2**: **Aisyah** → **Closet → Bookings → Disputed**. The card shows the renter's reason next to her return check. **Add your side** (e.g. "It came back on the 23rd morning."). **Chat with renter** still works.
+4. **Tab 2**: log out, log in as **Admin** → **Disputes**. Both open disputes are listed (Shaza's and the seeded **#RT2003**, Nabila vs Dayana), each with both sides.
+5. Pick the final refund: **Keep lender's deduction**, **Split the difference**, **Full refund**, or type an amount (RM0 up to the deposit). Write a decision note → **Resolve dispute**.
+6. The booking is **Completed**. **Tab 1** updates live: Shaza's card under **Past** shows the SiswaHub decision and the refund. Both people get a notification. A booking can only be disputed once.
+- Disputes are for rentals only, within 7 days of the return check.

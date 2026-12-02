@@ -14,7 +14,7 @@ const TABS: { key: string; label: string; match: (b: Booking) => boolean; empty:
   { key: "active", label: "Active", match: (b) => b.status === "active" || b.status === "return_pending", empty: "Nothing out with renters right now." },
   { key: "completed", label: "Completed", match: (b) => b.status === "completed", empty: "No completed rentals yet." },
   { key: "cancelled", label: "Cancelled", match: (b) => b.status === "cancelled" || b.status === "declined", empty: "Nothing cancelled or declined." },
-  { key: "disputed", label: "Disputed", match: (b) => b.status === "disputed", empty: "No disputes. SiswaHub admins step in if a return goes wrong." },
+  { key: "disputed", label: "Disputed", match: (b) => b.status === "disputed", empty: "No disputes. If a renter disagrees with a return check, SiswaHub decides the refund." },
 ];
 
 export default function ClosetBookingsRoute() {
@@ -31,9 +31,10 @@ function ClosetBookings() {
   const closet = myClosetOf(s)!;
   const params = useSearchParams();
   const mine = s.bookings.filter((b) => b.closetId === closet.id).sort((a, b) => a.start.localeCompare(b.start));
+  // ?chat=<bookingId> opens on that booking's tab; ?tab=disputed etc. (notification links) opens that tab.
   const [tab, setTab] = useState(() => {
     const linked = mine.find((b) => b.id === params.get("chat"));
-    return (linked && TABS.find((x) => x.match(linked))?.key) || "pending";
+    return (linked && TABS.find((x) => x.match(linked))?.key) || TABS.find((x) => x.key === params.get("tab"))?.key || "pending";
   });
   const t = TABS.find((x) => x.key === tab)!;
   const list = mine.filter(t.match);
