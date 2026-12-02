@@ -21,6 +21,12 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Group feedback (Athiq) 3: order chat + Suggest another time | – | Done · redeployed | `Order chat with Suggest another time` |
 | Group feedback (Athiq) 4: rental chat (renter ↔ lender) | – | Done · redeployed | `Rental chat between renter and lender` |
 | Remove Duplicate action (group decision) | 27 | Done · redeployed | `Remove Duplicate action from listings` |
+| Presentation 1: real login, no demo shortcuts | all | Done · redeployed | `Real login, no demo shortcuts` |
+| Presentation 2: session per tab, live data across tabs | all | Done · redeployed | `Session per tab, data shared live across tabs` |
+| Presentation 3: scenario accounts + DEMO-ACCOUNTS.md | – | Done · redeployed | `Scenario accounts for the presentation + DEMO-ACCOUNTS.md` |
+| Presentation 4: Try Before Rent (renter side) | 17, 26 | Done · redeployed | `Try Before Rent: renters request fittings` |
+| Presentation 5: rental disputes | 25, admin | Done · redeployed | `Rental disputes with admin decision` |
+| Presentation 6: seller Sales + Chats tabs | seller, closet | Done · redeployed | `Seller Sales report and Chats inbox` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -158,6 +164,46 @@ The group decided the app should only show features that work. Everything below 
 - It is dropped, not future work. Copies made before this change are ordinary listings and stay until the lender removes them (or **Reset demo data**).
 - **Checks:** build, lint and typecheck pass; the lender flow script (now also checking that no Duplicate button is left on Listings) and the removed-UI sweep pass at 375 and 1280 px.
 
+### Group decisions for the presentation (3 Dec 2026)
+The interface doesn't have to match Shaza's prototype exactly, but every listed function must work. Six parts, each committed and tested on its own.
+
+**1. Real login, no demo shortcuts**
+- Email + password login, checked against the password stored on each account. Registration asks for a password (6+ characters) and no longer has a code step: the student email is verified in Student verification. Users land on their seller / lender / admin side. Log out works as before.
+- Removed: the one-tap demo accounts and "one per role" grid on the login screen, the "Demo password" line, **Demo · switch account** in the profile menu, the *Demo seller* chips, every "Demo tip", the on-screen email code (`246810`), the "Demo result of the next check" switch, the **Developer test panel** on the verification page and the **Prototype · demo data** badge.
+- Each account has its **own fixed email code** and a **fixed location-check result** in the seed (`emailCode`, `locationResult` on the user). Accounts registered in the app get code `135790` and pass the location check.
+- **Admin panel only for admins:** the page shows "Admins only" to everyone else, the profile menu no longer links to it, and every admin action (applications, manual reviews, verification reset, zones, settings, disputes) refuses non-admins. Role switching (Buyer ↔ Food seller ↔ Lender ↔ Admin if you have it) is unchanged.
+- **Reset** is off the UI: the hidden **`/reset`** route resets all data and logs that tab out. The crash screens keep a "Reset app data" button for recovery.
+- The chat hint now reads "… {name} gets a notification for every message."
+- Fix found while testing: picking **Buyer** or **Admin** in the profile menu while inside Seller Mode or the closet was switched straight back (the layout's "switch to the right role" effect ran again before the page changed). It now only runs when the page is first opened.
+
+**2. Session per tab, data shared live**
+- `src/lib/store.ts`: who is logged in lives in `sessionStorage` (one person per tab). Shops, orders, bookings, chats and notifications stay in `localStorage`. Other tabs re-render through the `storage` event, and each change starts from the latest saved data, so two tabs never overwrite each other. The app now has one storage listener instead of one per component.
+- Tested with two tabs: Shaza orders in tab 1 → appears in Kak Lin's tab 2 without a refresh → Kak Lin accepts → tab 1 shows Accepted + the pickup code and the bell count goes up. Reloads keep each tab's person. Logging out in one tab leaves the other logged in.
+
+**3. Scenario accounts** (fictional `@student.uitm.edu.my` emails, password `siswa2026`; full table and scripts in [DEMO-ACCOUNTS.md](DEMO-ACCOUNTS.md))
+- Shaza (verified buyer/renter, now verified in the seed), Balqis (unverified, inside campus → verifies), **Irdina** (new: unverified, outside campus → manual review → admin approves), **Danish** (new: verified, no shop → applies as food seller), Kak Lin and Aina (food sellers), Aisyah and Syahirah (lenders), Admin (`admin@siswahub.my`).
+- Data version bumped to 3, so browsers with older data load the new seed (and are logged out once).
+
+**4. Try Before Rent (renter side)**
+- **Request fitting** on every listing (Try before you rent card): date, time, place (defaults to the lender's pickup spot) and a note. Verified renters only. The time must be 30 min to 30 days ahead, between 8 AM and 11 PM, and a renter can have one open fitting per item.
+- Lender: **Closet → Fittings** shows New request / waiting / Accepted / Cancelled, with **Accept** or **Suggest another time** (date, time, place). The overview's To do row can accept too.
+- Renter: a **My Rentals → Fittings** tab shows the status. A suggested time can be **accepted** or turned down (**Can't make it** cancels). **Cancel fitting** works on pending and accepted ones.
+- Notifications both ways, linking to the Fittings tab on each side. Seed: Shaza's accepted Ivory Lace fitting (FT302) and Nabila's pending one at Aisyah's (FT301).
+
+**5. Rental disputes** (rentals only)
+- After a return check that kept part of the deposit, the renter can **Raise a dispute** with a reason, within 7 days, once. The booking turns **Disputed** (renter: My Rentals → Current; lender: Closet → Bookings → Disputed), and the lender and admins are notified. The chat stays open.
+- The lender sees the renter's reason next to their return check and can **Add your side**.
+- **Admin → Disputes** (Open / Resolved) shows both sides and the money. The admin sets the final refund (keep the deduction, split, full refund, or any amount up to the deposit) with a note → the booking is **Completed**, the deposit is refunded or part refunded, and the renter and lender are notified.
+- Return checks now record when they happened. Seed: open dispute **RT2003** (Nabila vs Dayana, with chat) and Shaza's **RT2012** (RM15 kept) ready to dispute.
+
+**6. Seller Sales and Chats tabs**
+- Seller Mode tabs: Today · Orders · Items · **Sales** · **Chats** · My Shop. Closet tabs: Overview · Listings · Bookings · Fittings · **Chats**. Below 1024 px every section is in a scrolling row under the header, and the phone's bottom bar has the four most used plus Me. The Chats tab shows the unread count.
+- **Chats**: every order and rental chat the user is in (as buyer, seller, renter or lender), with the other person, order/booking number, last message ("You: …"), time and an unread badge. All / Food orders / Rentals filter. Tapping a row opens the chat.
+- **Sales**: the last 7 days by the app clock: total sales, completed orders, average order value, a daily bar chart (hover/focus for values, "Show as table"), the completed orders and the top 5 items. Only completed orders count. Seed: 15 completed orders for Kak Lin and 3 for Aina over 19–25 Nov (none tonight, so pickup slots are unaffected).
+
+**Checks:** build, lint and typecheck after every part. New flow scripts: two tabs (t-twotab), fittings (t-fitting), disputes (t-dispute), sales + chats (t-saleschat). The login/register/reset script (flows) and the verification/admin script (t-admin, now around Balqis, Irdina and Danish) were rewritten, and every older script now logs in through the real form. Final run: all 16 flow scripts pass at 375 and 1280 px (342 checks per width), plus login/register/reset/storage, with no console errors. The responsive audit (every route as Shaza, Kak Lin, Aisyah, Admin and Balqis) first found the Sales page's completed-orders list wider than a 375 px screen; after the fix it is clean at 375 / 768 / 1024 / 1280.
+- Fixes found while testing: the Seller Mode role-switch bug (part 1), the Sales list width on phones, and the phone section row now scrolls the current section into view.
+
 ### Housekeeping: line endings
 - Parts 1–2 were edited from Windows and went in with CRLF line endings in ~25 files that were LF before. Commit `Restore LF line endings` strips them again (no code change) and adds `.gitattributes` (`* text=auto eol=lf`) so every OS commits LF.
 
@@ -167,27 +213,25 @@ Planned for later versions. None of these show in the app.
 
 | # | Feature | What's left |
 |---|---|---|
-| 12 | Try Before Rent (renter side) | Renters requesting a fitting from the listing page |
 | 24 | Kongsi Order | Group order with blockmates, split COD fee |
 | 25 | Pre-order batches (seller side) | Seller-side batch management |
 | 26 | Quick Print / price compare | PDF upload and printing price compare |
 | 29 | Wishlist & favourites | Saved items & lenders list page |
 | 30 | Shop announcements | Announcements to followers |
-| 35 | Sales report (7-day) | Sales tab with 7-day chart |
-| 40 | Reporting & disputes | Report a problem, admin dispute handling |
-| 41–43 | More admin tools | Policy, listing moderation, disputes, reports, categories |
+| 40 | Reporting (non-rental) | "Report a problem" on food orders, listings and users |
+| 41–43 | More admin tools | Policy, listing moderation, reports, categories |
 | – | Multiple shops per seller | "Open another shop" |
-| – | Password reset | Not needed while every demo password is demo1234 |
+| – | Password reset | "Forgot password?" by email (needs a server) |
 
 ## Feature status (43 functions from the report)
 
 | # | Feature | Status | Notes |
 |---|---|---|---|
-| 1 | Registration / login / logout | Built | Demo accounts + any email with demo code `246810`; password `demo1234` |
-| 2 | Student verification | Built (mocked) | Email OTP + campus-zone check, both mocked; manual review; dev test panel |
+| 1 | Registration / login / logout | Built | Email + password; each account's own password; session per browser tab |
+| 2 | Student verification | Built (mocked) | Email code (fixed per account) + campus-zone check (fixed result per account), manual review |
 | 3 | Profile management | Built | Name, phone, college/block/room |
 | 4 | Homepage & navigation | Built | Hub, Food & Services / Fashion Rental tabs, mobile tab bar |
-| 5 | Role switching | Built | Buyer / Food seller / Lender / Admin on one profile + demo account switcher (7 accounts) |
+| 5 | Role switching | Built | Buyer / Food seller / Lender / Admin (admin accounts only) on one profile |
 | 6 | Seller / lender application | Built | Approval creates the shop or closet |
 | 7 | Search & filters | Built | Global search, food quick filters, fashion filters |
 | 8 | Fashion browsing by category / lender | Built | |
@@ -208,21 +252,21 @@ Planned for later versions. None of these show in the app.
 | 32 | Listing management | Built | Menu items and rental listings: add / edit / remove / pause |
 | 33 | Rental request approval | Built | Clash detection |
 | 34 | Food order management | Built | Orders board |
-| 41–43 | Admin dashboard, moderation, application review & verification settings | Partial | Applications, Users (manual reviews), Zones + settings built; other admin tools are future features |
+| 41–43 | Admin dashboard, moderation, application review & verification settings | Partial | Admins only. Applications, Users (manual reviews), Disputes, Zones + settings built; other admin tools are future features |
 | 16 | Rental return management | Built | Condition, late days, deposit refund |
 | 25 | Pre-order batches | Partial | Buyers reserve a slot; seller-side batch management = future |
 | 29 | Wishlist & favourites | Partial | Save outfits and lenders; saved list page = future |
 | 30 | Follow shops & announcements | Partial | Follow works; followers notified of holiday mode; announcements = future |
-| 35 | Sales report (7-day) | Future | Today's sales card only; Sales tab removed |
+| 35 | Sales report (7-day) | Built | Sales tab: total, completed orders, average order value, daily bar chart, completed orders, top items |
 | 36 | Transaction history | Partial | My Orders / My Rentals history; no separate page |
 | 38 | Notifications (in-app) | Built | Every order and booking step |
 | 39 | Ratings & reviews | Built | Rate & review on completed orders and rentals, one each; updates average + count |
 | 14 | Outfit / accessory recommendations | Built | "Complete the look", same-occasion rule |
-| 12 | Try Before Rent | Partial | Lender answers seeded fitting requests; renter request = future |
+| 12 | Try Before Rent | Built | Renter requests a fitting (date/time/place); lender accepts or suggests another time; status in My Rentals → Fittings |
 | 24 | Kongsi Order | Future | Not shown in the app |
 | 26 | Quick Print / price compare | Future | Not shown in the app |
-| 37 | In-app messaging | Built | Chat on every food order (buyer ↔ seller, with Suggest another time) and every rental booking (renter ↔ lender); read-only once declined/cancelled |
-| 40 | Reporting & disputes | Future | Seeded dispute shows as Disputed in the lender's Bookings; no report button or admin tab |
+| 37 | In-app messaging | Built | Chat on every food order (with Suggest another time) and rental booking; **Chats** inbox in Seller Mode and the closet with unread badges |
+| 40 | Reporting & disputes | Built (rentals) | Renter disputes a return check → lender adds their side → admin sets the final refund; general "Report a problem" = future |
 
 ## Decisions (picked closest to the screenshots)
 
@@ -256,24 +300,32 @@ Planned for later versions. None of these show in the app.
 28. Location check is fully mocked: the browser's real geolocation is never requested (handoff: OTP and location mocked). A small "Demo result of the next check" switch picks Inside/Outside.
 29. Students can apply for a role before verifying (screenshot 31 shows an unverified applicant); admins see a red warning and decide.
 30. Approved food shops start **OFF** with default hours Sun–Thu 9:00–11:30 PM so the new seller sets up first.
-31. Admin panel is reachable from every account's profile menu, labelled "Admin panel (demo)" as in screenshot 20; the Admin demo account also has the Admin role in the role switcher.
+31. ~~Admin panel is reachable from every account's profile menu, labelled "Admin panel (demo)".~~ Admin accounts only (presentation part 1), reached through the Admin role in the role switcher.
 32. Seller Mode uses the bottom tab bar below 1024 px (buyer side switches at 768 px) because the six seller tabs don't fit at tablet width.
 33. Stored data version bumped to 2 after seed changes; browsers with older data quietly get the new seed (and are logged out once).
 34. ~~Kongsi Order and Quick Print get labelled "Coming soon" cards on the food page so every P2 feature is visible somewhere.~~ Replaced by 35.
 35. **The app only shows working features** (group decision, 2 Dec 2026). No Coming soon buttons, tabs or labels; unbuilt features are listed under "Future features" above. AI virtual try-on is dropped from the project.
+36. **No demo shortcuts in the UI** (group decision, 3 Dec 2026): real email + password login, no account switcher, and email codes and location results fixed per account in the seed instead of shown on screen. Reset lives at the hidden `/reset`.
+37. Registration has no email-code step any more: the student email is verified once, in Student verification (registered accounts use code `135790`).
+38. Passwords are stored as plain text in the browser's data. Fine for a browser-only prototype with fictional accounts; a real version needs a server with hashed passwords.
+39. The demo runs in two tabs of one browser: who is logged in is per tab, the data is shared by the browser. Two different browsers or devices still don't share data (no server).
+40. Fittings: 30 min to 30 days ahead, 8 AM–11 PM, one open fitting per item per renter. The lender's suggestion starts one hour after the requested time.
+41. Disputes: rentals only, within 7 days of the return check, once per booking. The admin can set any refund from RM0 to the full deposit.
+42. The Sales report counts completed orders by the calendar day they were completed (orders finished after midnight count on the new day), last 7 days including today.
+43. The Chats inbox lists every thread the user is in (buyer and seller side, food and rentals) with a filter, in both Seller Mode and the closet. Threads without messages aren't listed; start them from the order or booking card.
 
 ## Known bugs & limitations
 
-- **Data is per-browser.** Each tester's browser has its own copy; nothing is shared between devices. Reset demo data restores the seed.
+- **Data is per-browser.** All tabs of one browser share the data (live); other browsers and devices have their own copy. `/reset` restores the seed.
 - If localStorage is full or blocked (e.g. some private modes), changes last until reload; a warning is logged to the console.
-- Seed changes only show after **Reset demo data** in a browser that already has saved data.
-- Orders and bookings sent to the other seeded shops and closets (Air Mira, Teh Syafiq, Nurul, Fatin, Dayana…) can only be answered by logging in as that owner (`<id>@student.uitm.edu.my` / `demo1234`, e.g. `mira@student.uitm.edu.my`). Ramen Malam (Aina) and Ivory Lace (Syahirah) are in the switch-account menu.
+- Seed changes only show after `/reset` in a browser that already has saved data (unless the data version is bumped).
+- Orders and bookings sent to the other seeded shops and closets (Air Mira, Teh Syafiq, Nurul, Fatin, Dayana…) are answered by logging in as that owner (`<id>@student.uitm.edu.my` / `siswa2026`, e.g. `mira@student.uitm.edu.my`).
 - Toasts appear at the top of the screen and can briefly cover the nav.
-- Switching account from inside Seller Mode or the closet briefly flashes the "You're not a food seller / lender yet" screen before the new account's home loads (the account changes a moment before the page does). It settles on the right page by itself.
 - Preview deployments (`siswamart-<hash>-aiman-j.vercel.app`) are behind Vercel Authentication (the default). Share only https://siswamart.vercel.app.
 - The demo clock keeps running: after ~3 h of continuous testing late-night shops start closing (Ramen at 11:59 PM). Reloading after 3 h away resets the clock to 8:45 PM.
-- Admin panel has no access control (anyone can open it); it's labelled "demo access". Real admin roles need a server (Supabase).
+- Admin access is checked in the browser only (the page and every admin action). Real enforcement needs a server.
 - Nested dialogs both close on Escape.
 - Time slots are for **tonight only**: you can't book a slot for a later night, and ordering is still only possible while the shop is open. Slot capacity counts orders placed since the shop opened tonight.
 - Approved new sellers' shops start OFF and need a menu check before going live.
+- "Duplicate tab" in the browser copies who is logged in. Open the second tab with Ctrl+T.
 - `npx tsc` can report stale route types if the dev server's `.next/dev/types` is older than a build; running `npm run build` first fixes it (no effect on the app).

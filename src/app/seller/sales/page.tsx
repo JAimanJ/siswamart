@@ -41,8 +41,8 @@ export default function SellerSales() {
 
       <DailyChart daily={r.daily} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <section className="card p-5 md:p-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="card min-w-0 p-5 md:p-6">
           <h2 className="text-lg font-semibold">Completed orders</h2>
           {r.orders.length ? (
             <ul className="mt-3 divide-y divide-line">
