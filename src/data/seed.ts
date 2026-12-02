@@ -9,6 +9,7 @@ import type {
   Verification,
 } from "./types";
 import { DEMO_ANCHOR, addMinutes } from "@/lib/time";
+import { defaultSlots } from "@/lib/slots";
 
 export const STATE_VERSION = 2;
 export const DEMO_PASSWORD = "demo1234";
@@ -138,6 +139,9 @@ const users: User[] = [
 
 const allDays = [0, 1, 2, 3, 4, 5, 6];
 
+/** slots("21:00-21:30", …) */
+const slots = (...list: string[]) => list.map((x) => ({ start: x.slice(0, 5), end: x.slice(6) }));
+
 function shop(p: Omit<Shop, "verified" | "isOn" | "orderLimit" | "codFee" | "payments" | "createdAt"> & Partial<Shop>): Shop {
   return {
     verified: true,
@@ -164,6 +168,8 @@ const shops: Shop[] = [
     banner: { tag: "Assignment due?", headline: "Print & bind assignment", sub: "B&W, colour, comb binding", tint: "#ECEBF5" },
     cardLine: "Print & bind assignment",
     hours: { days: allDays, open: "14:00", close: "01:00" },
+    pickupSlots: slots("15:00-15:30", "17:00-17:30", "20:00-20:30", "21:00-21:30", "22:00-22:30", "23:00-23:30", "00:00-00:30"),
+    slotCapacity: 5,
     prepTime: "30–45 min",
     rating: 4.9,
     reviewCount: 41,
@@ -181,6 +187,8 @@ const shops: Shop[] = [
     banner: { tag: "Sejuk", headline: "Teh ais balang RM2.50", sub: "Teh ais, bandung, milo ais", tint: "#FDEBD3" },
     cardLine: "Teh ais balang RM2.50",
     hours: { days: allDays, open: "17:00", close: "00:00" },
+    pickupSlots: slots("17:30-18:00", "19:00-19:30", "20:00-20:30", "21:00-21:30", "22:00-22:30", "23:00-23:30"),
+    slotCapacity: 6,
     prepTime: "5 min",
     rating: 4.7,
     reviewCount: 88,
@@ -199,6 +207,9 @@ const shops: Shop[] = [
     banner: { tag: "Malam ni je", headline: "Ramen panas, siap 20 min", sub: "Cheese, Carbonara & Quattro", tint: "#FDEBD3" },
     cardLine: "Ramen panas, siap 20 min",
     hours: { days: allDays, open: "20:00", close: "23:59" },
+    // 00:00–00:30 is past closing on purpose: buyers see "Outside hours", Aina sees a warning in My Shop.
+    pickupSlots: slots("20:30-21:00", "21:00-21:30", "21:30-22:00", "22:00-22:30", "22:30-23:00", "23:00-23:30", "00:00-00:30"),
+    slotCapacity: 3,
     prepTime: "20–30 min",
     rating: 4.8,
     reviewCount: 67,
@@ -216,6 +227,8 @@ const shops: Shop[] = [
     banner: { tag: "Stok mingguan", headline: "1.5L dari RM2.30", sub: "Desa, Ombak & Cactus", tint: "#E3F0FD" },
     cardLine: "1.5L dari RM2.30",
     hours: { days: allDays, open: "18:00", close: "03:00" },
+    pickupSlots: slots("19:00-19:30", "20:00-20:30", "21:00-21:30", "22:00-22:30", "23:00-23:30", "00:00-00:30", "01:00-01:30"),
+    slotCapacity: 6,
     prepTime: "5–10 min",
     rating: 4.9,
     reviewCount: 102,
@@ -233,6 +246,8 @@ const shops: Shop[] = [
     banner: { tag: "Lewat malam", headline: "Nasi goreng panas sampai 2 pagi", sub: "Kampung, Pattaya & Mee goreng", tint: "#FDEBD3" },
     cardLine: "Nasi goreng sampai 2 pagi",
     hours: { days: allDays, open: "19:00", close: "02:00" },
+    pickupSlots: slots("20:00-20:30", "20:30-21:00", "21:00-21:30", "21:30-22:00", "22:00-22:30", "22:30-23:00", "23:00-23:30", "00:00-00:30", "01:00-01:30"),
+    slotCapacity: 4,
     prepTime: "15–20 min",
     rating: 4.6,
     reviewCount: 54,
@@ -250,6 +265,8 @@ const shops: Shop[] = [
     banner: { tag: "Pre-order dibuka", headline: "Cake in Bowl untuk birthday", sub: "Brownies, puding & cake in bowl", tint: "#FCE4EC" },
     cardLine: "Cake in bowl & puding",
     hours: { days: allDays, open: "16:00", close: "23:00" },
+    pickupSlots: slots("17:00-17:30", "19:00-19:30", "20:00-20:30", "21:00-21:30", "22:00-22:30"),
+    slotCapacity: 4,
     prepTime: "10 min",
     rating: 4.8,
     reviewCount: 29,
@@ -267,6 +284,8 @@ const shops: Shop[] = [
     banner: { tag: "Pagi je", headline: "Kuih sebelum kelas 8 pagi", sub: "Karipap, seri muka, kuih lapis", tint: "#E3F5EA" },
     cardLine: "Kuih sebelum kelas 8 pagi",
     hours: { days: [1, 2, 3, 4, 5], open: "06:30", close: "10:00" },
+    pickupSlots: slots("07:00-07:30", "07:30-08:00", "08:30-09:00", "09:30-10:00"),
+    slotCapacity: 6,
     prepTime: "Ready",
     rating: 4.7,
     reviewCount: 36,
@@ -284,6 +303,8 @@ const shops: Shop[] = [
     banner: { tag: "Frozen", headline: "Nugget & dumpling stok bilik", sub: "Nuggets, sausages, dumplings", tint: "#E3F0FD" },
     cardLine: "Nugget & dumpling stok bilik",
     hours: { days: allDays, open: "10:00", close: "22:00" },
+    pickupSlots: slots("12:00-12:30", "15:00-15:30", "18:00-18:30", "20:00-20:30", "21:00-21:30"),
+    slotCapacity: 4,
     holiday: { message: "Balik kampung, back after exam week", backOn: "2026-12-01" },
     prepTime: "5 min",
     rating: 4.5,
@@ -544,6 +565,7 @@ export function createSeed(): DemoState {
         method: "cod",
         codBlock: "4B",
         preferredTime: "21:30",
+        slotEnd: "22:00",
         subtotal: 14,
         fee: 0.5,
         total: 14.5,
@@ -554,12 +576,54 @@ export function createSeed(): DemoState {
         createdAt: at(-8),
       },
       {
+        id: "SM3593",
+        buyerId: "iman",
+        shopId: "ramen-aina",
+        lines: [{ itemId: "carbonara-ramen", qty: 1, addOnIds: ["cook"], name: "Carbonara Ramen", unitPrice: 8, addOnNames: ["Cooking service"] }],
+        method: "pickup",
+        preferredTime: "21:30",
+        slotEnd: "22:00",
+        subtotal: 8,
+        fee: 0,
+        total: 8,
+        status: "accepted",
+        pickupCode: "6630",
+        payment: { method: "duitnow", status: "unpaid" },
+        history: [
+          { status: "requested", at: at(-30) },
+          { status: "accepted", at: at(-26) },
+        ],
+        createdAt: at(-30),
+      },
+      {
+        id: "SM3594",
+        buyerId: "nabila",
+        shopId: "ramen-aina",
+        lines: [{ itemId: "cheese-ramen", qty: 1, addOnIds: [], name: "Cheese Ramen", unitPrice: 6, addOnNames: [] }],
+        method: "cod",
+        codBlock: "3B",
+        preferredTime: "21:30",
+        slotEnd: "22:00",
+        subtotal: 6,
+        fee: 0.5,
+        total: 6.5,
+        status: "accepted",
+        pickupCode: "1407",
+        payment: { method: "cash", status: "unpaid" },
+        history: [
+          { status: "requested", at: at(-20) },
+          { status: "accepted", at: at(-17) },
+        ],
+        createdAt: at(-20),
+      },
+      {
         id: "SM1323",
         buyerId: "shaza",
         shopId: "air-mira",
         lines: [{ itemId: "desa-15", qty: 2, addOnIds: [], name: "Desa 1.5L", unitPrice: 2.3, addOnNames: [] }],
         method: "pickup",
         preferredTime: "21:00",
+        slotEnd: "21:30",
         subtotal: 4.6,
         fee: 0,
         total: 4.6,
@@ -579,6 +643,7 @@ export function createSeed(): DemoState {
         lines: [{ itemId: "nasi-goreng", qty: 1, addOnIds: ["add-egg"], name: "Nasi Goreng", unitPrice: 4, addOnNames: ["Add egg"] }],
         method: "pickup",
         preferredTime: "22:00",
+        slotEnd: "22:30",
         subtotal: 4,
         fee: 0,
         total: 4,
@@ -600,6 +665,7 @@ export function createSeed(): DemoState {
         lines: [{ itemId: "teh-ais", qty: 2, addOnIds: [], name: "Teh Ais", unitPrice: 2.5, addOnNames: [] }],
         method: "pickup",
         preferredTime: "22:00",
+        slotEnd: "22:30",
         subtotal: 5,
         fee: 0,
         total: 5,
@@ -621,6 +687,7 @@ export function createSeed(): DemoState {
         lines: [{ itemId: "mee-goreng", qty: 2, addOnIds: [], name: "Mee Goreng", unitPrice: 4.5, addOnNames: [] }],
         method: "pickup",
         preferredTime: "23:00",
+        slotEnd: "23:30",
         subtotal: 9,
         fee: 0,
         total: 9,
@@ -777,6 +844,11 @@ export function createSeed(): DemoState {
  */
 export function upgradeState(s: DemoState): DemoState {
   const seed = createSeed();
+  for (const shop of s.shops) {
+    const fromSeed = seed.shops.find((x) => x.id === shop.id);
+    if (!Array.isArray(shop.pickupSlots)) shop.pickupSlots = fromSeed?.pickupSlots ?? defaultSlots(shop.hours);
+    if (typeof shop.slotCapacity !== "number") shop.slotCapacity = fromSeed?.slotCapacity ?? 4;
+  }
   for (const r of s.reviews) {
     const fromSeed = seed.reviews.find((x) => x.id === r.id);
     if (fromSeed?.orderId && !r.orderId) r.orderId = fromSeed.orderId;

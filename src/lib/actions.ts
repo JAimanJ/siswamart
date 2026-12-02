@@ -4,7 +4,7 @@
 
 import type { Cart, CollegeId, DemoState, FoodOrder, OrderLine, Role, User } from "@/data/types";
 import { update } from "./store";
-import { closetById, itemById, nowOf, reviewFor, shopById, shopStatus, unitPrice } from "./derive";
+import { closetById, findOpenSlot, itemById, nowOf, reviewFor, shopById, shopStatus, unitPrice } from "./derive";
 import { toNaive } from "./time";
 
 export const stamp = (s: DemoState) => toNaive(nowOf(s));
@@ -190,11 +190,13 @@ export function reorder(orderId: string) {
         const it = itemById(s, l.itemId)!;
         return { itemId: l.itemId, qty: it.stock === null ? l.qty : Math.min(l.qty, it.stock), addOnIds: [...l.addOnIds] };
       });
+    const shop = shopById(s, o.shopId);
     s.carts[u.id] = {
       ...emptyCart(o.shopId),
       lines,
       method: o.method,
-      preferredTime: o.preferredTime,
+      // keep last time's slot only if it can still be picked tonight
+      preferredTime: shop && findOpenSlot(s, shop, o.preferredTime) ? o.preferredTime : "",
       payment: o.payment.method,
     };
   });
@@ -219,7 +221,13 @@ export function placeOrder(): { ok: true; id: string } | { ok: false; error: str
       return;
     }
     if (!cart.preferredTime) {
-      out = { ok: false, error: "Pick a preferred time." };
+      out = { ok: false, error: "Pick a pickup time slot." };
+      return;
+    }
+    const slot = findOpenSlot(s, shop, cart.preferredTime);
+    if (!slot) {
+      out = { ok: false, error: "That time slot is no longer available. Pick another one." };
+      cart.preferredTime = "";
       return;
     }
     const lines = cart.lines.map((l) => {
@@ -244,7 +252,8 @@ export function placeOrder(): { ok: true; id: string } | { ok: false; error: str
       note: cart.note.trim() || undefined,
       method: cart.method,
       codBlock: cart.method === "cod" ? loc.block : undefined,
-      preferredTime: cart.preferredTime,
+      preferredTime: slot.start,
+      slotEnd: slot.end,
       subtotal,
       fee,
       total: subtotal + fee,

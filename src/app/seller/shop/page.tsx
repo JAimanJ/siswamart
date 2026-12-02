@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Shop } from "@/data/types";
+import type { PickupSlot, Shop } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { myShopOf, updateShop } from "@/lib/seller-actions";
-import { WEEKDAYS } from "@/lib/time";
+import { fmtHM, fmtRange, minutesOf, WEEKDAYS } from "@/lib/time";
+import { nowOf, slotInHours, slotLength, slotTaken, sortSlots } from "@/lib/derive";
+import { hm } from "@/lib/slots";
 import { ShopCard } from "@/components/food/cards";
 import { Emoji } from "@/components/ui/Emoji";
+import { Icon } from "@/components/ui/Icon";
+import { Chip, Stepper } from "@/components/ui/bits";
 import { toast } from "@/components/ui/overlay";
 import { FOOD_EMOJI } from "@/data/catalog";
 
@@ -30,6 +34,8 @@ function ShopForm({ shop }: { shop: Shop }) {
     if (f.hours.open === f.hours.close) return setError("Opening and closing times can't be the same.");
     if (!f.payments.length) return setError("Accept at least one payment method.");
     if (!Number.isFinite(f.codFee) || f.codFee < 0 || f.codFee > 10) return setError("COD fee should be between RM0 and RM10.");
+    const slotErr = slotProblem(f.pickupSlots);
+    if (slotErr) return setError(slotErr);
     setError("");
     updateShop({
       name: f.name.trim(),
@@ -42,6 +48,8 @@ function ShopForm({ shop }: { shop: Shop }) {
       hours: f.hours,
       banner: f.banner,
       cardLine: f.cardLine.trim() || f.banner.headline,
+      pickupSlots: sortSlots(f.hours, f.pickupSlots),
+      slotCapacity: f.slotCapacity,
     });
     toast("Shop details saved");
   };
@@ -120,14 +128,16 @@ function ShopForm({ shop }: { shop: Shop }) {
             </div>
             <div className="mt-3 grid max-w-sm grid-cols-2 gap-3">
               <Field label="Opens">
-                <input type="time" className="input" value={f.hours.open} onChange={(e) => set({ hours: { ...f.hours, open: e.target.value } })} />
+                <input type="time" className="input" aria-label="Opening time" value={f.hours.open} onChange={(e) => set({ hours: { ...f.hours, open: e.target.value } })} />
               </Field>
               <Field label="Closes">
-                <input type="time" className="input" value={f.hours.close} onChange={(e) => set({ hours: { ...f.hours, close: e.target.value } })} />
+                <input type="time" className="input" aria-label="Closing time" value={f.hours.close} onChange={(e) => set({ hours: { ...f.hours, close: e.target.value } })} />
               </Field>
             </div>
             <p className="mt-2 text-xs text-muted">Closing earlier than opening means you close after midnight (buka lewat).</p>
           </div>
+
+          <SlotEditor shop={shop} f={f} set={set} />
 
           <div className="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
             <Field label="Pickup point">
@@ -186,6 +196,110 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     <div>
       <p className="mb-1.5 text-sm font-semibold">{label}</p>
       {children}
+    </div>
+  );
+}
+
+/** Returns the first problem with the slot list, or "" if it's fine. */
+function slotProblem(slots: PickupSlot[]): string {
+  if (!slots.length) return "Add at least one pickup time slot.";
+  for (const x of slots) {
+    const len = slotLength(x);
+    if (len < 10 || len > 180) return `Time slot ${fmtRange(x.start, x.end)} should be 10 minutes to 3 hours long.`;
+  }
+  const starts = slots.map((x) => x.start);
+  const dup = starts.find((x, i) => starts.indexOf(x) !== i);
+  if (dup) return `Two time slots start at ${fmtHM(dup)}. Remove one.`;
+  return "";
+}
+
+function SlotEditor({ shop, f, set }: { shop: Shop; f: Shop; set: (patch: Partial<Shop>) => void }) {
+  const s = useDemo();
+  const now = nowOf(s);
+  const setSlot = (i: number, patch: Partial<PickupSlot>) => set({ pickupSlots: f.pickupSlots.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+  const add = () => {
+    const last = sortSlots(f.hours, f.pickupSlots).at(-1);
+    const start = last ? last.end : hm(minutesOf(f.hours.open) + 30);
+    set({ pickupSlots: [...f.pickupSlots, { start, end: hm(minutesOf(start) + 30) }] });
+  };
+  const outside = f.pickupSlots.filter((x) => slotLength(x) > 0 && !slotInHours(f.hours, x)).length;
+
+  return (
+    <div className="border-t border-line pt-5">
+      <p className="font-semibold">Pickup & COD time slots</p>
+      <p className="mt-1 text-xs text-muted">
+        Buyers choose one of these when they order, for pickup or COD. A slot is full once it has the number of orders you set below.
+        Slots outside your opening hours can&apos;t be picked.
+      </p>
+      <ul className="mt-3 space-y-2" aria-label="Time slots">
+        {f.pickupSlots.map((x, i) => {
+          const len = slotLength(x);
+          const bad = len < 10 || len > 180;
+          const out = !bad && !slotInHours(f.hours, x);
+          const taken = slotTaken(s, shop, x.start, now);
+          const status = bad ? (
+            <Chip tone="bad">10 min to 3 hours</Chip>
+          ) : out ? (
+            <Chip tone="warn">Outside opening hours</Chip>
+          ) : (
+            <span className="text-xs text-muted">
+              {taken}/{f.slotCapacity} booked tonight
+            </span>
+          );
+          return (
+            <li key={i} className="rounded-xl border border-line px-3 py-2">
+              <div className="flex items-center gap-2">
+                <input
+                  type="time"
+                  className="input min-w-0 flex-1 px-2.5 py-2 sm:w-36 sm:flex-none"
+                  value={x.start}
+                  aria-label={`Slot ${i + 1} starts`}
+                  aria-invalid={bad || undefined}
+                  onChange={(e) => e.target.value && setSlot(i, { start: e.target.value })}
+                />
+                <span className="text-muted">–</span>
+                <input
+                  type="time"
+                  className="input min-w-0 flex-1 px-2.5 py-2 sm:w-36 sm:flex-none"
+                  value={x.end}
+                  aria-label={`Slot ${i + 1} ends`}
+                  aria-invalid={bad || undefined}
+                  onChange={(e) => e.target.value && setSlot(i, { end: e.target.value })}
+                />
+                <span className="hidden min-w-0 flex-1 sm:block">{status}</span>
+                <button
+                  type="button"
+                  className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-bad-bg hover:text-bad"
+                  aria-label={`Remove slot ${fmtRange(x.start, x.end)}`}
+                  onClick={() => set({ pickupSlots: f.pickupSlots.filter((_, j) => j !== i) })}
+                >
+                  <Icon name="trash" size={16} />
+                </button>
+              </div>
+              <div className="mt-1.5 sm:hidden">{status}</div>
+            </li>
+          );
+        })}
+      </ul>
+      {!f.pickupSlots.length && <p className="mt-2 text-sm text-bad">Add at least one slot so buyers can order.</p>}
+      {outside > 0 && (
+        <p className="mt-2 text-xs text-warn">
+          {outside} slot{outside > 1 ? "s are" : " is"} outside your opening hours. Buyers see {outside > 1 ? "them" : "it"} greyed out. Change the slot or your hours.
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" className="btn-white" onClick={add} disabled={f.pickupSlots.length >= 16}>
+          <Icon name="plus" size={16} /> Add slot
+        </button>
+        <div className="flex items-center gap-3 text-sm">
+          <span className="font-semibold" id="cap-label">
+            Orders per slot
+          </span>
+          <span aria-labelledby="cap-label">
+            <Stepper value={f.slotCapacity} min={1} max={20} onChange={(n) => set({ slotCapacity: n })} />
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

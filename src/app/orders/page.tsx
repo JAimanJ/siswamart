@@ -6,8 +6,8 @@ import { Suspense, useRef, useState } from "react";
 import type { FoodOrder } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { attachReceipt, cancelOrder, reorder, setOrderPayment } from "@/lib/actions";
-import { ACTIVE_ORDER, money, nowOf, sessionUser, shopById, shopStatus, userById } from "@/lib/derive";
-import { ago, fmtHM } from "@/lib/time";
+import { ACTIVE_ORDER, money, nowOf, orderTime, sessionUser, shopById, shopStatus, userById } from "@/lib/derive";
+import { ago } from "@/lib/time";
 import { Chip, EmptyState } from "@/components/ui/bits";
 import { EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
@@ -152,7 +152,7 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
         <dl className="divide-y divide-line text-sm">
           <Row k="Total" v={<b className="text-[15px]">{money(o.total)}</b>} />
           <Row k="Method" v={<b>{o.method === "cod" ? `COD to Blok ${o.codBlock} (+${money(o.fee)})` : `Self pickup · ${shop.pickupPoint}`}</b>} />
-          <Row k="Time" v={<b>{fmtHM(o.preferredTime)}</b>} />
+          <Row k="Time" v={<b>{orderTime(o)}</b>} />
         </dl>
       </div>
 

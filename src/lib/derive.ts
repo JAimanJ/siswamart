@@ -11,11 +11,15 @@ import type {
   FoodOrder,
   MenuItem,
   OrderLine,
+  PickupSlot,
   Shop,
   User,
 } from "@/data/types";
 import { COLLEGES } from "@/data/seed";
-import { dateKey, fmtHM, minutesOf, parse } from "./time";
+import { dateKey, fmtHM, fmtRange, minutesOf, parse, toNaive } from "./time";
+import { offsetFromOpen, slotInHours, sortSlots } from "./slots";
+
+export { defaultSlots, slotInHours, slotLength, sortSlots } from "./slots";
 import { useDemo } from "./store";
 
 // ---------- clock ----------
@@ -158,6 +162,66 @@ export const kindLabel: Record<Shop["kind"], string> = {
   kuih: "Kuih",
   frozen: "Frozen Food",
 };
+
+// ---------- pickup / COD time slots ----------
+
+/** When tonight's session started: the latest opening time at or before now. */
+export function sessionStart(shop: Shop, now: Date) {
+  const d = new Date(now);
+  const o = minutesOf(shop.hours.open);
+  d.setHours(Math.floor(o / 60), o % 60, 0, 0);
+  if (d > now) d.setDate(d.getDate() - 1);
+  return d;
+}
+
+/** Orders holding a slot tonight (declined and cancelled orders free their slot). */
+export function slotTaken(s: DemoState, shop: Shop, start: string, now = nowOf(s), excludeOrderId?: string) {
+  const since = toNaive(sessionStart(shop, now));
+  return s.orders.filter(
+    (o) =>
+      o.shopId === shop.id &&
+      o.id !== excludeOrderId &&
+      o.preferredTime === start &&
+      o.createdAt >= since &&
+      o.status !== "declined" &&
+      o.status !== "cancelled",
+  ).length;
+}
+
+export type SlotState = "open" | "full" | "passed" | "outside";
+
+export interface SlotOption extends PickupSlot {
+  label: string; // "9:00–9:30 PM"
+  state: SlotState;
+  taken: number;
+  left: number;
+}
+
+/** Every slot with whether a buyer can pick it right now. */
+export function slotOptions(s: DemoState, shop: Shop, now = nowOf(s), excludeOrderId?: string): SlotOption[] {
+  const base = sessionStart(shop, now).getTime();
+  return sortSlots(shop.hours, shop.pickupSlots).map((slot) => {
+    const taken = slotTaken(s, shop, slot.start, now, excludeOrderId);
+    const startsAt = base + offsetFromOpen(shop.hours, slot.start) * 60000;
+    const state: SlotState = !slotInHours(shop.hours, slot)
+      ? "outside"
+      : startsAt <= now.getTime()
+        ? "passed"
+        : taken >= shop.slotCapacity
+          ? "full"
+          : "open";
+    return { ...slot, label: fmtRange(slot.start, slot.end), state, taken, left: Math.max(0, shop.slotCapacity - taken) };
+  });
+}
+
+export function findOpenSlot(s: DemoState, shop: Shop, start: string, now = nowOf(s), excludeOrderId?: string) {
+  return slotOptions(s, shop, now, excludeOrderId).find((x) => x.start === start && x.state === "open");
+}
+
+/** "9:00–9:30 PM" for an order's pickup slot. */
+export function orderTime(o: Pick<FoodOrder, "preferredTime" | "slotEnd">) {
+  return o.slotEnd ? fmtRange(o.preferredTime, o.slotEnd) : fmtHM(o.preferredTime);
+}
 
 // ---------- menu & cart ----------
 

@@ -149,7 +149,10 @@ export function removeMenuItem(itemId: string) {
 }
 
 export type ShopPatch = Partial<
-  Pick<Shop, "name" | "description" | "pickupPoint" | "prepTime" | "codFee" | "payments" | "hours" | "banner" | "cardLine" | "emoji">
+  Pick<
+    Shop,
+    "name" | "description" | "pickupPoint" | "prepTime" | "codFee" | "payments" | "hours" | "banner" | "cardLine" | "emoji" | "pickupSlots" | "slotCapacity"
+  >
 >;
 
 export function updateShop(patch: ShopPatch) {

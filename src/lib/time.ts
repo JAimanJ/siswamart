@@ -47,6 +47,13 @@ export function fmtHM(hm: string): string {
 }
 
 /** "Thu 26 Nov" */
+/** "21:00","21:30" -> "9:00–9:30 PM"; "23:30","00:00" -> "11:30 PM–12:00 AM" */
+export function fmtRange(start: string, end: string): string {
+  const a = fmtHM(start);
+  const b = fmtHM(end);
+  return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a}–${b}`;
+}
+
 export function fmtDay(s: string): string {
   const d = parse(s);
   return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;

@@ -4,8 +4,8 @@ import { useState } from "react";
 import type { FoodOrder } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { acceptOrder, completeOrder, declineOrder, markReady, myShopOf, setOrderPaid, startPreparing } from "@/lib/seller-actions";
-import { money, nowOf, userById } from "@/lib/derive";
-import { ago, fmtHM } from "@/lib/time";
+import { money, nowOf, orderTime, userById } from "@/lib/derive";
+import { ago } from "@/lib/time";
 import { Chip } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
 import { Modal, toast } from "@/components/ui/overlay";
@@ -103,7 +103,7 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
       </ul>
       {o.note && <p className="mt-1.5 rounded-lg bg-page px-2.5 py-1.5 text-xs text-ink-2">“{o.note}”</p>}
       <p className="mt-2 text-xs text-muted">
-        {o.method === "cod" ? `COD to Blok ${o.codBlock}` : "Pickup"} · {fmtHM(o.preferredTime)}
+        {o.method === "cod" ? `COD to Blok ${o.codBlock}` : "Pickup"} · {orderTime(o)}
       </p>
       <div className="mt-2 flex items-center justify-between">
         <span className="text-[15px] font-bold">{money(o.total)}</span>

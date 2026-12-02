@@ -17,6 +17,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Phase 4 (README walkthrough, Vercel deploy) | – | Done · https://siswamart.vercel.app | `README testing walkthrough`, `Phase 4: live on Vercel` |
 | Remove Coming soon UI, drop AI try-on (group decision) | all | Done · redeployed | `Remove Coming soon UI and AI try-on` |
 | Group feedback (Athiq) 1: ratings & reviews | – | Done · redeployed | `Ratings & reviews on completed orders and rentals` |
+| Group feedback (Athiq) 2: seller pickup time slots | – | Done · redeployed | `Seller pickup time slots` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -115,6 +116,17 @@ The group decided the app should only show features that work. Everything below 
 - Fix found while testing: on phones the review cards on the lender page were wider than the screen when a rented item had a long name. They now fit.
 - **Checks:** new review flow script (both field errors, save, average 4.7×88+4 → 4.69 / 89, closet 5,4,3 → 4.0 / 3, notifications, Reviewed ★X, persistence after reload, no card wider than the screen) passes at 375 and 1280 px; all earlier flow scripts, login/register/reset/storage and the responsive audit still pass.
 
+### Group feedback (Athiq), part 2: seller pickup time slots (2 Dec 2026)
+- **Seller** (My Shop → Shop details & hours → **Pickup & COD time slots**): list of slots (start – end, e.g. 8:00–8:30 PM), **+ Add slot** (starts where the last one ends), remove, and **Orders per slot** (1–20, one number for all slots). Each row shows *n/4 booked tonight*. Rows that don't fit the opening hours get an *Outside opening hours* chip plus a summary line; they can still be saved (the seller may be changing hours). Saving is blocked, with a message, for no slots, a slot shorter than 10 min or longer than 3 h, or two slots starting at the same time. Slots are saved in the order they happen in the night (12:00 AM after 11:30 PM for late-night shops).
+- **Buyer** (order panel): the old "Choose a time" list (every 15 min) is replaced by the shop's slots as buttons with *n left*. **Full** slots and slots **outside opening hours** are greyed out and can't be picked; slots that have already started tonight are hidden. Same slots for pickup and COD.
+- A slot is **full** when it holds *Orders per slot* orders placed since the shop opened tonight. Requested, accepted, preparing, ready and completed orders count; **declined and cancelled orders free their place**.
+- Sending re-checks the slot: if it filled up in the meantime the buyer sees "That time slot is no longer available. Pick another one." **Order again** keeps last time's slot only if it can still be picked.
+- Orders store the slot's end, so My Orders, the seller's order cards and "Your usuals" show **9:00–9:30 PM** instead of a single time (orders from before this change still show one time).
+- Demo data: every shop has its own slots (Kak Lin: 8:00 PM–1:30 AM, 30-min slots, 4 per slot). **Ramen Malam** has 3 per slot and two new orders tonight (Iman, Nabila) so with Shaza's #SM3595 the **9:30–10:00 PM slot is full**, and a **12:00–12:30 AM** slot that is past Aina's 11:59 PM closing, so testers see both disabled states. Newly approved shops get 30-min slots across their hours.
+- Browsers that saved data before this change get each shop's slots filled in on load (no data reset). The two extra Ramen orders only show after **Reset demo data**.
+- Fix found while testing: on phones the slot rows were cramped (times cut off, "booked tonight" wrapping word by word). Rows now put the times and delete button on one line with the status under them; wider screens keep one line. The opening/closing time inputs now have accessible names.
+- **Checks:** new slots flow script (hidden started slot, full and outside-hours slots disabled, can't send without a slot, saved slot range, filling a slot, stale slot rejected on send, decline frees a place, seller editor: bookings per slot, earlier closing flags 3 slots, invalid slot blocks saving, add/remove, capacity 1 → Full for the buyer) passes at 375 and 1280 px. The older seller and switch scripts now pick a slot instead of a time. All other flow scripts and the responsive audit still pass.
+
 ## Future features (not in the app)
 
 Planned for later versions. None of these show in the app.
@@ -156,7 +168,7 @@ Planned for later versions. None of these show in the app.
 | 20 | Busy & holiday mode | Built | Pause 15/30 min, order limit, holiday message + return date |
 | 21 | Stock management | Built | Stock reserved on accept; sold out; hide items |
 | 22 | Cart | Built | One shop per order request |
-| 23 | Ordering + pickup / COD + preferred time | Built | |
+| 23 | Ordering + pickup / COD + preferred time | Built | Buyer picks one of the seller's time slots; full / outside-hours slots disabled |
 | 27 | Checkout & payment | Built (demo) | Demo QR (marked not real) + local receipt preview; seller confirms |
 | 28 | Order & booking tracking + pickup code | Built | 4-digit code completes the order |
 | 31 | Seller / lender dashboard | Built | |
@@ -185,7 +197,7 @@ Planned for later versions. None of these show in the app.
 2. `cacheComponents` / Partial Prerendering are **off**: the app is browser-only (all data in localStorage), so there is nothing to prerender and the dev validator errored on every route.
 3. Hero stat pills show the count once (the prototype showed it twice).
 4. Login's third feature card ("Students only") is invented; it was cut off in the screenshot.
-5. The order panel adds method / preferred time / payment / note under the items (needed for feature 23).
+5. The order panel adds method / preferred time / payment / note under the items (needed for feature 23). The preferred time is now one of the **seller's pickup time slots** (group feedback, part 2).
 6. Food ordering does **not** require verification (Shaza is unverified but has orders in the screenshots). Renting and lending do.
 7. Quick-filter counts are computed from seed data, so they differ slightly from the screenshot numbers.
 8. Follow (shop page) and the notifications dropdown are small P1 items that were already in every screenshot, so they are built.
@@ -229,5 +241,6 @@ Planned for later versions. None of these show in the app.
 - The demo clock keeps running: after ~3 h of continuous testing late-night shops start closing (Ramen at 11:59 PM). Reloading after 3 h away resets the clock to 8:45 PM.
 - Admin panel has no access control (anyone can open it); it's labelled "demo access". Real admin roles need a server (Supabase).
 - Nested dialogs both close on Escape.
+- Time slots are for **tonight only**: you can't book a slot for a later night, and ordering is still only possible while the shop is open. Slot capacity counts orders placed since the shop opened tonight.
 - Approved new sellers' shops start OFF and need a menu check before going live.
 - `npx tsc` can report stale route types if the dev server's `.next/dev/types` is older than a build; running `npm run build` first fixes it (no effect on the app).

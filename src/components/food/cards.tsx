@@ -16,12 +16,13 @@ import {
   methodLabel,
   money,
   nowOf,
+  orderTime,
   proximity,
   sessionUser,
   shopById,
   shopStatus,
 } from "@/lib/derive";
-import { ago, fmtHM } from "@/lib/time";
+import { ago } from "@/lib/time";
 import { Emoji, EmojiTile } from "@/components/ui/Emoji";
 import { Chip, FloatChip } from "@/components/ui/bits";
 import { toast } from "@/components/ui/overlay";
@@ -119,7 +120,7 @@ export function UsualCard({ order }: { order: FoodOrder }) {
       </div>
       <p className="mt-4 text-sm text-ink-2">{lineSummary(order)}</p>
       <p className="mt-auto pt-5 text-xs text-muted">
-        {methodLabel(order)} · {fmtHM(order.preferredTime)}
+        {methodLabel(order)} · {orderTime(order)}
       </p>
       <div className="mt-3 flex items-center justify-between">
         <p className="text-[15px] font-bold">

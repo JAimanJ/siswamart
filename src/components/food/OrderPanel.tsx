@@ -3,32 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Shop } from "@/data/types";
+import type { SlotOption } from "@/lib/derive";
 import { useDemo } from "@/lib/store";
 import { clearCart, placeOrder, setCartMeta, setLineQty, toggleLineAddOn } from "@/lib/actions";
-import { cartTotals, itemById, lineTotal, locationOf, money, nowOf, sessionUser, shopStatus } from "@/lib/derive";
-import { fmtHM, minutesOf } from "@/lib/time";
+import { cartTotals, itemById, lineTotal, locationOf, money, nowOf, sessionUser, shopStatus, slotOptions } from "@/lib/derive";
 import { Emoji, EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/overlay";
 import { Stepper } from "@/components/ui/bits";
-
-/** Preferred-time options: every 15 min from (now + prep) until closing. */
-function timeSlots(shop: Shop, now: Date): string[] {
-  const prep = parseInt(shop.prepTime, 10) || 10;
-  const nowMin = now.getHours() * 60 + now.getMinutes();
-  let close = minutesOf(shop.hours.close);
-  const open = minutesOf(shop.hours.open);
-  if (close <= open) close += 1440;
-  let t = Math.max(nowMin + prep, open);
-  t = Math.ceil(t / 15) * 15;
-  const out: string[] = [];
-  while (t <= close - 5 && out.length < 16) {
-    const m = t % 1440;
-    out.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
-    t += 15;
-  }
-  return out;
-}
 
 export function OrderPanel({ shop, open, onClose }: { shop: Shop; open: boolean; onClose: () => void }) {
   const s = useDemo();
@@ -37,7 +19,8 @@ export function OrderPanel({ shop, open, onClose }: { shop: Shop; open: boolean;
   const mine = cart && cart.shopId === shop.id ? cart : undefined;
   const loc = locationOf(s, me);
   const st = shopStatus(s, shop);
-  const slots = timeSlots(shop, nowOf(s));
+  const slots = slotOptions(s, shop, nowOf(s)).filter((x) => x.state !== "passed");
+  const anyOpen = slots.some((x) => x.state === "open");
   const [error, setError] = useState("");
   const [sent, setSent] = useState<string | null>(null);
 
@@ -168,32 +151,24 @@ export function OrderPanel({ shop, open, onClose }: { shop: Shop; open: boolean;
               </div>
             </fieldset>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="ptime" className="mb-2 block text-sm font-semibold">
-                  Preferred time
-                </label>
-                <select
-                  id="ptime"
-                  className="input"
-                  value={mine.preferredTime}
-                  onChange={(e) => setCartMeta({ preferredTime: e.target.value })}
-                >
-                  <option value="">Choose a time</option>
-                  {slots.map((t) => (
-                    <option key={t} value={t}>
-                      {fmtHM(t)}
-                    </option>
+            <fieldset>
+              <legend className="mb-1 text-sm font-semibold">{mine.method === "cod" ? "COD time" : "Pickup time"}</legend>
+              <p className="mb-2 text-xs text-muted">Time slots set by {shop.name}. Full slots and slots outside opening hours can&apos;t be picked.</p>
+              {slots.length > 0 && (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Pickup time slot">
+                  {slots.map((x) => (
+                    <SlotChoice key={x.start} slot={x} on={mine.preferredTime === x.start && x.state === "open"} onPick={() => setCartMeta({ preferredTime: x.start })} />
                   ))}
-                </select>
-                {slots.length === 0 && <p className="mt-1 text-xs text-bad">No times left before closing tonight.</p>}
-              </div>
-              <div>
-                <p className="mb-2 block text-sm font-semibold">Pay with</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <Choice on={mine.payment === "duitnow"} onClick={() => setCartMeta({ payment: "duitnow" })} title="DuitNow QR" compact />
-                  <Choice on={mine.payment === "cash"} onClick={() => setCartMeta({ payment: "cash" })} title="Cash" compact />
                 </div>
+              )}
+              {!anyOpen && <p className="mt-2 text-xs text-bad">No time slots left tonight. Try again next time the shop opens.</p>}
+            </fieldset>
+
+            <div>
+              <p className="mb-2 block text-sm font-semibold">Pay with</p>
+              <div className="grid max-w-sm grid-cols-2 gap-2">
+                <Choice on={mine.payment === "duitnow"} onClick={() => setCartMeta({ payment: "duitnow" })} title="DuitNow QR" compact />
+                <Choice on={mine.payment === "cash"} onClick={() => setCartMeta({ payment: "cash" })} title="Cash" compact />
               </div>
             </div>
 
@@ -277,6 +252,30 @@ function Choice({ on, onClick, title, sub, compact }: { on: boolean; onClick: ()
     >
       <span className="block text-sm font-semibold">{title}</span>
       {sub && <span className="mt-0.5 block text-xs text-muted">{sub}</span>}
+    </button>
+  );
+}
+
+const SLOT_NOTE: Record<SlotOption["state"], string> = { open: "", full: "Full", passed: "Passed", outside: "Outside hours" };
+
+function SlotChoice({ slot, on, onPick }: { slot: SlotOption; on: boolean; onPick: () => void }) {
+  const open = slot.state === "open";
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={on}
+      disabled={!open}
+      data-slot={slot.start}
+      onClick={onPick}
+      className={`rounded-xl border px-3 py-2.5 text-left transition disabled:cursor-not-allowed ${
+        on ? "border-brand bg-brand-50 ring-2 ring-brand-100" : open ? "border-line hover:border-brand-200" : "border-line bg-page"
+      }`}
+    >
+      <span className={`block text-sm font-semibold ${open ? "" : "text-faint line-through decoration-1"}`}>{slot.label}</span>
+      <span className={`mt-0.5 block text-xs ${open ? (slot.left <= 1 ? "text-warn" : "text-muted") : "text-muted"}`}>
+        {open ? `${slot.left} left` : SLOT_NOTE[slot.state]}
+      </span>
     </button>
   );
 }

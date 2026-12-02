@@ -44,6 +44,12 @@ export interface User {
 
 export type ShopKind = "food" | "drinks" | "services" | "dessert" | "kuih" | "frozen";
 
+/** A pickup / COD time slot the seller offers, e.g. 21:00–21:30. May pass midnight with the shop's hours. */
+export interface PickupSlot {
+  start: string; // "21:00"
+  end: string; // "21:30"
+}
+
 export interface Shop {
   id: string;
   ownerId: string;
@@ -58,6 +64,8 @@ export interface Shop {
   banner: { tag: string; headline: string; sub: string; tint: string };
   cardLine: string; // short line shown on Open Now cards
   hours: { days: number[]; open: string; close: string }; // "HH:mm", close may pass midnight
+  pickupSlots: PickupSlot[]; // buyers pick one of these for pickup or COD
+  slotCapacity: number; // orders per slot per night
   isOn: boolean;
   busyUntil?: string;
   orderLimit: number | null;
@@ -113,7 +121,8 @@ export interface FoodOrder {
   note?: string;
   method: "pickup" | "cod";
   codBlock?: string;
-  preferredTime: string; // "21:30"
+  preferredTime: string; // "21:30" = slot start
+  slotEnd?: string; // "22:00" (orders placed before time slots existed have none)
   subtotal: number;
   fee: number;
   total: number;
@@ -134,7 +143,7 @@ export interface Cart {
   lines: OrderLine[];
   note: string;
   method: "pickup" | "cod";
-  preferredTime: string;
+  preferredTime: string; // chosen slot's start
   payment: "duitnow" | "cash";
 }
 

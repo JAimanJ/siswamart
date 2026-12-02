@@ -6,6 +6,7 @@ import type { CollegeId, DemoState, RoleApplication, Shop, ShopKind, User, Verif
 import { update } from "./store";
 import { nowOf } from "./derive";
 import { toNaive } from "./time";
+import { defaultSlots } from "./slots";
 import { me, notify, stamp, uid } from "./actions";
 
 export const DEMO_EMAIL_CODE = "246810";
@@ -170,6 +171,8 @@ export function approveApplication(id: string, note: string) {
         banner: { tag: "Baru buka", headline: a.shopName, sub: a.whatTheySell.slice(0, 50), tint: "#E3F5EA" },
         cardLine: "New shop · baru buka",
         hours: { days: [0, 1, 2, 3, 4], open: "21:00", close: "23:30" },
+        pickupSlots: defaultSlots({ days: [0, 1, 2, 3, 4], open: "21:00", close: "23:30" }),
+        slotCapacity: 4,
         isOn: false,
         orderLimit: null,
         codFee: 0.5,

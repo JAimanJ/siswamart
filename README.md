@@ -44,7 +44,7 @@ Log in as **Shaza** to start.
 
 1. On the home page press **Explore** on **Food Marketplace**, then open **Nasi Goreng Kak Lin**.
 2. Press **+ Add** on Nasi Goreng. The order panel opens.
-3. Pick a time under **Choose a time**, keep Pickup, then press **Send Order Request**.
+3. Under **Pickup time** pick one of Kak Lin's time slots (each shows how many places are left), keep Pickup, then press **Send Order Request**.
 4. Open **My Orders**. The order shows as *Requested*.
 5. Profile menu → **Demo · switch account** → **Kak Lin**. You land in pink **Seller Mode**.
 6. Go to **Orders**. Under New Requests press **Accept**, then **Start preparing**, then **Mark ready**.
@@ -59,9 +59,16 @@ Log in as **Shaza** to start.
 Also try as Kak Lin: **Decline** an order (a reason is required), **Busy mode** and **Holiday mode** on
 **Today**, change stock on **Items**, and edit hours on **My Shop**. Shaza gets a notification (the bell) at every step.
 
+**Pickup time slots (Kak Lin → My Shop → Pickup & COD time slots):** add, change or remove slots and set
+**Orders per slot**. Each slot shows how many orders it has tonight. Set the closing time earlier and the later
+slots are flagged *Outside opening hours*. Save, then as Shaza the order panel only offers those slots.
+Set Orders per slot to 1 and order once: that slot then shows **Full** and can't be picked.
+
 ### 2. Ramen Malam (Shaza → Aina)
 
-1. As Shaza, order a **Cheese Ramen** from **Ramen Malam by Aina** in the same way.
+1. As Shaza, order a **Cheese Ramen** from **Ramen Malam by Aina** in the same way. In the order panel the
+   **9:30–10:00 PM** slot is already **Full** (3 orders) and **12:00–12:30 AM** is greyed out as *Outside hours*
+   (Aina closes at 11:59 PM), so neither can be picked. Slots that have already started tonight are hidden.
 2. Switch to **Aina · Ramen** in the switch-account list and accept it under **Orders**.
 
 ### 3. Student verification (Shaza)
