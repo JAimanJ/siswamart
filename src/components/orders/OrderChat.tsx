@@ -2,37 +2,50 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { FoodOrder, OrderMessage } from "@/data/types";
+import type { Booking, FoodOrder, OrderMessage } from "@/data/types";
 import { useDemo } from "@/lib/store";
-import { answerProposal, canSuggestTime, chatOpen, markChatRead, sendMessage, suggestTime } from "@/lib/chat-actions";
+import type { ChatRef, ChatSide } from "@/lib/chat-actions";
+import { answerProposal, canSuggestTime, chatParties, markChatRead, sendMessage, suggestTime, threadOf } from "@/lib/chat-actions";
 import { nowOf, orderTime, shopById, slotOptions, userById } from "@/lib/derive";
-import { ago, fmtRange } from "@/lib/time";
+import { BOOKING_STATUS } from "@/lib/fashion";
+import { ago, fmtDay, fmtRange } from "@/lib/time";
 import { Chip } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
 import { Modal, Sheet, toast } from "@/components/ui/overlay";
 import { SlotChoice } from "@/components/food/OrderPanel";
 import { ORDER_STATUS } from "./bits";
 
-type Side = "buyer" | "seller";
+type Target = { order: FoodOrder; booking?: never } | { booking: Booking; order?: never };
 
-/** "Chat" button on an order card (both sides), with an unread badge. Opens by itself for /…?chat=<orderId>. */
-export function ChatButton({ order, side, className = "btn-white" }: { order: FoodOrder; side: Side; className?: string }) {
+const refOf = (t: Target): ChatRef => (t.order ? { kind: "order", id: t.order.id } : { kind: "booking", id: t.booking!.id });
+
+/**
+ * "Chat" button on a food order card (buyer ↔ seller) or a rental booking card (renter ↔ lender), with an
+ * unread badge. Opens by itself when the URL has ?chat=<order or booking id> (links in notifications).
+ */
+export function ChatButton({ side, className = "btn-white", ...target }: Target & { side: ChatSide; className?: string }) {
   const s = useDemo();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const linked = params.get("chat") === order.id;
+  const ref = refOf(target as Target);
+  const linked = params.get("chat") === ref.id;
   const meId = s.session?.userId;
-  const thread = s.messages.filter((m) => m.orderId === order.id);
+  const thread = threadOf(s, ref);
   const unread = thread.filter((m) => m.fromId !== meId && !m.read).length;
-  const shop = shopById(s, order.shopId);
-  const otherName = side === "buyer" ? shop?.name : userById(s, order.buyerId)?.name;
-  if (!chatOpen(order) && !thread.length) return null;
+  const parties = chatParties(s, ref);
+  if (!parties || (!parties.open && !thread.length)) return null;
+  const rental = ref.kind === "booking";
+  const otherName = side === "customer" ? parties.ownerName : userById(s, parties.customerId)?.name;
+  const role = side === "customer" ? (rental ? "lender" : "seller") : rental ? "renter" : "buyer";
 
   const close = () => {
     setOpen(false);
-    if (linked) router.replace(pathname);
+    if (!linked) return;
+    const next = new URLSearchParams(params.toString());
+    next.delete("chat");
+    router.replace(next.size ? `${pathname}?${next}` : pathname);
   };
 
   return (
@@ -40,42 +53,49 @@ export function ChatButton({ order, side, className = "btn-white" }: { order: Fo
       <button
         className={`${className} relative`}
         onClick={() => setOpen(true)}
-        aria-label={`Chat with ${otherName ?? (side === "buyer" ? "seller" : "buyer")} about #${order.id}${unread ? `, ${unread} new` : ""}`}
+        aria-label={`Chat with ${otherName ?? role} about #${ref.id}${unread ? `, ${unread} new` : ""}`}
       >
         <Icon name="chat" size={15} />
-        {side === "buyer" ? (
+        {side === "customer" && !rental ? (
           <>
             <span className="sm:hidden">Chat</span>
             <span className="hidden sm:inline">Chat with seller</span>
           </>
         ) : (
-          "Chat with buyer"
+          `Chat with ${role}`
         )}
         {unread > 0 && (
           <span className="grid h-5 min-w-5 place-items-center rounded-full bg-bad px-1 text-[11px] leading-none font-bold text-white">{unread}</span>
         )}
       </button>
-      <ChatSheet order={order} side={side} open={open || linked} onClose={close} />
+      <ChatSheet target={target as Target} side={side} open={open || linked} onClose={close} />
     </>
   );
 }
 
-function ChatSheet({ order: o, side, open, onClose }: { order: FoodOrder; side: Side; open: boolean; onClose: () => void }) {
+function ChatSheet({ target, side, open, onClose }: { target: Target; side: ChatSide; open: boolean; onClose: () => void }) {
   const s = useDemo();
-  const shop = shopById(s, o.shopId)!;
-  const buyer = userById(s, o.buyerId);
+  const ref = refOf(target);
+  const parties = chatParties(s, ref)!;
   const meId = s.session!.userId;
-  const thread = s.messages.filter((m) => m.orderId === o.id);
+  const thread = threadOf(s, ref);
   const unread = thread.filter((m) => m.fromId !== meId && !m.read).length;
   const [text, setText] = useState("");
   const [suggest, setSuggest] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-  const writable = chatOpen(o);
-  const other = side === "buyer" ? shop.name : (buyer?.name ?? "the buyer");
+  const customer = userById(s, parties.customerId);
+  const owner = userById(s, parties.ownerId);
+  const other = side === "customer" ? parties.ownerName : (customer?.name ?? "them");
+  const o = target.order;
+  const b = target.booking;
+  const item = b && s.items.find((i) => i.id === b.itemId);
+  const status = o ? ORDER_STATUS[o.status] : BOOKING_STATUS[b!.status];
+  const ownerAccent = side === "owner";
+  const { kind, id } = ref;
 
   useEffect(() => {
-    if (open && unread > 0) markChatRead(o.id);
-  }, [open, unread, o.id]);
+    if (open && unread > 0) markChatRead({ kind, id });
+  }, [open, unread, kind, id]);
   useEffect(() => {
     if (open) endRef.current?.scrollIntoView({ block: "end" });
   }, [open, thread.length]);
@@ -83,22 +103,35 @@ function ChatSheet({ order: o, side, open, onClose }: { order: FoodOrder; side: 
   const send = (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
-    const err = sendMessage(o.id, text);
+    const err = sendMessage(ref, text);
     if (err) toast(err, "bad");
     else setText("");
   };
 
   return (
-    <Sheet open={open} onClose={onClose} labelledBy={`chat-${o.id}`}>
+    <Sheet open={open} onClose={onClose} labelledBy={`chat-${id}`}>
       <div className="flex items-start justify-between gap-3 border-b border-line px-5 pt-5 pb-4 md:px-6">
         <div className="min-w-0">
-          <p className={`eyebrow ${side === "seller" ? "text-seller" : ""}`}>Order chat · #{o.id}</p>
-          <h2 id={`chat-${o.id}`} className="mt-1 truncate text-lg font-semibold">
-            {side === "buyer" ? shop.name : `${buyer?.name ?? "Buyer"} · Blok ${buyer?.block ?? ""}`}
+          <p className={`eyebrow ${ownerAccent ? "text-seller" : ""}`}>
+            {o ? "Order chat" : "Rental chat"} · #{id}
+          </p>
+          <h2 id={`chat-${id}`} className="mt-1 truncate text-lg font-semibold">
+            {side === "customer" ? parties.ownerName : o ? `${customer?.name ?? "Buyer"} · Blok ${customer?.block ?? ""}` : (customer?.name ?? "Renter")}
           </h2>
-          <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted">
-            <Chip tone={ORDER_STATUS[o.status].tone}>{ORDER_STATUS[o.status].label}</Chip>
-            {o.method === "cod" ? `COD to Blok ${o.codBlock}` : "Pickup"} · <b className="text-ink">{orderTime(o)}</b>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+            <Chip tone={status.tone}>{status.label}</Chip>
+            {o ? (
+              <span>
+                {o.method === "cod" ? `COD to Blok ${o.codBlock}` : "Pickup"} · <b className="text-ink">{orderTime(o)}</b>
+              </span>
+            ) : (
+              <span>
+                {item?.title ?? "Rental"} ·{" "}
+                <b className="text-ink">
+                  {fmtDay(b!.start)} → {fmtDay(b!.end)}
+                </b>
+              </span>
+            )}
           </p>
         </div>
         <button onClick={onClose} className="grid size-11 shrink-0 place-items-center rounded-xl border border-line text-ink-2 hover:bg-page" aria-label="Close chat">
@@ -108,29 +141,30 @@ function ChatSheet({ order: o, side, open, onClose }: { order: FoodOrder; side: 
 
       <div className="flex-1 space-y-3 overflow-y-auto bg-page/60 px-4 py-4 md:px-6" aria-live="polite">
         <p className="mx-auto max-w-sm rounded-xl bg-white px-3 py-2 text-center text-xs text-muted shadow-sm">
-          Messages about this order only, e.g. agreeing on a different pickup time. Demo: switch account to reply as {other}.
+          {o ? "Messages about this order only, e.g. agreeing on a different pickup time." : "Messages about this rental only, e.g. pickup or return times."} Demo: switch
+          account to reply as {side === "customer" ? (owner?.name ?? other) : other}.
         </p>
         {thread.map((m) => (
-          <Bubble key={m.id} m={m} order={o} side={side} mine={m.fromId === meId} />
+          <Bubble key={m.id} m={m} target={target} side={side} mine={m.fromId === meId} />
         ))}
         {!thread.length && <p className="pt-6 text-center text-sm text-muted">No messages yet. Say hi to {other}.</p>}
         <div ref={endRef} />
       </div>
 
       <div className="border-t border-line px-4 pt-3 pb-5 md:px-6">
-        {writable ? (
+        {parties.open ? (
           <>
-            {side === "seller" && canSuggestTime(o) && (
+            {o && side === "owner" && canSuggestTime(o) && (
               <button type="button" className="btn-white mb-2 w-full py-2 text-[13px]" onClick={() => setSuggest(true)}>
                 <Icon name="clock" size={15} /> Suggest another time
               </button>
             )}
             <form className="flex gap-2" onSubmit={send}>
-              <label htmlFor={`msg-${o.id}`} className="sr-only">
+              <label htmlFor={`msg-${id}`} className="sr-only">
                 Message to {other}
               </label>
               <input
-                id={`msg-${o.id}`}
+                id={`msg-${id}`}
                 className="input py-2.5"
                 maxLength={300}
                 autoComplete="off"
@@ -138,31 +172,34 @@ function ChatSheet({ order: o, side, open, onClose }: { order: FoodOrder; side: 
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />
-              <button className={side === "seller" ? "btn-seller px-4" : "btn-primary px-4"} disabled={!text.trim()}>
+              <button className={ownerAccent ? "btn-seller px-4" : "btn-primary px-4"} disabled={!text.trim()}>
                 Send
               </button>
             </form>
           </>
         ) : (
-          <p className="text-center text-sm text-muted">This order was {o.status}, so the chat is read-only.</p>
+          <p className="text-center text-sm text-muted">
+            This {o ? "order" : "booking"} was {parties.status}, so the chat is read-only.
+          </p>
         )}
       </div>
-      <SuggestTimeModal order={o} open={suggest} onClose={() => setSuggest(false)} />
+      {o && <SuggestTimeModal order={o} open={suggest} onClose={() => setSuggest(false)} />}
     </Sheet>
   );
 }
 
-function Bubble({ m, order, side, mine }: { m: OrderMessage; order: FoodOrder; side: Side; mine: boolean }) {
+function Bubble({ m, target, side, mine }: { m: OrderMessage; target: Target; side: ChatSide; mine: boolean }) {
   const s = useDemo();
   const author = userById(s, m.fromId);
-  const shop = shopById(s, order.shopId);
-  const name = m.fromId === shop?.ownerId ? (shop?.name ?? author?.name) : author?.name;
-  const mineTone = side === "seller" ? "bg-seller text-white" : "bg-brand text-white";
+  const shop = target.order && shopById(s, target.order.shopId);
+  // Food chats show the shop's name for the seller; rental chats show people's names.
+  const name = shop && m.fromId === shop.ownerId ? shop.name : author?.name;
+  const mineTone = side === "owner" ? "bg-seller text-white" : "bg-brand text-white";
   return (
     <div className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
       {!mine && <span className="mb-0.5 px-1 text-[11px] font-semibold text-muted">{name}</span>}
-      {m.proposal ? (
-        <Proposal m={m} order={order} side={side} mine={mine} />
+      {m.proposal && target.order ? (
+        <Proposal m={m} order={target.order} side={side} mine={mine} />
       ) : (
         <p className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm break-words whitespace-pre-wrap ${mine ? `${mineTone} rounded-br-md` : "rounded-bl-md bg-white text-ink shadow-sm"}`}>{m.text}</p>
       )}
@@ -171,7 +208,7 @@ function Bubble({ m, order, side, mine }: { m: OrderMessage; order: FoodOrder; s
   );
 }
 
-function Proposal({ m, order, side, mine }: { m: OrderMessage; order: FoodOrder; side: Side; mine: boolean }) {
+function Proposal({ m, order, side, mine }: { m: OrderMessage; order: FoodOrder; side: ChatSide; mine: boolean }) {
   const s = useDemo();
   const p = m.proposal!;
   const buyer = userById(s, order.buyerId);
@@ -186,7 +223,7 @@ function Proposal({ m, order, side, mine }: { m: OrderMessage; order: FoodOrder;
       {m.text && <p className="mt-2 text-ink-2">{m.text}</p>}
       <div className="mt-3">
         {p.status === "pending" ? (
-          side === "buyer" ? (
+          side === "customer" ? (
             <ProposalAnswer messageId={m.id} label={label} />
           ) : (
             <Chip tone="gold">Waiting for {buyer?.name ?? "the buyer"}</Chip>

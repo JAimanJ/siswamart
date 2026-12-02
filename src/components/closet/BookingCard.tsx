@@ -10,6 +10,7 @@ import { dateKey, daysBetweenInclusive, fmtDay } from "@/lib/time";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Chip } from "@/components/ui/bits";
 import { Modal, toast } from "@/components/ui/overlay";
+import { ChatButton } from "@/components/orders/OrderChat";
 
 export function ClosetBookingCard({ b }: { b: Booking }) {
   const s = useDemo();
@@ -62,6 +63,7 @@ export function ClosetBookingCard({ b }: { b: Booking }) {
       {error && <p className="mt-3 rounded-xl bg-bad-bg px-3 py-2 text-sm text-bad">{error}</p>}
 
       <div className="mt-4 flex flex-wrap justify-end gap-2">
+        <ChatButton booking={b} side="owner" className="btn-white" />
         {b.status === "pending" && (
           <>
             <button className="btn-danger" onClick={() => setDecline(true)}>

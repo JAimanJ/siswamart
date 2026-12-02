@@ -19,6 +19,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Group feedback (Athiq) 1: ratings & reviews | – | Done · redeployed | `Ratings & reviews on completed orders and rentals` |
 | Group feedback (Athiq) 2: seller pickup time slots | – | Done · redeployed | `Seller pickup time slots`, `Fix sideways scroll on Shop details & hours` |
 | Group feedback (Athiq) 3: order chat + Suggest another time | – | Done · redeployed | `Order chat with Suggest another time` |
+| Group feedback (Athiq) 4: rental chat (renter ↔ lender) | – | Done · redeployed | `Rental chat between renter and lender` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -93,7 +94,7 @@ The group decided the app should only show features that work. Everything below 
 **Removed from the UI, kept as future features**
 - **Admin tabs** Policy, Listings, Disputes, Reports, Categories, and the "Open reports" stat (always 0). Admin now has Applications / Users / Zones; old links like `/admin?tab=disputes` open Applications.
 - **Kongsi Order** and **Quick Print** cards (the "More ways to order" section on the Food page).
-- **In-app messaging** *(food order chat is back as a working feature: see "Group feedback (Athiq), part 3")*: Message seller (My Orders), Message buyer (seller order cards), Message renter (closet To do and booking cards), Message lender (My Rentals), the chat icon in the top nav, and the **Chats** tabs and pages (`/seller/chats`, `/closet/chats`, now 404).
+- **In-app messaging** *(back as a working feature for food orders and rentals: see "Group feedback (Athiq)", parts 3 and 4)*: Message seller (My Orders), Message buyer (seller order cards), Message renter (closet To do and booking cards), Message lender (My Rentals), the chat icon in the top nav, and the **Chats** tabs and pages (`/seller/chats`, `/closet/chats`, now 404).
 - **Request fitting** button for renters on the listing page. The lender's **Fittings** tab stays (it works on seeded requests); its "P2 feature" banner is now a one-line description.
 - **Sales** tab and page (`/seller/sales`, now 404). The Today screen's "Today's sales" card stays.
 - **Rate** buttons on completed orders and rentals. *(Back as a working feature: see "Group feedback (Athiq), part 1".)*
@@ -141,6 +142,16 @@ The group decided the app should only show features that work. Everything below 
 - The removed-UI sweep script no longer flags "Chat" / "Message seller" wording (chat is a real feature now); `/seller/chats` and `/closet/chats` still return 404.
 - **Checks:** new chat flow script (seeded suggestion banner + unread badge, `?chat=` link opens the chat and marks it read, Enter sends, notifications link to the chat, accept moves the order to 10:00 and frees a 9:30 place, seller sees 2 unread and replies, Suggest another time from the New Request card skips the current slot, waiting chip, a newer suggestion replaces the older one, buyer keeps their time from the card, full history in the chat, cancelled order's chat is read-only) passes at 375 and 1280 px. All earlier flow scripts, login/register/reset/storage and the responsive audit still pass.
 
+### Group feedback (Athiq), part 4: rental chat (2 Dec 2026)
+- The order chat from part 3 now works on **rental bookings** too: **one thread per booking between the renter and the lender**, same code (`OrderChat` / `chat-actions` take a food order *or* a booking; messages carry `orderId` or `bookingId`).
+- Opened from the renter's booking card in **My Rentals** (**Chat with lender**) and on the lender side from every card in **Closet → Bookings** and every booking row in the closet **To do** list (**Chat with renter**). Unread badge on each button; opening the chat marks it read.
+- The chat header shows the closet (renter side) or renter (lender side), the booking status, the outfit and the dates. Same 300-character messages, Enter sends.
+- Every message notifies the other side with a link straight into the chat: `/orders?tab=rentals&chat=RT…` for the renter (opens on the Current or Past tab that holds the booking) and `/closet/bookings?chat=RT…` for the lender (opens on the booking's status tab). Closing the chat keeps the rest of the URL (e.g. `?tab=rentals`).
+- **Read-only once a booking is declined or cancelled** (history stays); declined / cancelled bookings without messages show no chat button. Completed rentals can still be messaged, like completed food orders.
+- *Suggest another time* stays food-only (rental dates are agreed in the booking itself).
+- Demo data: a thread on Shaza's past rental **#RT1975** (Navy Kebaya Labuh, Aisyah's closet) about returning it at 9 PM, plus a new message from Aisyah 2 hours ago that is **unread** for Shaza, with a notification. It shows after **Reset demo data**.
+- **Checks:** new rental chat flow script (seeded unread badge + notification link, link opens on the Past tab, renter message notifies the lender with a Closet → Bookings link, closing keeps `?tab=rentals`, chat from the To do row notifies the renter, lender link opens on the Completed tab, renter reply, decline → read-only with history, no button on a cancelled booking without messages, food thread unaffected) passes at 375 and 1280 px. The food chat, renter, lender, review and removed-UI scripts were rerun after the change (the food chat script now counts only its own thread's messages), then the full suite.
+
 ### Housekeeping: line endings
 - Parts 1–2 were edited from Windows and went in with CRLF line endings in ~25 files that were LF before. Commit `Restore LF line endings` strips them again (no code change) and adds `.gitattributes` (`* text=auto eol=lf`) so every OS commits LF.
 
@@ -157,7 +168,6 @@ Planned for later versions. None of these show in the app.
 | 29 | Wishlist & favourites | Saved items & lenders list page |
 | 30 | Shop announcements | Announcements to followers |
 | 35 | Sales report (7-day) | Sales tab with 7-day chart |
-| 37 | In-app messaging (rentals) | Chat between renters and lenders on bookings (food order chat is built) |
 | 40 | Reporting & disputes | Report a problem, admin dispute handling |
 | 41–43 | More admin tools | Policy, listing moderation, disputes, reports, categories |
 | – | Multiple shops per seller | "Open another shop" |
@@ -205,7 +215,7 @@ Planned for later versions. None of these show in the app.
 | 12 | Try Before Rent | Partial | Lender answers seeded fitting requests; renter request = future |
 | 24 | Kongsi Order | Future | Not shown in the app |
 | 26 | Quick Print / price compare | Future | Not shown in the app |
-| 37 | In-app messaging | Partial | Order chat between buyer and seller on every food order, with Suggest another time; renter ↔ lender chat = future |
+| 37 | In-app messaging | Built | Chat on every food order (buyer ↔ seller, with Suggest another time) and every rental booking (renter ↔ lender); read-only once declined/cancelled |
 | 40 | Reporting & disputes | Future | Seeded dispute shows as Disputed in the lender's Bookings; no report button or admin tab |
 
 ## Decisions (picked closest to the screenshots)

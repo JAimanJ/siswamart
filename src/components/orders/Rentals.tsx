@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Booking } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { cancelBooking } from "@/lib/renter-actions";
@@ -13,6 +14,7 @@ import { Modal, toast } from "@/components/ui/overlay";
 import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { Icon } from "@/components/ui/Icon";
 import { RateButton } from "./Review";
+import { ChatButton } from "./OrderChat";
 
 const STEPS = ["Requested", "Confirmed", "Picked up", "Returned", "Completed"];
 const STEP_OF: Record<Booking["status"], number> = {
@@ -29,9 +31,15 @@ const STEP_OF: Record<Booking["status"], number> = {
 export function Rentals() {
   const s = useDemo();
   const me = s.session!.userId;
-  const [filter, setFilter] = useState<"current" | "past">("current");
+  const params = useSearchParams();
   const mine = s.bookings.filter((b) => b.renterId === me).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const current = mine.filter((b) => ["pending", "confirmed", "active", "return_pending", "disputed"].includes(b.status));
+  const isCurrent = (b: Booking) => ["pending", "confirmed", "active", "return_pending", "disputed"].includes(b.status);
+  // A chat link (/orders?tab=rentals&chat=RT…) opens on the tab that holds that booking.
+  const [filter, setFilter] = useState<"current" | "past">(() => {
+    const linked = mine.find((b) => b.id === params.get("chat"));
+    return linked && !isCurrent(linked) ? "past" : "current";
+  });
+  const current = mine.filter(isCurrent);
   const past = mine.filter((b) => ["completed", "declined", "cancelled"].includes(b.status));
   const list = filter === "current" ? current : past;
 
@@ -141,6 +149,7 @@ function RentalCard({ b }: { b: Booking }) {
             Cancel booking
           </button>
         )}
+        <ChatButton booking={b} side="customer" className="btn-white py-2" />
         {b.status === "completed" && closet && <RateButton kind="booking" id={b.id} targetName={closet.name} className="btn-white py-2" />}
       </div>
       <Modal open={confirm} onClose={() => setConfirm(false)} labelledBy={`cb-${b.id}`}>

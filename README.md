@@ -108,7 +108,10 @@ Renting and lending need a verified student. Ordering food does not.
 6. **Active** → **Mark returned** → **Check return & refund deposit**. Set late days to 1 and press **Complete rental**.
    RM5 is kept from the deposit and the rest is refunded.
 7. Switch to **Shaza** → **My Orders** → **My Rentals** → Past. The rental is Completed and shows the deposit deduction.
-8. Press **Rate & review** on it. The review shows under **What renters say** on Aisyah's lender page
+8. Press **Chat with lender** on the same card to message Aisyah about the rental; switch to Aisyah and reply from
+   **Bookings** (or the **To do** list) with **Chat with renter**. Shaza's older rental **#RT1975** already has a chat with
+   Aisyah and one unread message (also in the notification bell).
+9. Press **Rate & review** on it. The review shows under **What renters say** on Aisyah's lender page
    (Fashion → Lenders → Aisyah's Modest Closet) and updates her rating.
 
 Also try as Aisyah: the pending booking **RT2014** shows a **date clash** warning and can only be declined.
@@ -135,7 +138,7 @@ Admin also has **Users** (approve or reject manual location reviews, reset someo
 ### 7. Things that are not built yet
 
 The app only shows features that work, so there are no "Coming soon" buttons to test. Features planned for
-later (chat for rentals, Kongsi Order, Quick Print, the saved-items page, 7-day sales
+later (Kongsi Order, Quick Print, the saved-items page, 7-day sales
 reports, reporting and disputes, more admin tools) are listed in
 [PROGRESS.md](PROGRESS.md#future-features-not-in-the-app).
 

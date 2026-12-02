@@ -141,7 +141,7 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
         </div>
         <div className="flex items-center gap-2">
           <OrderStatusChip status={o.status} />
-          <ChatButton order={o} side="buyer" className="btn-white px-3.5 py-2" />
+          <ChatButton order={o} side="customer" className="btn-white px-3.5 py-2" />
         </div>
       </header>
 

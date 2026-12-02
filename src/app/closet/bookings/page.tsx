@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Booking } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { myClosetOf } from "@/lib/lender-actions";
@@ -16,11 +17,24 @@ const TABS: { key: string; label: string; match: (b: Booking) => boolean; empty:
   { key: "disputed", label: "Disputed", match: (b) => b.status === "disputed", empty: "No disputes. SiswaHub admins step in if a return goes wrong." },
 ];
 
-export default function ClosetBookings() {
+export default function ClosetBookingsRoute() {
+  // Suspense: booking cards read ?chat=<bookingId> to open that rental's chat from a notification.
+  return (
+    <Suspense>
+      <ClosetBookings />
+    </Suspense>
+  );
+}
+
+function ClosetBookings() {
   const s = useDemo();
   const closet = myClosetOf(s)!;
-  const [tab, setTab] = useState("pending");
+  const params = useSearchParams();
   const mine = s.bookings.filter((b) => b.closetId === closet.id).sort((a, b) => a.start.localeCompare(b.start));
+  const [tab, setTab] = useState(() => {
+    const linked = mine.find((b) => b.id === params.get("chat"));
+    return (linked && TABS.find((x) => x.match(linked))?.key) || "pending";
+  });
   const t = TABS.find((x) => x.key === tab)!;
   const list = mine.filter(t.match);
   if (tab === "completed" || tab === "cancelled") list.reverse();

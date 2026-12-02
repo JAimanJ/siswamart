@@ -228,7 +228,7 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
       )}
       {o.status === "declined" && o.declineReason && <p className="mt-2 text-xs text-muted">Reason: {o.declineReason}</p>}
       <div className="mt-2">
-        <ChatButton order={o} side="seller" className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-seller hover:underline" />
+        <ChatButton order={o} side="owner" className="inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-seller hover:underline" />
       </div>
 
       <SuggestTimeModal order={o} open={suggest} onClose={() => setSuggest(false)} />

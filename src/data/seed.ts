@@ -815,6 +815,7 @@ export function createSeed(): DemoState {
       { id: "n3", userId: "shaza", text: "Your rental of Satin Hijab Maroon is complete. Deposit refunded.", href: "/orders?tab=rentals", emoji: "sparkles", read: true, createdAt: at(-21 * D) },
       { id: "n4", userId: "aisyah", text: "Balqis requested Sage Green Baju Kurung for Sat 28 – Mon 30 Nov.", href: "/closet/bookings", emoji: "dress", read: false, createdAt: at(-3 * H) },
       { id: "n6", userId: "shaza", text: "Ramen Malam by Aina suggested a new time for #SM3595: 10:00–10:30 PM. Open the chat to accept.", href: "/orders?chat=SM3595", emoji: "calendar", read: false, createdAt: at(-4) },
+      { id: "n7", userId: "shaza", text: "Aisyah's Modest Closet · #RT1975: “Hi Shaza! I just listed a new kurung in size M, in case you need one for convo.”", href: "/orders?tab=rentals&chat=RT1975", emoji: "memo", read: false, createdAt: at(-2 * H) },
       { id: "n5", userId: "lin", text: "Shaza rated Nasi Goreng Kak Lin 5 stars.", emoji: "sparkles", read: false, createdAt: at(-20 * H) },
     ],
     reviews: [
@@ -836,6 +837,11 @@ export function createSeed(): DemoState {
         read: false,
         proposal: { start: "22:00", end: "22:30", was: "9:30–10:00 PM", status: "pending" },
       },
+      // Shaza ↔ Aisyah on Shaza's past rental #RT1975 (Navy Kebaya Labuh); Aisyah's latest message is unread.
+      { id: "m3", bookingId: "RT1975", fromId: "shaza", text: "Hi Aisyah! Can I return the kebaya at 9 PM on the 17th? My class ends at 8.", at: at(-42 * D + 30), read: true },
+      { id: "m4", bookingId: "RT1975", fromId: "aisyah", text: "Sure, 9 PM at Kolej Melati lobby is fine. Text me when you're on the way.", at: at(-42 * D + 55), read: true },
+      { id: "m5", bookingId: "RT1975", fromId: "shaza", text: "Returned it at the lobby. Thank you, it was perfect for my presentation!", at: at(-39 * D), read: true },
+      { id: "m6", bookingId: "RT1975", fromId: "aisyah", text: "Hi Shaza! I just listed a new kurung in size M, in case you need one for convo.", at: at(-2 * H), read: false },
     ],
     settings: {
       allowedDomains: ["student.uitm.edu.my"],

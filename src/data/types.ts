@@ -327,10 +327,11 @@ export interface Review {
   bookingId?: string;
 }
 
-/** One message in a food order's chat (buyer ↔ shop owner). */
+/** One message in a food order's chat (buyer ↔ shop owner) or a rental booking's chat (renter ↔ lender). */
 export interface OrderMessage {
   id: string;
-  orderId: string;
+  orderId?: string; // food order "SM…"
+  bookingId?: string; // rental booking "RT…" (exactly one of the two is set)
   fromId: string;
   text: string;
   at: string;

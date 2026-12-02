@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import type { Booking, FittingRequest } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { answerFitting, clashFor, confirmBooking, markPickedUp, markReturned, myClosetOf } from "@/lib/lender-actions";
@@ -11,6 +11,7 @@ import { GarmentArt } from "@/components/fashion/GarmentArt";
 import { DeclineBooking, ReturnCheck } from "@/components/closet/BookingCard";
 import { Emoji } from "@/components/ui/Emoji";
 import { toast } from "@/components/ui/overlay";
+import { ChatButton } from "@/components/orders/OrderChat";
 
 type Todo =
   | { kind: "request"; b: Booking; rank: number }
@@ -19,7 +20,16 @@ type Todo =
   | { kind: "return"; b: Booking; rank: number }
   | { kind: "check"; b: Booking; rank: number };
 
-export default function ClosetOverview() {
+export default function ClosetOverviewRoute() {
+  // Suspense: the To do rows' chat buttons read ?chat= from the URL.
+  return (
+    <Suspense>
+      <ClosetOverview />
+    </Suspense>
+  );
+}
+
+function ClosetOverview() {
   const s = useDemo();
   const closet = myClosetOf(s)!;
   const today = dateKey(nowOf(s));
@@ -143,7 +153,8 @@ function TodoRow({ t }: { t: Todo }) {
           </p>
           {clash && <p className="mt-0.5 text-[13px] font-semibold text-seller">{clash.kind === "booking" ? `Dates clash with booking #${clash.id}. You can only decline.` : "Includes a day you blocked."}</p>}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <ChatButton booking={b} side="owner" className="btn-white" />
           {t.kind === "request" && (
             <>
               <button className="btn-danger" onClick={() => setDecline(true)}>
