@@ -58,7 +58,7 @@ function ClosetOverview() {
     { label: "Requests to answer", value: String(pending.length), sub: "Reply soon so renters can plan", cls: "text-seller" },
     { label: "Pickups in 7 days", value: String(pickups.length), sub: pickups[0] ? `Next: ${fmtDay(pickups[0].start)}` : "None coming up", cls: "" },
     { label: "Out with renters", value: String(out.length), sub: late.length ? `${late.length} late` : "All on time", cls: late.length ? "text-bad" : "" },
-    { label: "Earned this month", value: money(earned), sub: "Demo records only", cls: "" },
+    { label: "Earned this month", value: money(earned), sub: "Completed rentals, deposits excluded", cls: "" },
   ];
 
   return (

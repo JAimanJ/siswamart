@@ -88,7 +88,7 @@ export function DemoQR({ seed, size = 132 }: { seed: string; size?: number }) {
       if (on) cells.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />);
     }
   return (
-    <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} width={size} height={size} className="rounded-lg bg-white" role="img" aria-label="Demo QR code, not a real DuitNow code">
+    <svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} width={size} height={size} className="rounded-lg bg-white" role="img" aria-label="Sample QR code, not a real DuitNow code">
       <g fill="#1E1E2D">{cells}</g>
     </svg>
   );

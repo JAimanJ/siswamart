@@ -313,7 +313,7 @@ function PaymentBox({ order: o }: { order: FoodOrder }) {
         <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-start">
           <div className="flex flex-col items-center gap-1.5 self-start rounded-2xl border border-line bg-white p-3">
             <DemoQR seed={o.id + shop.id} />
-            <span className="text-[10px] font-semibold tracking-wide text-[#A16207] uppercase">Demo QR · not real</span>
+            <span className="text-[10px] font-semibold tracking-wide text-[#A16207] uppercase">Sample QR · not a real DuitNow code</span>
           </div>
           <div className="flex-1 text-sm">
             <p className="text-ink-2">
