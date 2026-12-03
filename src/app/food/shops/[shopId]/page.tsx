@@ -28,6 +28,8 @@ import { EmojiTile } from "@/components/ui/Emoji";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/overlay";
 import { ReviewCard } from "@/components/orders/Review";
+import { PriceListCards, PrintFileCard, PrintSummary } from "@/components/print/Print";
+import { isPrintShop } from "@/lib/print";
 
 export default function ShopPageRoute() {
   return (
@@ -78,6 +80,8 @@ function ShopPage() {
   const owner = userById(s, shop.ownerId);
   const reviews = s.reviews.filter((r) => r.targetType === "shop" && r.targetId === shop.id);
   const cartCount = cart?.shopId === shop.id ? cart.lines.reduce((t, l) => t + l.qty, 0) : 0;
+  const printing = isPrintShop(shop);
+  const hasItems = s.menuItems.some((i) => i.shopId === shop.id);
 
   return (
     <>
@@ -141,49 +145,69 @@ function ShopPage() {
           </div>
         )}
 
-        <section className="mt-10">
-          <SectionHeader
-            eyebrow="Menu"
-            title="Tonight's menu"
-            right={
-              cartCount > 0 && (
-                <button className="btn-soft" onClick={() => setPanel(true)}>
-                  <Icon name="cart" size={16} /> View order · {cartCount}
-                </button>
-              )
-            }
-          />
-          <div className="mb-5 flex flex-wrap items-center gap-4">
-            <label className="flex w-full max-w-[360px] items-center gap-2 rounded-2xl border border-line bg-white px-4 py-3">
-              <Icon name="search" size={16} className="text-muted" />
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search this menu…"
-                className="w-full bg-transparent text-sm outline-none placeholder:text-muted"
-                aria-label="Search this menu"
+        {printing && (
+          <>
+            <section className="mt-10">
+              <SectionHeader
+                eyebrow="Price list"
+                title="Per page prices"
+                right={<span className="text-[13px] text-muted">Payment: {shop.payments.map((p) => (p === "duitnow" ? "DuitNow QR" : "Cash")).join(" & ")}</span>}
               />
-            </label>
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-2">
-              <input
-                type="checkbox"
-                checked={availableOnly}
-                onChange={(e) => setAvailableOnly(e.target.checked)}
-                className="size-5 rounded accent-[#6C5CE7]"
-              />
-              Available only
-            </label>
-          </div>
-          {items.length ? (
-            <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-              {items.map((it) => (
-                <MenuItemCard key={it.id} item={it} inOrder={qtyInCart(cart?.shopId === shop.id ? cart : undefined, it.id)} canOrder={st.canOrder} onAdd={() => add(it.id)} />
-              ))}
+              <PriceListCards prices={shop.printPrices} />
+              <p className="mt-3 text-xs text-muted">Scanning is done at {shop.pickupPoint}: bring your pages and pay per page when you collect.</p>
+            </section>
+            <section className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]" aria-label="Print request">
+              <PrintFileCard />
+              <PrintSummary shop={shop} />
+            </section>
+          </>
+        )}
+
+        {(!printing || hasItems) && (
+          <section className="mt-10">
+            <SectionHeader
+              eyebrow={printing ? "Also sold here" : "Menu"}
+              title={printing ? "Other items" : "Tonight's menu"}
+              right={
+                cartCount > 0 && (
+                  <button className="btn-soft" onClick={() => setPanel(true)}>
+                    <Icon name="cart" size={16} /> View order · {cartCount}
+                  </button>
+                )
+              }
+            />
+            <div className="mb-5 flex flex-wrap items-center gap-4">
+              <label className="flex w-full max-w-[360px] items-center gap-2 rounded-2xl border border-line bg-white px-4 py-3">
+                <Icon name="search" size={16} className="text-muted" />
+                <input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Search this menu…"
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-muted"
+                  aria-label="Search this menu"
+                />
+              </label>
+              <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink-2">
+                <input
+                  type="checkbox"
+                  checked={availableOnly}
+                  onChange={(e) => setAvailableOnly(e.target.checked)}
+                  className="size-5 rounded accent-[#6C5CE7]"
+                />
+                Available only
+              </label>
             </div>
-          ) : (
-            <EmptyState emoji="bowl-spoon" title="No items match" body={q ? `Nothing called “${q}” on this menu.` : "Everything is sold out tonight."} />
-          )}
-        </section>
+            {items.length ? (
+              <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+                {items.map((it) => (
+                  <MenuItemCard key={it.id} item={it} inOrder={qtyInCart(cart?.shopId === shop.id ? cart : undefined, it.id)} canOrder={st.canOrder} onAdd={() => add(it.id)} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState emoji="bowl-spoon" title="No items match" body={q ? `Nothing called “${q}” on this menu.` : "Everything is sold out tonight."} />
+            )}
+          </section>
+        )}
 
         <section className="mt-10 grid gap-4 md:grid-cols-3">
           <Info title="Pickup point" icon="pin" lines={[`Room ${shop.pickupPoint}`, `Blok ${shop.block} · ${prox.label}`]} />

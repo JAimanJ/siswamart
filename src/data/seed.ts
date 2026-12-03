@@ -11,8 +11,9 @@ import type {
 } from "./types";
 import { DEMO_ANCHOR, addMinutes } from "@/lib/time";
 import { defaultSlots } from "@/lib/slots";
+import { printLines } from "@/lib/print";
 
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 /** Password of every seeded account (see DEMO-ACCOUNTS.md). Registered accounts choose their own. */
 export const SEED_PASSWORD = "siswa2026";
 /** Student-email code for accounts registered in the app (seeded accounts each have their own). */
@@ -157,7 +158,10 @@ const users: User[] = [
   user({ id: "syahirah", name: "Syahirah", fullName: "Nur Syahirah", email: "nur.syahirah@student.uitm.edu.my", emailCode: "820374", college: "mawar", block: "2A", avatarColor: "#12A39A", roles: ["buyer", "lender"], closetId: "closet-syahirah" }),
   user({ id: "mira", name: "Mira", fullName: "Amira Zulkifli", college: "melati", block: "4A", avatarColor: "#3B82F6", roles: ["buyer", "food_seller"], shopIds: ["air-mira"] }),
   user({ id: "syafiq", name: "Syafiq", fullName: "Muhammad Syafiq", college: "melati", block: "4B", avatarColor: "#F59E0B", roles: ["buyer", "food_seller"], shopIds: ["teh-syafiq"] }),
-  user({ id: "hana", name: "Hana", fullName: "Hana Batrisyia", college: "melati", block: "4B", avatarColor: "#8B5CF6", roles: ["buyer", "food_seller"], shopIds: ["print-hana"] }),
+  // Print sellers (Print & Scan by Hana, CetakLaju by Farah) for the printing scripts; Nadia's corner is closed.
+  user({ id: "hana", name: "Hana", fullName: "Hana Batrisyia", email: "hana.batrisyia@student.uitm.edu.my", emailCode: "573018", college: "melati", block: "4B", avatarColor: "#8B5CF6", roles: ["buyer", "food_seller"], shopIds: ["print-hana"] }),
+  user({ id: "farah", name: "Farah", fullName: "Farah Aqilah", email: "farah.aqilah@student.uitm.edu.my", emailCode: "416829", college: "melati", block: "4A", avatarColor: "#0EA5E9", roles: ["buyer", "food_seller"], shopIds: ["print-farah"] }),
+  user({ id: "nadia", name: "Nadia", fullName: "Nadia Sofea", college: "melati", block: "4B", avatarColor: "#A855F7", roles: ["buyer", "food_seller"], shopIds: ["print-nadia"] }),
   user({ id: "mirah", name: "Mira", fullName: "Nur Amirah Hassan", college: "melati", block: "3B", avatarColor: "#EC4899", roles: ["buyer", "food_seller"], shopIds: ["dessert-mira"] }),
   user({ id: "wani", name: "Wani", fullName: "Syazwani Idris", college: "mawar", block: "1B", avatarColor: "#10B981", roles: ["buyer", "food_seller"], shopIds: ["kuih-wani"] }),
   user({ id: "ana", name: "Ana", fullName: "Farhana Yusof", college: "perindu", block: "5B", avatarColor: "#06B6D4", roles: ["buyer", "food_seller"], shopIds: ["frozen-ana"] }),
@@ -204,16 +208,58 @@ const shops: Shop[] = [
     kind: "services",
     college: "melati",
     block: "4B",
-    pickupPoint: "4B-02-11",
-    description: "Print, scan and bind your assignments. Send the PDF in your order note, collect at my room.",
-    banner: { tag: "Assignment due?", headline: "Print & bind assignment", sub: "B&W, colour, comb binding", tint: "#ECEBF5" },
+    pickupPoint: "4B-02-08",
+    description: "Print, scan and bind your assignments. Upload your PDF or DOCX, pick a time, collect at my room.",
+    banner: { tag: "Siap 30 min", headline: "Print & bind assignment", sub: "Scan pun boleh", tint: "#ECEBF5" },
     cardLine: "Print & bind assignment",
-    hours: { days: allDays, open: "14:00", close: "01:00" },
-    pickupSlots: slots("15:00-15:30", "17:00-17:30", "20:00-20:30", "21:00-21:30", "22:00-22:30", "23:00-23:30", "00:00-00:30"),
+    hours: { days: allDays, open: "08:00", close: "01:00" },
+    pickupSlots: slots("09:00-09:30", "12:00-12:30", "15:00-15:30", "18:00-18:30", "20:00-20:30", "21:00-21:30", "21:30-22:00", "22:00-22:30", "23:00-23:30", "00:00-00:30"),
     slotCapacity: 5,
     prepTime: "30–45 min",
     rating: 4.9,
-    reviewCount: 41,
+    reviewCount: 88,
+    printPrices: { bw: 0.1, colour: 0.5, binding: 2, scan: 0.2 },
+  }),
+  shop({
+    id: "print-farah",
+    ownerId: "farah",
+    name: "CetakLaju by Farah",
+    emoji: "printer",
+    kind: "services",
+    college: "melati",
+    block: "4A",
+    pickupPoint: "4A-01-12",
+    description: "Fast B&W and colour printing for notes, slides and reports. Ready in about 20 minutes.",
+    banner: { tag: "Siap 20 min", headline: "Print siap dalam 20 min", sub: "B&W dari RM0.08", tint: "#E3F0FD" },
+    cardLine: "Print siap dalam 20 min",
+    hours: { days: allDays, open: "10:00", close: "23:00" },
+    pickupSlots: slots("11:00-11:30", "14:00-14:30", "17:00-17:30", "20:00-20:30", "21:00-21:30", "21:30-22:00", "22:00-22:30", "22:30-23:00"),
+    slotCapacity: 4,
+    prepTime: "20 min",
+    rating: 4.7,
+    reviewCount: 54,
+    printPrices: { bw: 0.08, colour: 0.6, binding: 2.5, scan: 0.15 },
+  }),
+  shop({
+    id: "print-nadia",
+    ownerId: "nadia",
+    name: "Nadia Print Corner",
+    emoji: "printer",
+    kind: "services",
+    college: "melati",
+    block: "4B",
+    pickupPoint: "4B-01-03",
+    description: "Print corner at Blok 4B. B&W, colour and scanning.",
+    banner: { tag: "Blok 4B", headline: "Print corner Blok 4B", sub: "B&W, colour & scan", tint: "#E3F5EA" },
+    cardLine: "Print corner Blok 4B",
+    hours: { days: allDays, open: "09:00", close: "00:00" },
+    pickupSlots: slots("10:00-10:30", "13:00-13:30", "16:00-16:30", "20:00-20:30", "21:00-21:30", "22:00-22:30", "23:00-23:30"),
+    slotCapacity: 4,
+    isOn: false,
+    prepTime: "30 min",
+    rating: 4.7,
+    reviewCount: 27,
+    printPrices: { bw: 0.1, colour: 0.45, binding: 1.8, scan: 0.2 },
   }),
   shop({
     id: "teh-syafiq",
@@ -382,11 +428,11 @@ const menuItems: MenuItem[] = [
   mi({ id: "milo-ais", shopId: "teh-syafiq", name: "Milo Ais", emoji: "milk", tint: "#FBF3DC", price: 3, stock: 20, addOns: [{ id: "extra-milo", name: "Extra Milo", price: 0.5 }] }),
   mi({ id: "air-sirap", shopId: "teh-syafiq", name: "Air Sirap", emoji: "cup-straw", tint: "#FCE4EC", price: 1.5, stock: 25 }),
   mi({ id: "kopi-ais", shopId: "teh-syafiq", name: "Kopi Ais", emoji: "hot-drink", tint: "#FDEBD3", price: 2.5, stock: 0, available: false }),
-  // Print & Scan by Hana
-  mi({ id: "print-bw", shopId: "print-hana", name: "Print B&W", emoji: "printer", tint: "#ECEBF5", price: 0.1, unit: "/page", stock: null, description: "A4, single sided" }),
-  mi({ id: "print-colour", shopId: "print-hana", name: "Print Colour", emoji: "printer", tint: "#FCE4EC", price: 0.5, unit: "/page", stock: null }),
-  mi({ id: "binding", shopId: "print-hana", name: "Comb Binding", emoji: "paperclip", tint: "#E3F5EA", price: 3, stock: null, addOns: [{ id: "clear-cover", name: "Clear cover", price: 1 }] }),
-  mi({ id: "scan-pdf", shopId: "print-hana", name: "Scan to PDF", emoji: "memo", tint: "#E3F0FD", price: 0.2, unit: "/page", stock: null }),
+  // Print & Scan by Hana: printing is priced from her price list; these are the extras she sells as normal items.
+  mi({ id: "clear-folder", shopId: "print-hana", name: "Clear Folder A4", emoji: "package", tint: "#ECEBF5", price: 1, stock: 20 }),
+  mi({ id: "report-cover", shopId: "print-hana", name: "Report Cover Set", emoji: "memo", tint: "#E3F0FD", price: 1.5, stock: 12, description: "Clear front + card back" }),
+  // CetakLaju by Farah
+  mi({ id: "a4-envelope", shopId: "print-farah", name: "A4 Envelope", emoji: "paperclip", tint: "#E3F5EA", price: 0.5, stock: 30 }),
   // Nasi Goreng Kak Lin
   mi({ id: "nasi-goreng", shopId: "nasi-kaklin", name: "Nasi Goreng", emoji: "curry", tint: "#FDEBD3", price: 3, stock: 15, addOns: [{ id: "add-egg", name: "Add egg", price: 1 }, { id: "sambal", name: "Extra sambal", price: 0.5 }] }),
   mi({ id: "ng-kampung", shopId: "nasi-kaklin", name: "Nasi Goreng Kampung", emoji: "fried-rice", tint: "#E3F5EA", price: 5, stock: 12, addOns: [{ id: "add-egg", name: "Add egg", price: 1 }] }),
@@ -662,6 +708,50 @@ const SALES: [id: string, shopId: string, buyerId: string, completed: string, li
   ["SM8818", "ramen-aina", "danish", "2026-11-24T21:45", [["original-ramen", "Original Ramen", 6, 1]]],
 ];
 
+/** Completed print jobs for Hana's Sales tab: [id, buyer, completed at, file, pages, colour, sides, copies, binding]. */
+const PRINT_SALES: [string, string, string, string, number, "bw" | "colour", "single" | "double", number, boolean][] = [
+  ["SM8901", "hidayah", "2026-11-21T22:20", "FYP_Proposal.pdf", 34, "bw", "double", 1, true],
+  ["SM8902", "iman", "2026-11-22T21:40", "Tutorial_5.pdf", 8, "bw", "single", 2, false],
+  ["SM8903", "nabila", "2026-11-23T20:30", "Poster_Kelab.pdf", 2, "colour", "single", 3, false],
+  ["SM8904", "qistina", "2026-11-24T22:50", "Lab2_Report.docx", 15, "bw", "double", 1, true],
+];
+
+function pastPrintJobs(): FoodOrder[] {
+  const hana = shops.find((x) => x.id === "print-hana")!.printPrices!;
+  return PRINT_SALES.map(([id, buyerId, completed, fileName, pages, colour, sides, copies, binding], i) => {
+    const done = `${completed}:00`;
+    const placed = addMinutes(done, -50);
+    const start = `${placed.slice(11, 14)}${Number(placed.slice(14, 16)) < 30 ? "00" : "30"}`;
+    const job = { fileName, pages, colour, sides, copies, binding, perPage: colour === "colour" ? hana.colour : hana.bw, bindingPrice: hana.binding };
+    const lines = printLines(job);
+    const subtotal = Math.round(lines.reduce((t, l) => t + l.unitPrice * l.qty, 0) * 100) / 100;
+    return {
+      id,
+      buyerId,
+      shopId: "print-hana",
+      lines,
+      method: "pickup",
+      preferredTime: start,
+      slotEnd: addMinutes(`2026-01-01T${start}:00`, 30).slice(11, 16),
+      subtotal,
+      fee: 0,
+      total: subtotal,
+      status: "completed",
+      pickupCode: String(3100 + i * 211),
+      payment: { method: i % 2 ? "cash" : "duitnow", status: "paid" },
+      history: [
+        { status: "requested", at: placed },
+        { status: "accepted", at: addMinutes(placed, 4) },
+        { status: "preparing", at: addMinutes(placed, 10) },
+        { status: "ready", at: addMinutes(done, -10) },
+        { status: "completed", at: done },
+      ],
+      createdAt: placed,
+      print: job,
+    } satisfies FoodOrder;
+  });
+}
+
 function pastSales(): FoodOrder[] {
   return SALES.map(([id, shopId, buyerId, completed, lines], i) => {
     const done = `${completed}:00`;
@@ -845,6 +935,29 @@ export function createSeed(): DemoState {
         createdAt: at(-2 * D - 40),
       },
       ...pastSales(),
+      ...pastPrintJobs(),
+      // Iman's print request at Hana's, accepted and waiting to be printed (screen 3 of the printing prototype).
+      {
+        id: "SM1014",
+        buyerId: "iman",
+        shopId: "print-hana",
+        lines: printLines({ fileName: "Lab3_Report.pdf", pages: 12, colour: "bw", sides: "double", copies: 1, binding: false, perPage: 0.1, bindingPrice: 2 }),
+        method: "pickup",
+        preferredTime: "21:30",
+        slotEnd: "22:00",
+        subtotal: 1.2,
+        fee: 0,
+        total: 1.2,
+        status: "accepted",
+        pickupCode: "7310",
+        payment: { method: "duitnow", status: "unpaid" },
+        history: [
+          { status: "requested", at: at(-21) },
+          { status: "accepted", at: at(-18) },
+        ],
+        createdAt: at(-21),
+        print: { fileName: "Lab3_Report.pdf", pages: 12, colour: "bw", sides: "double", copies: 1, binding: false, perPage: 0.1, bindingPrice: 2 },
+      },
     ],
     carts: {},
     batches: [
@@ -893,7 +1006,7 @@ export function createSeed(): DemoState {
         shopId: "print-hana",
         tag: "Assignment week",
         title: "Print & bind before 1 AM",
-        sub: "Send your PDF in the order note",
+        sub: "Upload your PDF, collect in 30 min",
         meta: "Print & Scan by Hana · Blok 4B · Your block",
         cta: "Order now",
         priceLabel: "from",
@@ -1016,7 +1129,7 @@ export function createSeed(): DemoState {
         { id: "z-s7", name: "Seksyen 7 student housing", type: "nearby", active: true },
       ],
     },
-    counters: { order: 3600, booking: 2015, application: 1031, fitting: 302 },
+    counters: { order: 3600, booking: 2015, application: 1031, fitting: 302, print: 100 },
   };
 }
 

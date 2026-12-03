@@ -28,6 +28,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Presentation 5: rental disputes | 25, admin | Done · redeployed | `Rental disputes with admin decision` |
 | Presentation 6: seller Sales + Chats tabs | seller, closet | Done · redeployed | `Seller Sales report and Chats inbox` |
 | Group feedback (Athiq) 5: lender Sales tab | closet | Done · redeployed | `Closet Sales report for lenders` |
+| Group feedback (Shaza): Printing Seller + Quick Print | print shops, #26 | Done · redeployed | `Printing seller, print requests and Quick Print` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -101,7 +102,7 @@ The group decided the app should only show features that work. Everything below 
 
 **Removed from the UI, kept as future features**
 - **Admin tabs** Policy, Listings, Disputes, Reports, Categories, and the "Open reports" stat (always 0). Admin now has Applications / Users / Zones; old links like `/admin?tab=disputes` open Applications.
-- **Kongsi Order** and **Quick Print** cards (the "More ways to order" section on the Food page).
+- **Kongsi Order** and **Quick Print** cards (the "More ways to order" section on the Food page). *(Quick Print is back as a working feature: see "Group feedback (Shaza): Printing Seller".)*
 - **In-app messaging** *(back as a working feature for food orders and rentals: see "Group feedback (Athiq)", parts 3 and 4)*: Message seller (My Orders), Message buyer (seller order cards), Message renter (closet To do and booking cards), Message lender (My Rentals), the chat icon in the top nav, and the **Chats** tabs and pages (`/seller/chats`, `/closet/chats`, now 404).
 - **Request fitting** button for renters on the listing page. The lender's **Fittings** tab stays (it works on seeded requests); its "P2 feature" banner is now a one-line description.
 - **Sales** tab and page (`/seller/sales`, now 404). The Today screen's "Today's sales" card stays.
@@ -215,6 +216,36 @@ Sales was only in the food seller's Seller Mode. Lenders now have it too.
 - Seed: 6 more completed rentals for **Aisyah** (RT1992, RT1994, RT1995, RT2000, RT2002, RT2005 with Iman, Nabila and Hidayah; RT2005 came back a day late, so RM5 was held). Together with Shaza's RT2012 that makes **7 rentals over 19–25 Nov: RM226 income, RM190 deposits, RM170 refunded, RM20 held**. Past-rental counts on those three listings went up to match. Aisyah's *Earned this month* is now RM271. Shows after `/reset`.
 - **Checks:** build, lint and typecheck pass. New flow script **t-closetsales** (18 checks): the closet tabs include Sales; the seeded week matches the stored data (7 rentals, RM226, average RM32.29, deposits RM190 / RM170 refunded / RM20 held); 7 bars with Sat 21 = RM57 from 2 rentals; rentals newest first, each with its deposit outcome; Sage Green is the top item; older, confirmed and pending bookings are left out; no sideways scroll. Then, live: RT2007 picked up → "Still holding RM30" → returned and checked → it tops the list, 8 rentals, RM271, deposits RM220 / RM200. Kak Lin's Sales page still renders. It passes at 375 and 1280 px. The first phone screenshot showed rental rows cut off at 375 px; the deposit note now goes under the details on phones and the lines wrap. The lender script's *Earned this month* check now expects RM271 (was RM75; the new seeded rentals are in November). Full run: all 17 flow scripts pass at 375 and 1280 px (290 checks per width), plus login/register/reset/storage, with no console errors. The responsive audit, now including `/closet/sales`, is clean at 375 / 768 / 1024 / 1280. Redeployed to https://siswamart.vercel.app and re-checked live: `/closet/sales` and `/seller/sales` answer 200 (unknown routes 404). t-closetsales, t-saleschat and t-lender pass against the live site at 375 and 1280 px. The first live run of t-closetsales at 375 px clicked the tab before the page had changed; the script now waits for the page to change and passes.
 
+### Group feedback (Shaza): Printing Seller point of view (3 Dec 2026)
+Built from Shaza's printing prototype (`docs/printer-seller-prototype.pdf`, 7 screens). `docs/` is in `.vercelignore`, so the PDF is never deployed.
+
+**Print seller** (same Seller Mode as food: Today, Orders, Items, Sales, Chats, My Shop, busy and holiday mode, pickup slots, notifications)
+- A shop is a print shop when it has a **printing price list** (`printPrices` on the shop: B&W per page, colour per page, binding per copy, scan per page).
+- **Today**: the Today chip reads *n new print requests*; the stat card says *To print*; the Menu card shows the **printing price list** above the normal items ("Edit these prices in Items").
+- **Items** (*Menu & services · shop name*): **Printing & scanning prices** editor (four RM fields, Save prices; empty, negative, over RM50, or RM0 for B&W/colour is refused) and the normal items list below it (add / edit / hide / remove as for food).
+- **Orders board**: print request cards show the print line (*1× B&W print · 12 pages × 1 copy*), a file box (*Lab3_Report.pdf · 12 pg · B&W · Double-sided · ×1 · Binding*), the note, pickup or COD time and total. Accept / Decline → **Start printing** (chip *Printing*) → Mark ready → Complete with the buyer's pickup code. **Paid · QR** / **Paid · Cash** tick payment and how it was paid; a red line above the board totals what's still unpaid. Chat with buyer as for food. Quick Print copies carry a *Quick Print · first shop to accept gets it* chip.
+- **Sales** counts print jobs like orders; top items group them as *B&W print* / *Colour print* / *Binding*.
+
+**Buyer**
+- **Print shop page**: price list cards (*Per page prices*, payment methods), a note that scanning is done at the pickup point, then **Your file · Upload document** next to the **Summary**. Upload takes **PDF or DOCX** (other files are refused). A PDF's pages are counted in the browser by reading its page objects; if that fails (compressed page trees) or for DOCX, the buyer types the number of pages. Options: B&W / Colour, Single / Double-sided, Copies (1–50), Add binding (per copy).
+- **Only the file name and page count are kept**, never the file (the page says so). The draft lives per user in the browser data, so the shop page and Quick Print share it ("upload once").
+- **Summary** updates live: *12 pages × RM0.10 × 1 copy = RM1.20*, binding × copies, self pickup at the room or COD (+ fee), total. Then pickup / COD, pay with DuitNow QR or cash, note, a time slot (same slot rules as food) → **Send print request**. Missing file, bad page count or no slot each show their own message.
+- Price: pages × price per page × copies (+ binding per copy). Double-sided doesn't change the price (the prototype's 12-page double-sided job is RM1.20).
+- **My Orders**: same tracking (Requested → *Printing* → Ready → Completed), pickup code, payment box, chat, Rate & review. Completed print requests have **Print again** (fills the file and options back in); "Your usuals" does the same.
+- Normal items (e.g. Hana's Clear Folder A4) are still ordered through the normal cart under **Other items**.
+
+**Quick Print** (function #26): the **Quick Print** card on the Food & Services page opens `/food/quick-print`. Upload once, then every print shop is shown **side by side** with its prices, next free slot, status and **your total** (cheapest open shop marked). **Choose this shop** opens that shop with the file filled in. **Send to all open shops** files one request at every open print shop with a free slot (each in its next free slot, with its own price and COD fee) under one Quick Print id:
+- the buyer sees **one** Quick Print card listing each shop, its time and total;
+- the **first shop to accept gets it**: the other shops' copies are taken off their boards (live in other tabs) and those sellers get a "taken by another print shop" notification;
+- a shop that declines while others can still accept just drops out (the buyer is told how many are left); the last one declining is a normal decline;
+- cancelling withdraws it from every shop.
+
+**Seed** (data version 4, so browsers with older data load the new seed once): **Print & Scan by Hana** (Blok 4B, room 4B-02-08, 8 AM–1 AM, RM0.10 / 0.50 / 2.00 / 0.20, ★4.9 (88)), **CetakLaju by Farah** (Blok 4A, 10 AM–11 PM, RM0.08 / 0.60 / 2.50 / 0.15), **Nadia Print Corner** (switched off: "Shop is closed right now"). Hana's old per-page menu items became her price list; she sells Clear Folder A4 and Report Cover Set as normal items, Farah an A4 Envelope. Iman's **#SM1014** (Lab3_Report.pdf, 12 pg, B&W, double-sided, ×1, RM1.20, accepted, unpaid, 9:30 PM) and four completed print jobs for Hana's Sales (21–24 Nov). New logins: Hana `hana.batrisyia@student.uitm.edu.my`, Farah `farah.aqilah@student.uitm.edu.my` (DEMO-ACCOUNTS.md, script 9).
+
+Not copied from the prototype, per earlier group decisions: the *Demo seller* tag and the "Demo: logged in as" toast (no demo shortcuts), and the Quick actions card (Start Pre-order Batch, Copy Shop Link, Download Shop QR, Announce to followers), which are future features.
+
+- **Checks:** build, lint and typecheck pass. New two-tab flow script **t-print** (50 checks): Hana's dashboard chip, *To print* and price list; the same Seller Mode tabs; #SM1014 card; Paid · QR; Start printing; the price editor (empty price refused, save, restore). Then Shaza: search "print" finds the 3 shops; price list cards; .txt refused; a 12-page PDF is counted in the browser; the live summary (RM1.20 → 2 copies + binding RM6.40 → COD RM6.90); the draft holds only name, pages and options; sending is blocked without a slot; the request is saved without the file's contents. Hana sees it, accepts, prints, marks ready and completes with the code. Shaza has Rate & review, Chat and Print again. Quick Print: DOCX asks for pages; side by side Hana RM1.00 / Farah RM0.80 (cheapest) / Nadia closed and not choosable; Choose this shop carries the file over; Send to 2 open shops shows one card; Farah accepts first, Hana's copy disappears (live) and Hana is notified; a shop passing drops out; cancelling withdraws the rest; no sideways scroll on the new pages. It passes at 375 and 1280 px. t-nosoon no longer bans the words "Quick Print" (it's a real feature now). Fixes found while testing: the file input was cleared before the file was read, so the browser refused to read it; Quick Print's shop cards were too narrow next to the upload card and now sit in a full-width row; on phones the Replace/Remove links squeezed the file name; the grouped Quick Print card repeated its title and offered a chat with one of several shops. Full run: all 18 flow scripts pass at 375 and 1280 px (340 checks per width), plus login/register/reset/storage, with no console errors. The responsive audit, now also covering the print shop pages, Quick Print, search "print" and Hana's Seller Mode, is clean at 375 / 768 / 1024 / 1280.
+
 ### Housekeeping: line endings
 - Parts 1–2 were edited from Windows and went in with CRLF line endings in ~25 files that were LF before. Commit `Restore LF line endings` strips them again (no code change) and adds `.gitattributes` (`* text=auto eol=lf`) so every OS commits LF.
 
@@ -226,7 +257,6 @@ Planned for later versions. None of these show in the app.
 |---|---|---|
 | 24 | Kongsi Order | Group order with blockmates, split COD fee |
 | 25 | Pre-order batches (seller side) | Seller-side batch management |
-| 26 | Quick Print / price compare | PDF upload and printing price compare |
 | 29 | Wishlist & favourites | Saved items & lenders list page |
 | 30 | Shop announcements | Announcements to followers |
 | 40 | Reporting (non-rental) | "Report a problem" on food orders, listings and users |
@@ -250,7 +280,7 @@ Planned for later versions. None of these show in the app.
 | 10 | Availability calendar | Built | Booked / blocked / pending, lender can block dates |
 | 11 | Rental booking management | Built | Pending → Confirmed → Active → Return pending → Completed |
 | 15 | Rental price + deposit calculation | Built | days × price + refundable deposit |
-| 17 | Food & services marketplace | Built | |
+| 17 | Food & services marketplace | Built | Includes print shops: price list, upload a document, print requests through the same Seller Mode |
 | 18 | Food product details | Partial | Menu cards show price, stock, add-ons; no separate item page |
 | 19 | Open/closed status & hours | Built | Hours past midnight, demo clock |
 | 20 | Busy & holiday mode | Built | Pause 15/30 min, order limit, holiday message + return date |
@@ -275,7 +305,7 @@ Planned for later versions. None of these show in the app.
 | 14 | Outfit / accessory recommendations | Built | "Complete the look", same-occasion rule |
 | 12 | Try Before Rent | Built | Renter requests a fitting (date/time/place); lender accepts or suggests another time; status in My Rentals → Fittings |
 | 24 | Kongsi Order | Future | Not shown in the app |
-| 26 | Quick Print / price compare | Future | Not shown in the app |
+| 26 | Quick Print / price compare | Built | Upload once (PDF page count read in the browser, or type it), every print shop's total side by side, pick one or send to all open shops (first to accept gets it) |
 | 37 | In-app messaging | Built | Chat on every food order (with Suggest another time) and rental booking; **Chats** inbox in Seller Mode and the closet with unread badges |
 | 40 | Reporting & disputes | Built (rentals) | Renter disputes a return check → lender adds their side → admin sets the final refund; general "Report a problem" = future |
 
@@ -325,6 +355,8 @@ Planned for later versions. None of these show in the app.
 42. The Sales report counts completed orders by the calendar day they were completed (orders finished after midnight count on the new day), last 7 days including today.
 43. The Chats inbox lists every thread the user is in (buyer and seller side, food and rentals) with a filter, in both Seller Mode and the closet. Threads without messages aren't listed; start them from the order or booking card.
 44. Closet Sales counts a rental on the day it was completed (return check, or the admin's decision after a dispute), with deposits shown apart from rental income. "Held" in the report means deposit money the lender kept for late fees or damage. "Still holding" means deposits taken at pickup that haven't been checked yet.
+45. Print price = pages × price per page × copies + binding per copy; sides don't change the price. Only the file name and page count are stored (no file storage in a browser-only prototype). PDF pages are counted by reading page objects; other cases ask the buyer.
+46. Quick Print "send to all" books each open print shop's next free slot and makes one request per shop; the first to accept gets it and the other copies are deleted (not kept as cancelled), so neither the buyer nor the other shops see clutter.
 
 ## Known bugs & limitations
 
@@ -341,3 +373,4 @@ Planned for later versions. None of these show in the app.
 - Approved new sellers' shops start OFF and need a menu check before going live.
 - "Duplicate tab" in the browser copies who is logged in. Open the second tab with Ctrl+T.
 - `npx tsc` can report stale route types if the dev server's `.next/dev/types` is older than a build; running `npm run build` first fixes it (no effect on the app).
+- Print requests carry only the file name and page count: the shop never receives the document itself (a real version needs file storage on a server). PDFs with compressed page trees, and Word files, need the page count typed in.

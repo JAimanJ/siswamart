@@ -12,6 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Chip } from "@/components/ui/bits";
 import { Popover } from "@/components/ui/Popover";
 import { toast } from "@/components/ui/overlay";
+import { isPrintShop } from "@/lib/print";
 
 /** Guard + "My shop" bar for every Seller Mode page (screens 21–23). */
 export default function SellerLayout({ children }: { children: ReactNode }) {
@@ -151,7 +152,15 @@ export default function SellerLayout({ children }: { children: ReactNode }) {
               newCount ? "border-seller bg-white text-seller" : "border-line bg-white text-ink-2"
             }`}
           >
-            <Emoji name="ramen" size={16} /> {newCount} new food order{newCount === 1 ? "" : "s"}
+            {isPrintShop(shop) ? (
+              <>
+                <Emoji name="printer" size={16} /> {newCount} new print request{newCount === 1 ? "" : "s"}
+              </>
+            ) : (
+              <>
+                <Emoji name="ramen" size={16} /> {newCount} new food order{newCount === 1 ? "" : "s"}
+              </>
+            )}
           </Link>
         </div>
       </div>

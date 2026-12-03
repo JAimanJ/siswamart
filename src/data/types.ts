@@ -81,6 +81,34 @@ export interface Shop {
   rating: number;
   reviewCount: number;
   createdAt: string;
+  /** Print shops only: the printing & scanning price list. Buyers send print requests priced from it. */
+  printPrices?: PrintPrices;
+}
+
+/** A print shop's price list in RM. */
+export interface PrintPrices {
+  bw: number; // per page
+  colour: number; // per page
+  binding: number; // per copy
+  scan: number; // per page (scanning is done at the pickup point)
+}
+
+/** What a buyer wants printed. Only the file's name and page count are kept, never the file itself. */
+export interface PrintDraft {
+  fileName: string;
+  pages: number;
+  colour: "bw" | "colour";
+  sides: "single" | "double";
+  copies: number;
+  binding: boolean;
+}
+
+/** A print request's job, with the prices it was sent at. */
+export interface PrintJob extends PrintDraft {
+  perPage: number;
+  bindingPrice: number;
+  /** Quick Print "send to all open shops": shared by the copies sent to each shop; the first to accept gets it. */
+  groupId?: string;
 }
 
 export interface AddOn {
@@ -141,6 +169,8 @@ export interface FoodOrder {
   declineReason?: string;
   history: { status: OrderStatus; at: string }[];
   createdAt: string;
+  /** Print requests: the file and options (lines hold the priced print and binding rows). */
+  print?: PrintJob;
 }
 
 export interface Cart {
@@ -384,6 +414,8 @@ export interface DemoState {
   menuItems: MenuItem[];
   orders: FoodOrder[];
   carts: Record<string, Cart | undefined>; // userId -> cart
+  /** userId -> the document they are getting printed (shop page and Quick Print share it). Older saved data has none. */
+  printDrafts?: Record<string, PrintDraft | undefined>;
   batches: PreorderBatch[];
   promos: Promo[];
   closets: Closet[];
@@ -395,5 +427,5 @@ export interface DemoState {
   reviews: Review[];
   messages: OrderMessage[];
   settings: AdminSettings;
-  counters: { order: number; booking: number; application: number; fitting?: number };
+  counters: { order: number; booking: number; application: number; fitting?: number; print?: number };
 }

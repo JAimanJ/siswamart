@@ -16,6 +16,9 @@ import { DemoQR, OrderStatusChip, OrderTracker, PickupCode, readReceipt } from "
 import { Rentals } from "@/components/orders/Rentals";
 import { RateButton } from "@/components/orders/Review";
 import { ChatButton, ProposalAnswer } from "@/components/orders/OrderChat";
+import { PrintJobBox } from "@/components/print/Print";
+import { printAgain } from "@/lib/print-actions";
+import { quickPrintSiblings } from "@/lib/print";
 
 export default function OrdersRoute() {
   return (
@@ -68,10 +71,19 @@ function FoodOrders() {
     if (!linked || ACTIVE_ORDER.includes(linked.status)) return "active";
     return linked.status === "completed" ? "completed" : "cancelled";
   });
+  // A Quick Print request waiting at several shops shows as one card (the first copy stands for the rest).
+  const seenGroup = new Set<string>();
+  const shown = mine.filter((o) => {
+    const g = o.status === "requested" ? o.print?.groupId : undefined;
+    if (!g) return true;
+    if (seenGroup.has(g)) return false;
+    seenGroup.add(g);
+    return true;
+  });
   const groups = {
-    active: mine.filter((o) => ACTIVE_ORDER.includes(o.status)),
-    completed: mine.filter((o) => o.status === "completed"),
-    cancelled: mine.filter((o) => o.status === "cancelled" || o.status === "declined"),
+    active: shown.filter((o) => ACTIVE_ORDER.includes(o.status)),
+    completed: shown.filter((o) => o.status === "completed"),
+    cancelled: shown.filter((o) => o.status === "cancelled" || o.status === "declined"),
   };
   const list = groups[filter];
 
@@ -126,22 +138,30 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
   const proposal = pendingProposal(s, o.id);
   const live = o.status === "accepted" || o.status === "preparing" || o.status === "ready";
   const where = o.method === "cod" ? `Show this when the seller drops it at Blok ${o.codBlock}.` : `Show this at ${shop.pickupPoint}.`;
+  // Quick Print still waiting: this card stands for every shop's copy.
+  const copies = o.status === "requested" && o.print?.groupId ? [o, ...quickPrintSiblings(s, o)] : [];
 
   return (
     <article className="card p-5 md:p-7">
       <header className="flex flex-wrap items-start gap-3">
         <EmojiTile name={shop.emoji} size={48} tint="#F3F1FE" />
         <div className="min-w-0 flex-1">
-          <Link href={`/food/shops/${shop.id}`} className="text-[17px] font-semibold hover:underline">
-            {shop.name}
-          </Link>
+          {copies.length > 1 ? (
+            <p className="text-[17px] font-semibold">Quick Print request</p>
+          ) : (
+            <Link href={`/food/shops/${shop.id}`} className="text-[17px] font-semibold hover:underline">
+              {shop.name}
+            </Link>
+          )}
           <p className="text-xs text-muted">
-            #{o.id} · {ago(o.createdAt, now)} · Order request
+            #{o.id} · {ago(o.createdAt, now)}
+            {copies.length > 1 ? "" : o.print?.groupId ? " · Quick Print request" : o.print ? " · Print request" : " · Order request"}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <OrderStatusChip status={o.status} />
-          <ChatButton order={o} side="customer" className="btn-white px-3.5 py-2" />
+          <OrderStatusChip status={o.status} print={!!o.print} />
+          {/* A Quick Print card stands for several shops: chat opens once one of them accepts. */}
+          {copies.length <= 1 && <ChatButton order={o} side="customer" className="btn-white px-3.5 py-2" />}
         </div>
       </header>
 
@@ -157,35 +177,55 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
         </div>
       )}
 
-      <div className="mt-5 grid gap-5 md:grid-cols-[1fr_minmax(280px,420px)] md:gap-10">
-        <div>
-          {o.lines.map((l, i) => (
-            <div key={i} className="flex justify-between gap-4 text-[15px]">
-              <span>
-                {l.qty}× {l.name}
-                {l.addOnNames.length > 0 && <span className="text-ink-2"> (+{l.addOnNames.join(", +")})</span>}
-              </span>
-              <span className="shrink-0">{money(l.unitPrice * l.qty)}</span>
-            </div>
-          ))}
-          {o.note && <p className="mt-2 text-xs text-muted">Note: {o.note}</p>}
+      {copies.length > 1 ? (
+        <div className="mt-5 space-y-3" data-quick-print>
+          {o.print && <PrintJobBox job={o.print} />}
+          <p className="text-sm text-ink-2">
+            Sent to {copies.length} open print shops. <b className="text-ink">The first shop to accept gets it</b>; the others are told it&apos;s taken.
+          </p>
+          <ul className="divide-y divide-line rounded-2xl border border-line text-sm">
+            {copies.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                <span className="font-medium">{shopById(s, x.shopId)?.name}</span>
+                <span className="text-muted">
+                  #{x.id} · {orderTime(x)} · <b className="text-ink">{money(x.total)}</b>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <dl className="divide-y divide-line text-sm">
-          <Row k="Total" v={<b className="text-[15px]">{money(o.total)}</b>} />
-          <Row k="Method" v={<b>{o.method === "cod" ? `COD to Blok ${o.codBlock} (+${money(o.fee)})` : `Self pickup · ${shop.pickupPoint}`}</b>} />
-          <Row k="Time" v={<b>{orderTime(o)}</b>} />
-        </dl>
-      </div>
+      ) : (
+        <div className="mt-5 grid gap-5 md:grid-cols-[1fr_minmax(280px,420px)] md:gap-10">
+          <div>
+            {o.lines.map((l, i) => (
+              <div key={i} className="flex justify-between gap-4 text-[15px]">
+                <span>
+                  {l.qty}× {l.name}
+                  {l.addOnNames.length > 0 && <span className="text-ink-2"> (+{l.addOnNames.join(", +")})</span>}
+                </span>
+                <span className="shrink-0">{money(l.unitPrice * l.qty)}</span>
+              </div>
+            ))}
+            {o.print && <PrintJobBox job={o.print} className="mt-2" />}
+            {o.note && <p className="mt-2 text-xs text-muted">Note: {o.note}</p>}
+          </div>
+          <dl className="divide-y divide-line text-sm">
+            <Row k="Total" v={<b className="text-[15px]">{money(o.total)}</b>} />
+            <Row k="Method" v={<b>{o.method === "cod" ? `COD to Blok ${o.codBlock} (+${money(o.fee)})` : `Self pickup · ${shop.pickupPoint}`}</b>} />
+            <Row k="Time" v={<b>{orderTime(o)}</b>} />
+          </dl>
+        </div>
+      )}
 
       {o.status !== "cancelled" && o.status !== "declined" && (
         <div className="mt-6">
-          <OrderTracker status={o.status} />
+          <OrderTracker status={o.status} print={!!o.print} />
         </div>
       )}
 
       {o.status === "requested" && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-sm text-muted">Waiting for {shop.name} to accept…</p>
+          <p className="text-sm text-muted">{copies.length > 1 ? "Waiting for a print shop to accept…" : `Waiting for ${shop.name} to accept…`}</p>
           <button className="btn-danger" onClick={() => setConfirmCancel(true)}>
             Cancel request
           </button>
@@ -201,7 +241,7 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
           )}
           {o.status === "preparing" && (
             <p className="flex items-center gap-2 rounded-xl bg-warn-bg px-4 py-3 text-sm font-medium text-warn">
-              <Icon name="clock" size={16} /> {shop.name} is preparing your order.
+              <Icon name="clock" size={16} /> {o.print ? `${shop.name} is printing your document.` : `${shop.name} is preparing your order.`}
             </p>
           )}
           <PickupCode code={o.pickupCode} where={where} />
@@ -217,16 +257,28 @@ function OrderCard({ order: o }: { order: FoodOrder }) {
           </p>
           <div className="flex flex-wrap gap-2">
             <RateButton kind="order" id={o.id} targetName={shop.name} />
-            <button
-              className="btn-primary"
-              disabled={!shopStatus(s, shop).canOrder}
-              onClick={() => {
-                reorder(o.id);
-                router.push(`/food/shops/${shop.id}?cart=1`);
-              }}
-            >
-              Order again
-            </button>
+            {o.print ? (
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  printAgain(o.id);
+                  router.push(`/food/shops/${shop.id}`);
+                }}
+              >
+                Print again
+              </button>
+            ) : (
+              <button
+                className="btn-primary"
+                disabled={!shopStatus(s, shop).canOrder}
+                onClick={() => {
+                  reorder(o.id);
+                  router.push(`/food/shops/${shop.id}?cart=1`);
+                }}
+              >
+                Order again
+              </button>
+            )}
           </div>
         </div>
       )}

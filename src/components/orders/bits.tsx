@@ -13,15 +13,16 @@ export const ORDER_STATUS: Record<FoodOrder["status"], { label: string; tone: To
   cancelled: { label: "Cancelled", tone: "muted" },
 };
 
-export function OrderStatusChip({ status }: { status: FoodOrder["status"] }) {
+/** `print`: print requests say "Printing" where food says "Preparing". */
+export function OrderStatusChip({ status, print = false }: { status: FoodOrder["status"]; print?: boolean }) {
   const c = ORDER_STATUS[status];
-  return <Chip tone={c.tone}>{c.label}</Chip>;
+  return <Chip tone={c.tone}>{print && status === "preparing" ? "Printing" : c.label}</Chip>;
 }
 
 /** 4-step tracker: Requested → Accepted (Preparing) → Ready → Completed. */
-export function OrderTracker({ status, accent = "brand" }: { status: FoodOrder["status"]; accent?: "brand" | "seller" }) {
+export function OrderTracker({ status, accent = "brand", print = false }: { status: FoodOrder["status"]; accent?: "brand" | "seller"; print?: boolean }) {
   const idx = { requested: 0, accepted: 1, preparing: 1, ready: 2, completed: 3, declined: -1, cancelled: -1 }[status];
-  const steps = ["Requested", status === "preparing" ? "Preparing" : "Accepted", "Ready", "Completed"];
+  const steps = ["Requested", status === "preparing" ? (print ? "Printing" : "Preparing") : "Accepted", "Ready", "Completed"];
   const on = accent === "seller" ? "bg-seller" : "bg-[linear-gradient(90deg,#6C5CE7,#8B7CF6)]";
   const onText = accent === "seller" ? "text-seller" : "text-brand";
   return (

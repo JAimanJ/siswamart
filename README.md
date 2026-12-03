@@ -24,6 +24,7 @@ In short: every seeded account's password is `siswa2026`.
 | Danish | `danish.hakimi@student.uitm.edu.my` | Verified, applies as food seller |
 | Kak Lin / Aina | `linda.ahmad@…` / `aina.sofiya@…` | Food sellers |
 | Aisyah / Syahirah | `aisyah.humaira@…` / `nur.syahirah@…` | Lenders |
+| Hana / Farah | `hana.batrisyia@…` / `farah.aqilah@…` | Print sellers (print requests, Quick Print) |
 | Admin | `admin@siswahub.my` | Admin panel (admin accounts only) |
 
 ## Before you test
@@ -51,6 +52,7 @@ Follow the scripts in [DEMO-ACCOUNTS.md](DEMO-ACCOUNTS.md):
 6. Try Before Rent: request a fitting, lender accepts or suggests another time (Shaza ↔ Aisyah)
 7. Rental dispute → admin sets the final refund (Shaza ↔ Aisyah ↔ Admin)
 8. **Sales** reports (7 days) for food sellers and lenders, and the **Chats** inbox (Kak Lin, Aisyah)
+9. Printing: upload a document, price list, print request through Seller Mode, and **Quick Print** to every open print shop (Shaza ↔ Hana ↔ Farah)
 
 Also built: registration with your own password, ratings & reviews on completed orders and rentals,
 seller pickup time slots, busy / holiday mode, stock, listings and calendar blocking, search and filters,
@@ -96,6 +98,7 @@ Share only the production link with testers. Preview links are behind Vercel's l
 - `src/lib/actions.ts`: every write (orders, cart, roles…)
 - `src/lib/derive.ts`: business rules (open/closed, prices, proximity, verification)
 - `src/lib/fitting-actions.ts`, `dispute-actions.ts`, `chat-actions.ts`, `sales.ts`: Try Before Rent, rental disputes, chats, the 7-day sales reports (food orders and rentals)
+- `src/lib/print.ts`, `print-actions.ts`, `src/components/print/`, `src/app/food/quick-print/`: print shops (price list, upload with PDF page count, print requests) and Quick Print
 
 Build log, design decisions and known limitations: [PROGRESS.md](PROGRESS.md).
 

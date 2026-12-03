@@ -74,10 +74,12 @@ export function salesReport(s: DemoState, shopId: string, days = 7) {
   const byItem = new Map<string, { name: string; qty: number; revenue: number }>();
   for (const o of orders)
     for (const l of o.lines) {
-      const row = byItem.get(l.name) ?? { name: l.name, qty: 0, revenue: 0 };
+      // Print jobs: "B&W print · 12 pages × 1 copy" counts as one "B&W print" job.
+      const name = l.itemId === "print" ? l.name.split(" · ")[0] : l.name;
+      const row = byItem.get(name) ?? { name, qty: 0, revenue: 0 };
       row.qty += l.qty;
       row.revenue += l.qty * l.unitPrice;
-      byItem.set(l.name, row);
+      byItem.set(name, row);
     }
   const topItems = [...byItem.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 5);
   return { from: keys[0], to: today, orders, total, count: orders.length, average: orders.length ? total / orders.length : 0, daily, topItems };

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import type { FoodOrder, MenuItem, Shop } from "@/data/types";
 import { useDemo } from "@/lib/store";
 import { reorder } from "@/lib/actions";
+import { printAgain } from "@/lib/print-actions";
+import { isPrintShop, printCost } from "@/lib/print";
 import {
   closeLabel,
   isLateNight,
@@ -99,8 +101,8 @@ export function UsualCard({ order }: { order: FoodOrder }) {
   const shop = shopById(s, order.shopId)!;
   const st = shopStatus(s, shop);
   const now = nowOf(s);
-  // Price "now" uses today's menu prices.
-  const nowSubtotal = order.lines.reduce((t, l) => {
+  // Price "now" uses today's menu prices (print jobs: today's price list).
+  const nowSubtotal = order.print && isPrintShop(shop) ? printCost(shop.printPrices, order.print).subtotal : order.lines.reduce((t, l) => {
     const it = itemById(s, l.itemId);
     if (!it) return t + l.unitPrice * l.qty;
     const add = it.addOns.filter((a) => l.addOnIds.includes(a.id)).reduce((x, a) => x + a.price, 0);
@@ -131,12 +133,18 @@ export function UsualCard({ order }: { order: FoodOrder }) {
           disabled={!st.canOrder}
           title={st.canOrder ? undefined : st.detail}
           onClick={() => {
+            if (order.print) {
+              printAgain(order.id);
+              toast("Your last file and options are filled in. Pick a time and send.", "info");
+              router.push(`/food/shops/${shop.id}`);
+              return;
+            }
             reorder(order.id);
             toast("Added your usual. Check and send the request.", "info");
             router.push(`/food/shops/${shop.id}?cart=1`);
           }}
         >
-          Order again
+          {order.print ? "Print again" : "Order again"}
         </button>
       </div>
     </div>

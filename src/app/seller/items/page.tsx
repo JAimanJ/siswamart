@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import type { MenuItem } from "@/data/types";
+import type { MenuItem, PrintPrices } from "@/data/types";
 import { FOOD_EMOJI, TINTS } from "@/data/catalog";
 import { useDemo } from "@/lib/store";
-import { myShopOf, removeMenuItem, saveMenuItem, setItemAvailable, type MenuItemInput } from "@/lib/seller-actions";
+import { myShopOf, removeMenuItem, saveMenuItem, savePrintPrices, setItemAvailable, type MenuItemInput } from "@/lib/seller-actions";
 import { isSoldOut, money } from "@/lib/derive";
 import { Emoji, EmojiTile } from "@/components/ui/Emoji";
 import { EmptyState } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
 import { Toggle } from "@/components/ui/Toggle";
 import { Modal, toast } from "@/components/ui/overlay";
+import { isPrintShop } from "@/lib/print";
 
 
 export default function SellerItems() {
@@ -25,15 +26,17 @@ export default function SellerItems() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow text-seller">Items</p>
-          <h1 className="mt-1 text-[26px] font-semibold tracking-tight md:text-[34px]">Your menu</h1>
+          <h1 className="mt-1 text-[26px] font-semibold tracking-tight md:text-[34px]">{isPrintShop(shop) ? `Menu & services · ${shop.name}` : "Your menu"}</h1>
           <p className="mt-1 text-sm text-muted">
-            {items.length} item{items.length === 1 ? "" : "s"} · Stock goes down when you accept an order.
+            {items.length} item{items.length === 1 ? "" : "s"} · {isPrintShop(shop) ? "printing is priced from your price list; other items are below." : "Stock goes down when you accept an order."}
           </p>
         </div>
         <button className="btn-seller" onClick={() => setEditing("new")}>
           <Icon name="plus" size={16} /> Add item
         </button>
       </div>
+
+      {isPrintShop(shop) && <PrintPricesEditor key={JSON.stringify(shop.printPrices)} prices={shop.printPrices} />}
 
       {items.length ? (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -257,5 +260,71 @@ function ItemForm({ item, onClose }: { item?: MenuItem; onClose: () => void }) {
         </div>
       </form>
     </Modal>
+  );
+}
+
+const PRICE_FIELDS: [keyof PrintPrices, string, string][] = [
+  ["bw", "B&W / page", "Per printed page"],
+  ["colour", "Colour / page", "Per printed page"],
+  ["binding", "Binding", "Per copy"],
+  ["scan", "Scan / page", "Done at your pickup point"],
+];
+
+/** Print shops: the printing & scanning price list buyers' print requests are priced from. */
+function PrintPricesEditor({ prices }: { prices: PrintPrices }) {
+  const [form, setForm] = useState<Record<keyof PrintPrices, string>>({
+    bw: String(prices.bw),
+    colour: String(prices.colour),
+    binding: String(prices.binding),
+    scan: String(prices.scan),
+  });
+  const [error, setError] = useState("");
+  const changed = PRICE_FIELDS.some(([k]) => Number(form[k]) !== prices[k]);
+  return (
+    <form
+      className="card mt-6 p-5 md:p-6"
+      aria-labelledby="pp-title"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const next = Object.fromEntries(PRICE_FIELDS.map(([k]) => [k, form[k].trim() === "" ? NaN : Number(form[k])])) as unknown as PrintPrices;
+        const err = savePrintPrices(next);
+        setError(err ?? "");
+        if (!err) toast("Prices saved. Buyers see them on your shop page and in Quick Print.");
+      }}
+    >
+      <h2 id="pp-title" className="text-lg font-semibold">
+        Printing & scanning prices
+      </h2>
+      <p className="mt-1 text-xs text-muted">In RM. Print requests are priced as pages × price × copies, plus binding per copy.</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {PRICE_FIELDS.map(([k, label, hint]) => (
+          <div key={k}>
+            <label htmlFor={`pp-${k}`} className="mb-1.5 block text-sm font-semibold">
+              {label}
+            </label>
+            <input
+              id={`pp-${k}`}
+              type="number"
+              inputMode="decimal"
+              step="0.01"
+              min={0}
+              max={50}
+              className="input"
+              value={form[k]}
+              onChange={(e) => (setError(""), setForm({ ...form, [k]: e.target.value }))}
+            />
+            <p className="mt-1 text-xs text-muted">{hint}</p>
+          </div>
+        ))}
+      </div>
+      {error && (
+        <p className="mt-3 rounded-lg bg-bad-bg px-3 py-2 text-sm text-bad" role="alert">
+          {error}
+        </p>
+      )}
+      <button className="btn mt-4 bg-seller-100 text-seller hover:bg-seller-50" disabled={!changed}>
+        Save prices
+      </button>
+    </form>
   );
 }

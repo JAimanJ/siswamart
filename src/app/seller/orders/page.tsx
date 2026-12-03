@@ -10,6 +10,8 @@ import { ChatButton, SuggestTimeModal } from "@/components/orders/OrderChat";
 import { Chip } from "@/components/ui/bits";
 import { Icon } from "@/components/ui/Icon";
 import { Modal, toast } from "@/components/ui/overlay";
+import { PrintJobBox } from "@/components/print/Print";
+import { isPrintShop } from "@/lib/print";
 
 const COLUMNS: { key: string; title: string; match: (o: FoodOrder) => boolean; empty: string }[] = [
   { key: "new", title: "New Requests", match: (o) => o.status === "requested", empty: "No orders here" },
@@ -35,12 +37,22 @@ function SellerOrders() {
     .filter((o) => o.shopId === shop.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const closed = orders.filter((o) => o.status === "declined" || o.status === "cancelled");
+  const printing = isPrintShop(shop);
+  const unpaid = orders.filter((o) => ["accepted", "preparing", "ready"].includes(o.status) && o.payment.status === "unpaid");
+  const unpaidTotal = unpaid.reduce((t, o) => t + o.total, 0);
 
   return (
     <div className="container-x mt-6">
       <p className="eyebrow text-seller">Orders</p>
       <h1 className="mt-1 text-[26px] leading-tight font-semibold tracking-tight md:text-[34px]">Order requests · {shop.name}</h1>
-      <p className="mt-1 text-sm text-muted">Accept, prepare and complete. Buyers are notified at every step.</p>
+      <p className="mt-1 text-sm text-muted">
+        {printing ? "Accept, print and complete. Buyers are notified at every step." : "Accept, prepare and complete. Buyers are notified at every step."}
+      </p>
+      {printing && unpaid.length > 0 && (
+        <p className="mt-1 text-xs font-semibold text-bad">
+          {money(unpaidTotal)} still unpaid from {unpaid.length} order{unpaid.length === 1 ? "" : "s"}. Tick Paid once you receive the money.
+        </p>
+      )}
 
       <div className="scroll-x mt-6 -mx-4 items-start px-4 md:mx-0 md:px-0">
         {COLUMNS.map((c) => {
@@ -101,10 +113,15 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
             #{o.id} · {ago(o.createdAt, now)}
           </p>
         </div>
-        {o.status === "preparing" && <Chip tone="warn">Preparing</Chip>}
+        {o.status === "preparing" && <Chip tone="warn">{o.print ? "Printing" : "Preparing"}</Chip>}
         {o.status === "declined" && <Chip tone="bad">Declined</Chip>}
         {o.status === "cancelled" && <Chip tone="muted">Cancelled</Chip>}
       </div>
+      {o.print?.groupId && o.status === "requested" && (
+        <p className="mt-2">
+          <Chip tone="gold">Quick Print · first shop to accept gets it</Chip>
+        </p>
+      )}
       <ul className="mt-3 space-y-0.5 text-sm">
         {o.lines.map((l, i) => (
           <li key={i}>
@@ -113,6 +130,7 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
           </li>
         ))}
       </ul>
+      {o.print && <PrintJobBox job={o.print} className="mt-2" />}
       {o.note && <p className="mt-1.5 rounded-lg bg-page px-2.5 py-1.5 text-xs text-ink-2">“{o.note}”</p>}
       <p className="mt-2 text-xs text-muted">
         {o.method === "cod" ? `COD to Blok ${o.codBlock}` : "Pickup"} · {orderTime(o)}
@@ -135,6 +153,18 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
         )}
       </div>
 
+      {/* Print jobs: tick how the buyer paid before handing it over (Paid · QR / Paid · Cash). */}
+      {o.print && !paid && (o.status === "accepted" || o.status === "preparing" || o.status === "ready") && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button className="pill bg-ok-bg text-ok hover:brightness-95" onClick={() => (setOrderPaid(o.id, true, "duitnow"), toast(`#${o.id} marked paid by DuitNow QR`))}>
+            Paid · QR
+          </button>
+          <button className="pill bg-ok-bg text-ok hover:brightness-95" onClick={() => (setOrderPaid(o.id, true, "cash"), toast(`#${o.id} marked paid in cash`))}>
+            Paid · Cash
+          </button>
+        </div>
+      )}
+
       {/* Actions */}
       {o.status === "requested" && (
         <>
@@ -150,8 +180,10 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
               className="btn-seller py-2"
               onClick={() => {
                 const err = acceptOrder(o.id);
-                if (err) setError(err);
-                else toast(`Accepted #${o.id}. ${buyer?.name ?? "The buyer"} got the pickup code.`);
+                if (err) {
+                  setError(err);
+                  toast(err, "bad");
+                } else toast(`Accepted #${o.id}. ${buyer?.name ?? "The buyer"} got the pickup code.`);
               }}
             >
               Accept
@@ -162,7 +194,7 @@ function SellerOrderCard({ order: o }: { order: FoodOrder }) {
       {o.status === "accepted" && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button className="btn-white py-2" onClick={() => startPreparing(o.id)}>
-            Start preparing
+            {o.print ? "Start printing" : "Start preparing"}
           </button>
           <button className="btn-seller py-2" onClick={() => (markReady(o.id), toast(`#${o.id} marked ready`))}>
             Mark ready

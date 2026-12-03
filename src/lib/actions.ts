@@ -6,6 +6,7 @@ import type { Cart, CollegeId, DemoState, FoodOrder, OrderLine, Role, User } fro
 import { update } from "./store";
 import { closetById, findOpenSlot, itemById, nowOf, reviewFor, shopById, shopStatus, unitPrice } from "./derive";
 import { toNaive } from "./time";
+import { quickPrintSiblings, removeOrders } from "./print";
 import { NEW_ACCOUNT_CODE } from "@/data/seed";
 
 export const stamp = (s: DemoState) => toNaive(nowOf(s));
@@ -293,6 +294,13 @@ export function cancelOrder(orderId: string) {
     o.history.push({ status: "cancelled", at: stamp(s) });
     const shop = shopById(s, o.shopId);
     if (shop) notify(s, shop.ownerId, `${me(s).name} cancelled order request #${o.id}.`, "bell", "/seller/orders");
+    // Quick Print: cancelling withdraws the copies waiting at the other print shops too (one cancelled record stays).
+    const others = quickPrintSiblings(s, o);
+    for (const x of others) {
+      const owner = shopById(s, x.shopId)?.ownerId;
+      if (owner) notify(s, owner, `${me(s).name} cancelled Quick Print request #${x.id}.`, "printer", "/seller/orders");
+    }
+    removeOrders(s, others);
   });
 }
 

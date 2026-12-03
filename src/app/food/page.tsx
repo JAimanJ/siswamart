@@ -200,6 +200,25 @@ export default function FoodHome() {
         </section>
       )}
 
+      {/* Quick Print (function #26): one upload, every print shop's total side by side */}
+      <section className="container-x mt-8">
+        <Link
+          href="/food/quick-print"
+          className="card flex flex-col gap-4 p-5 transition hover:-translate-y-0.5 sm:flex-row sm:items-center md:p-6"
+          data-quick-print-card
+        >
+          <EmojiTile name="printer" size={56} tint="#ECEBF5" />
+          <div className="min-w-0 flex-1">
+            <p className="eyebrow">Quick Print</p>
+            <p className="mt-1 text-lg font-semibold">Need something printed tonight?</p>
+            <p className="text-sm text-muted">Upload once, compare the total at every print shop, then pick one or send it to all open shops.</p>
+          </div>
+          <span className="btn-primary shrink-0">
+            Compare print shops <Icon name="arrow-right" size={16} />
+          </span>
+        </Link>
+      </section>
+
       {/* Your usuals */}
       <section className="container-x mt-10">
         <SectionHeader eyebrow="Order again" title="Your usuals" right={<SeeAll href="/orders">Order history</SeeAll>} />

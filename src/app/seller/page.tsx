@@ -19,6 +19,8 @@ import { EmojiTile } from "@/components/ui/Emoji";
 import { Chip, EmptyState, Stepper } from "@/components/ui/bits";
 import { Toggle } from "@/components/ui/Toggle";
 import { toast } from "@/components/ui/overlay";
+import { PriceListGrid } from "@/components/print/Print";
+import { isPrintShop } from "@/lib/print";
 
 export default function SellerToday() {
   const s = useDemo();
@@ -30,7 +32,7 @@ export default function SellerToday() {
   const completedToday = orders.filter((o) => o.status === "completed" && o.history.some((h) => h.status === "completed" && h.at.startsWith(today)));
   const stats = [
     { label: "New requests", value: orders.filter((o) => o.status === "requested").length, sub: "Waiting for you", cls: "text-brand" },
-    { label: "To prepare", value: orders.filter((o) => o.status === "accepted" || o.status === "preparing").length, sub: "Accepted orders", cls: "" },
+    { label: isPrintShop(shop) ? "To print" : "To prepare", value: orders.filter((o) => o.status === "accepted" || o.status === "preparing").length, sub: "Accepted orders", cls: "" },
     { label: "Completed today", value: completedToday.length, sub: "Orders", cls: "" },
     { label: "Today's sales", value: money(completedToday.reduce((t, o) => t + o.total, 0)), sub: "From completed orders", cls: "text-ok" },
   ];
@@ -108,6 +110,19 @@ export default function SellerToday() {
             Manage items
           </Link>
         </div>
+        {isPrintShop(shop) && (
+          <div className="border-b border-line px-5 pb-5 md:px-7" data-price-list>
+            <p className="mb-2 text-sm font-semibold">Printing price list</p>
+            <PriceListGrid prices={shop.printPrices} />
+            <p className="mt-2 text-xs text-muted">
+              Edit these prices in{" "}
+              <Link href="/seller/items" className="font-semibold text-seller">
+                Items
+              </Link>
+              .
+            </p>
+          </div>
+        )}
         {items.length ? (
           <ul className="divide-y divide-line">
             {items.map((it) => {

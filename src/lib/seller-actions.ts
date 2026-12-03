@@ -2,9 +2,10 @@
 
 // Seller (food & services) actions. Every action acts on the logged-in seller's selected shop.
 
-import type { DemoState, FoodOrder, Shop } from "@/data/types";
+import type { DemoState, FoodOrder, PrintPrices, Shop } from "@/data/types";
 import { update } from "./store";
-import { nowOf } from "./derive";
+import { nowOf, shopById } from "./derive";
+import { quickPrintSiblings, removeOrders } from "./print";
 import { toNaive } from "./time";
 import { me, notify, stamp, uid } from "./actions";
 
@@ -161,13 +162,34 @@ export function updateShop(patch: ShopPatch) {
   });
 }
 
+/** Save the logged-in seller's printing & scanning prices (print shops only). Returns an error message or null. */
+export function savePrintPrices(prices: PrintPrices): string | null {
+  const values = Object.values(prices);
+  if (values.some((v) => !Number.isFinite(v) || v < 0 || v > 50)) return "Prices must be between RM0.00 and RM50.00.";
+  if (prices.bw <= 0 || prices.colour <= 0) return "B&W and colour prices must be more than RM0.00.";
+  let error: string | null = null;
+  update((s) => {
+    const shop = myShop(s);
+    if (!shop.printPrices) return void (error = "This shop has no printing price list.");
+    const r = (n: number) => Math.round(n * 100) / 100;
+    shop.printPrices = { bw: r(prices.bw), colour: r(prices.colour), binding: r(prices.binding), scan: r(prices.scan) };
+  });
+  return error;
+}
+
 // ---------- orders ----------
+
+/** "order" or "print job", for notification wording. */
+const noun = (o: FoodOrder) => (o.print ? "print job" : "order");
 
 /** Accept: checks stock, then reserves it. Returns an error message or null. */
 export function acceptOrder(orderId: string): string | null {
   let error: string | null = null;
   update((s) => {
-    const { shop, o } = myOrder(s, orderId);
+    const shop = myShop(s);
+    const o = s.orders.find((x) => x.id === orderId && x.shopId === shop.id);
+    // A Quick Print copy disappears when another shop accepts first (possibly in another tab a moment ago).
+    if (!o) return void (error = "This request is gone: another print shop accepted it first.");
     if (o.status !== "requested") return;
     const need = itemsNeeded(o);
     for (const [itemId, qty] of need) {
@@ -182,7 +204,14 @@ export function acceptOrder(orderId: string): string | null {
       if (it && it.stock !== null) it.stock -= qty;
     }
     move(s, o, "accepted");
-    notify(s, o.buyerId, `${shop.name} accepted your order #${o.id}. Pickup code ${o.pickupCode}.`, "check", "/orders");
+    notify(s, o.buyerId, `${shop.name} accepted your ${o.print?.groupId ? "Quick Print request" : noun(o)} #${o.id}. Pickup code ${o.pickupCode}.`, "check", "/orders");
+    // Quick Print: first to accept gets it, so the other shops' copies are taken off their boards.
+    const others = quickPrintSiblings(s, o);
+    for (const x of others) {
+      const owner = shopById(s, x.shopId)?.ownerId;
+      if (owner) notify(s, owner, `Quick Print request #${x.id} was taken by another print shop.`, "printer", "/seller/orders");
+    }
+    removeOrders(s, others);
   });
   return error;
 }
@@ -191,6 +220,13 @@ export function declineOrder(orderId: string, reason: string) {
   update((s) => {
     const { shop, o } = myOrder(s, orderId);
     if (o.status !== "requested") return;
+    // Quick Print sent to several shops: one shop passing just drops out while others can still accept.
+    const others = quickPrintSiblings(s, o);
+    if (others.length) {
+      removeOrders(s, [o]);
+      notify(s, o.buyerId, `${shop.name} passed on your Quick Print request. Still waiting for ${others.length} other print shop${others.length === 1 ? "" : "s"}.`, "printer", "/orders");
+      return;
+    }
     o.declineReason = reason.trim() || undefined;
     move(s, o, "declined");
     notify(s, o.buyerId, `${shop.name} declined order #${o.id}${o.declineReason ? `: ${o.declineReason}` : "."}`, "alert", "/orders");
@@ -202,7 +238,7 @@ export function startPreparing(orderId: string) {
     const { shop, o } = myOrder(s, orderId);
     if (o.status !== "accepted") return;
     move(s, o, "preparing");
-    notify(s, o.buyerId, `${shop.name} is preparing order #${o.id}.`, "fire", "/orders");
+    notify(s, o.buyerId, o.print ? `${shop.name} is printing #${o.id} (${o.print.fileName}).` : `${shop.name} is preparing order #${o.id}.`, o.print ? "printer" : "fire", "/orders");
   });
 }
 
@@ -215,8 +251,8 @@ export function markReady(orderId: string) {
       s,
       o.buyerId,
       o.method === "cod"
-        ? `Order #${o.id} from ${shop.name} is on the way to Blok ${o.codBlock}. Have your pickup code ready.`
-        : `Order #${o.id} is ready! Collect it at ${shop.pickupPoint} with code ${o.pickupCode}.`,
+        ? `${o.print ? "Print job" : "Order"} #${o.id} from ${shop.name} is on the way to Blok ${o.codBlock}. Have your pickup code ready.`
+        : `${o.print ? "Print job" : "Order"} #${o.id} is ready! Collect it at ${shop.pickupPoint} with code ${o.pickupCode}.`,
       "bell",
       "/orders",
     );
@@ -243,8 +279,11 @@ export function completeOrder(orderId: string, code: string, paid: boolean): str
   return error;
 }
 
-export function setOrderPaid(orderId: string, paid: boolean) {
+/** Tick or untick payment; `method` records how the buyer paid ("Paid · QR" / "Paid · Cash"). */
+export function setOrderPaid(orderId: string, paid: boolean, method?: "duitnow" | "cash") {
   update((s) => {
-    myOrder(s, orderId).o.payment.status = paid ? "paid" : "unpaid";
+    const { o } = myOrder(s, orderId);
+    o.payment.status = paid ? "paid" : "unpaid";
+    if (paid && method) o.payment.method = method;
   });
 }
