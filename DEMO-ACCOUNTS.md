@@ -22,7 +22,7 @@ The password for every account is **`siswa2026`**.
 | Danish Hakimi | `danish.hakimi@student.uitm.edu.my` | `904726` | Buyer (no shop) | ✅ Verified | Inside campus | Apply as food seller → admin approves |
 | Kak Lin (Nur Linda Ahmad) | `linda.ahmad@student.uitm.edu.my` | `318452` | Food seller · *Nasi Goreng Kak Lin* | ✅ Verified | Inside campus | Accept the food order |
 | Aina (Nur Aina Sofiya) | `aina.sofiya@student.uitm.edu.my` | `657290` | Food seller · *Ramen Malam by Aina* | ✅ Verified | Inside campus | Order chat, *Suggest another time* |
-| Aisyah Humaira | `aisyah.humaira@student.uitm.edu.my` | `549163` | Lender · *Aisyah's Modest Closet* | ✅ Verified | Inside campus | Rental booking |
+| Aisyah Humaira | `aisyah.humaira@student.uitm.edu.my` | `549163` | Lender · *Aisyah's Modest Closet* | ✅ Verified | Inside campus | Rental booking, Closet → Sales |
 | Nur Syahirah | `nur.syahirah@student.uitm.edu.my` | `820374` | Lender · *Syahirah's Convo Closet* | ✅ Verified | Inside campus | Ivory Lace kurung bookings |
 | SiswaHub Admin | `admin@siswahub.my` | – | Admin | – | – | Applications, manual reviews, zones |
 
@@ -102,9 +102,11 @@ Shaza's rental **#RT2012** (*Dusty Pink Baju Kurung Moden*, Aisyah's closet) is 
 6. The booking is **Completed**. **Tab 1** updates live: Shaza's card under **Past** shows the SiswaHub decision and the refund. Both people get a notification. A booking can only be disputed once.
 - Disputes are for rentals only, within 7 days of the return check.
 
-### 8. Sales report and Chats (Kak Lin, Aisyah)
+### 8. Sales reports and Chats (Kak Lin, Aisyah)
 
 1. Log in as **Kak Lin** → Seller Mode → **Sales** (on a phone it's in the row of sections under the header). It covers the **last 7 days** up to today: total sales, completed orders, average order value, a bar per day (hover or tap a bar for its numbers, or **Show as table**), the list of completed orders and the top items. Only completed orders count.
 2. Complete a new order (script 1), then open **Sales** again: the total, the order count and today's bar go up.
 3. **Chats** lists every order and rental chat Kak Lin is part of: the other person, the order or booking number, the last message, when it was sent and a red unread badge. The **Chats** tab shows the unread count too. Tap a row to open the chat. **Food orders** / **Rentals** filter the list.
 4. Lenders have the same **Chats** tab in the closet: log in as **Aisyah** → **Closet → Chats** shows her chat with Shaza about #RT1975.
+5. Lenders have a **Sales** tab too: as **Aisyah** → **Closet → Sales**. Same layout as Kak Lin's, for rentals: total rental income, completed rentals, average rental value, a **Daily earnings** bar per day, the completed rentals (each with what happened to its deposit) and the top items. The **Deposits** card shows how much was collected at pickup, how much was refunded to renters and how much Aisyah held for late fees or damage, plus any deposit she is still holding for rentals that are out. After `/reset` she has 7 completed rentals from Thu 19 to Wed 25 Nov (RM226 income, RM20 of deposits held). Only completed rentals count, on the day the return check (or the admin's dispute decision) closed them.
+6. Finish a rental (script 2 or 7), then open **Closet → Sales** again: the new rental is at the top and today's bar goes up. Marking a rental picked up shows its deposit under "Still holding".

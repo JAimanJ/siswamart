@@ -26,6 +26,7 @@ export const CLOSET_TABS: SellerTab[] = [
   { href: "/closet/listings", label: "Listings", icon: "hanger", mobile: true },
   { href: "/closet/bookings", label: "Bookings", icon: "calendar", mobile: true },
   { href: "/closet/fittings", label: "Fittings", icon: "dress" },
+  { href: "/closet/sales", label: "Sales", icon: "chart" },
   { href: "/closet/chats", label: "Chats", icon: "chat", mobile: true },
 ];
 

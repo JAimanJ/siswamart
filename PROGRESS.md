@@ -27,6 +27,7 @@ Every part is committed separately after `npm run build`, `npx eslint src` and `
 | Presentation 4: Try Before Rent (renter side) | 17, 26 | Done · redeployed | `Try Before Rent: renters request fittings` |
 | Presentation 5: rental disputes | 25, admin | Done · redeployed | `Rental disputes with admin decision` |
 | Presentation 6: seller Sales + Chats tabs | seller, closet | Done · redeployed | `Seller Sales report and Chats inbox` |
+| Group feedback (Athiq) 5: lender Sales tab | closet | Done · redeployed | `Closet Sales report for lenders` |
 
 ### Seller side (21–23)
 - Pink **Seller Mode** header with Today / Orders / Items / My Shop tabs.
@@ -204,6 +205,16 @@ The interface doesn't have to match Shaza's prototype exactly, but every listed 
 **Checks:** build, lint and typecheck after every part. New flow scripts: two tabs (t-twotab), fittings (t-fitting), disputes (t-dispute), sales + chats (t-saleschat). The login/register/reset script (flows) and the verification/admin script (t-admin, now around Balqis, Irdina and Danish) were rewritten, and every older script now logs in through the real form. Final run: all 16 flow scripts pass at 375 and 1280 px (272 checks per width), plus login/register/reset/storage, with no console errors. The responsive audit (every route as Shaza, Kak Lin, Aisyah, Admin and Balqis) first found the Sales page's completed-orders list wider than a 375 px screen; after the fix it is clean at 375 / 768 / 1024 / 1280. Redeployed to https://siswamart.vercel.app and re-checked live: every route answers 200 (unknown ones 404), and the two-tab, fitting, dispute, sales/chats, login/register/reset and verification/admin scripts pass against the live site.
 - Fixes found while testing: the Seller Mode role-switch bug (part 1), the Sales list width on phones, and the phone section row now scrolls the current section into view.
 
+### Group feedback (Athiq), part 5: lender Sales tab (3 Dec 2026)
+Sales was only in the food seller's Seller Mode. Lenders now have it too.
+- Closet tabs: Overview · Listings · Bookings · Fittings · **Sales** · Chats (`/closet/sales`). On phones it's in the scrolling section row; the bottom bar is unchanged (Overview, Listings, Bookings, Chats, Me).
+- **Closet → Sales** has the same layout as the food seller's page, for the last 7 days by the app clock: **total rental income**, **completed rentals**, **average rental value**, a **Daily earnings** bar chart (hover/focus for values, "Show as table"), the **completed rentals** (renter, outfit, days and dates, when it was completed, income, and "Deposit refunded" or "RMx deposit held") and the **top items** (by number of rentals, then income).
+- **Deposits** card for the week's completed rentals: collected at pickup, refunded to renters, and held (late fees, damage). Under it, "Still holding RMx for n rentals": deposits taken at pickup that haven't gone through a return check yet.
+- Only completed rentals count. A rental counts on the day it was completed: the admin's decision for a disputed rental, otherwise the return check. Rental income leaves deposits out, like *Earned this month*. While a rental is disputed it leaves the report and comes back when the admin decides.
+- Code: `rentalReport` sits next to `salesReport` in `src/lib/sales.ts`, and the bar chart moved to `src/components/sales/DailyChart.tsx` so both Sales pages use it (the food page looks the same as before).
+- Seed: 6 more completed rentals for **Aisyah** (RT1992, RT1994, RT1995, RT2000, RT2002, RT2005 with Iman, Nabila and Hidayah; RT2005 came back a day late, so RM5 was held). Together with Shaza's RT2012 that makes **7 rentals over 19–25 Nov: RM226 income, RM190 deposits, RM170 refunded, RM20 held**. Past-rental counts on those three listings went up to match. Aisyah's *Earned this month* is now RM271. Shows after `/reset`.
+- **Checks:** build, lint and typecheck pass. New flow script **t-closetsales** (18 checks): the closet tabs include Sales; the seeded week matches the stored data (7 rentals, RM226, average RM32.29, deposits RM190 / RM170 refunded / RM20 held); 7 bars with Sat 21 = RM57 from 2 rentals; rentals newest first, each with its deposit outcome; Sage Green is the top item; older, confirmed and pending bookings are left out; no sideways scroll. Then, live: RT2007 picked up → "Still holding RM30" → returned and checked → it tops the list, 8 rentals, RM271, deposits RM220 / RM200. Kak Lin's Sales page still renders. It passes at 375 and 1280 px. The first phone screenshot showed rental rows cut off at 375 px; the deposit note now goes under the details on phones and the lines wrap. The lender script's *Earned this month* check now expects RM271 (was RM75; the new seeded rentals are in November). Full run: all 17 flow scripts pass at 375 and 1280 px (290 checks per width), plus login/register/reset/storage, with no console errors. The responsive audit, now including `/closet/sales`, is clean at 375 / 768 / 1024 / 1280.
+
 ### Housekeeping: line endings
 - Parts 1–2 were edited from Windows and went in with CRLF line endings in ~25 files that were LF before. Commit `Restore LF line endings` strips them again (no code change) and adds `.gitattributes` (`* text=auto eol=lf`) so every OS commits LF.
 
@@ -257,7 +268,7 @@ Planned for later versions. None of these show in the app.
 | 25 | Pre-order batches | Partial | Buyers reserve a slot; seller-side batch management = future |
 | 29 | Wishlist & favourites | Partial | Save outfits and lenders; saved list page = future |
 | 30 | Follow shops & announcements | Partial | Follow works; followers notified of holiday mode; announcements = future |
-| 35 | Sales report (7-day) | Built | Sales tab: total, completed orders, average order value, daily bar chart, completed orders, top items |
+| 35 | Sales report (7-day) | Built | Sales tab for food sellers (total, completed orders, average order value, daily bar chart, completed orders, top items) and lenders (rental income, completed rentals, average rental value, daily earnings, deposits held vs refunded, completed rentals, top items) |
 | 36 | Transaction history | Partial | My Orders / My Rentals history; no separate page |
 | 38 | Notifications (in-app) | Built | Every order and booking step |
 | 39 | Ratings & reviews | Built | Rate & review on completed orders and rentals, one each; updates average + count |
@@ -313,6 +324,7 @@ Planned for later versions. None of these show in the app.
 41. Disputes: rentals only, within 7 days of the return check, once per booking. The admin can set any refund from RM0 to the full deposit.
 42. The Sales report counts completed orders by the calendar day they were completed (orders finished after midnight count on the new day), last 7 days including today.
 43. The Chats inbox lists every thread the user is in (buyer and seller side, food and rentals) with a filter, in both Seller Mode and the closet. Threads without messages aren't listed; start them from the order or booking card.
+44. Closet Sales counts a rental on the day it was completed (return check, or the admin's decision after a dispute), with deposits shown apart from rental income. "Held" in the report means deposit money the lender kept for late fees or damage. "Still holding" means deposits taken at pickup that haven't been checked yet.
 
 ## Known bugs & limitations
 

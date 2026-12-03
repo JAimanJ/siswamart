@@ -450,7 +450,7 @@ const items: RentalItem[] = [
     occasions: ["formal-events", "faculty-events", "convocation"], size: "M", colour: "Navy", condition: "Like new",
     description: "Long kebaya with subtle beading on the collar. Comes with a matching kain.",
     pricePerDay: 18, deposit: 40, pickupSpot: "Kolej Melati lobby", art: { shape: "kebaya", color: "#2B3A67", bg: "#D9DCE3" },
-    pastRentals: 2, popularity: 18, createdAt: at(-2 * D), measurements: kurungM,
+    pastRentals: 4, popularity: 18, createdAt: at(-2 * D), measurements: kurungM,
   }),
   ri({
     id: "ivory-lace-kurung", closetId: "closet-syahirah", title: "Ivory Lace Baju Kurung", category: "baju-kurung",
@@ -495,7 +495,7 @@ const items: RentalItem[] = [
     occasions: ["presentations", "faculty-events", "convocation"], size: "M", colour: "Sage green", condition: "Like new",
     description: "Cotton silk kurung pahang in sage green. Comfortable for a long day.",
     pricePerDay: 15, deposit: 30, pickupSpot: "Kolej Melati lobby", art: { shape: "kurung", color: "#8FAF8A", bg: "#EAF0E8" },
-    pastRentals: 1, popularity: 24, createdAt: at(-10 * D), measurements: kurungM,
+    pastRentals: 3, popularity: 24, createdAt: at(-10 * D), measurements: kurungM,
   }),
   ri({
     id: "dusty-pink-kurung", closetId: "closet-aisyah", title: "Dusty Pink Baju Kurung Moden", category: "baju-kurung",
@@ -509,7 +509,7 @@ const items: RentalItem[] = [
     occasions: ["class", "presentations", "casual"], size: "One size", colour: "Dusty blue", condition: "Good",
     description: "Lightweight chiffon shawl, not see-through.",
     pricePerDay: 4, deposit: 10, pickupSpot: "Kolej Melati lobby", art: { shape: "hijab", color: "#8DA9C4", bg: "#E5ECF3" },
-    pastRentals: 0, popularity: 8, createdAt: at(-14 * D),
+    pastRentals: 2, popularity: 8, createdAt: at(-14 * D),
   }),
   ri({
     id: "lilac-maxi-dress", closetId: "closet-dayana", title: "Lilac Maxi Dress", category: "dresses",
@@ -601,6 +601,37 @@ const bookings: Booking[] = [
     id: "RT2012", itemId: "dusty-pink-kurung", renterId: "shaza", closetId: "closet-aisyah", start: "2026-11-20", end: "2026-11-21", days: 2, rentalTotal: 30, deposit: 30,
     status: "completed", rentalPaid: true, depositStatus: "partial_refund", createdAt: at(-9 * D),
     returnCheck: { condition: "Needs washing", lateDays: 1, deduction: 15, note: "Came back a day late and needed washing.", at: at(-1 * D) },
+  }),
+  // A week of completed rentals for Closet → Sales (Aisyah). Return checks are when each one was completed.
+  bk({
+    id: "RT1992", itemId: "navy-kebaya-labuh", renterId: "iman", closetId: "closet-aisyah", start: "2026-11-18", end: "2026-11-19", days: 2, rentalTotal: 36, deposit: 40,
+    status: "completed", rentalPaid: true, depositStatus: "refunded", createdAt: at(-10 * D),
+    returnCheck: { condition: "Good as before", lateDays: 0, deduction: 0, at: "2026-11-19T21:30:00" },
+  }),
+  bk({
+    id: "RT1994", itemId: "sage-green-kurung", renterId: "nabila", closetId: "closet-aisyah", start: "2026-11-19", end: "2026-11-21", days: 3, rentalTotal: 45, deposit: 30,
+    status: "completed", rentalPaid: true, depositStatus: "refunded", createdAt: at(-9 * D),
+    returnCheck: { condition: "Good as before", lateDays: 0, deduction: 0, at: "2026-11-21T20:15:00" },
+  }),
+  bk({
+    id: "RT1995", itemId: "chiffon-shawl-blue", renterId: "nabila", closetId: "closet-aisyah", start: "2026-11-19", end: "2026-11-21", days: 3, rentalTotal: 12, deposit: 10,
+    status: "completed", rentalPaid: true, depositStatus: "refunded", createdAt: at(-9 * D),
+    returnCheck: { condition: "Good as before", lateDays: 0, deduction: 0, at: "2026-11-21T20:20:00" },
+  }),
+  bk({
+    id: "RT2000", itemId: "navy-kebaya-labuh", renterId: "hidayah", closetId: "closet-aisyah", start: "2026-11-21", end: "2026-11-23", days: 3, rentalTotal: 54, deposit: 40,
+    status: "completed", rentalPaid: true, depositStatus: "refunded", createdAt: at(-5 * D),
+    returnCheck: { condition: "Good as before", lateDays: 0, deduction: 0, at: "2026-11-23T19:40:00" },
+  }),
+  bk({
+    id: "RT2002", itemId: "chiffon-shawl-blue", renterId: "hidayah", closetId: "closet-aisyah", start: "2026-11-22", end: "2026-11-22", days: 1, rentalTotal: 4, deposit: 10,
+    status: "completed", rentalPaid: true, depositStatus: "refunded", createdAt: at(-4 * D),
+    returnCheck: { condition: "Good as before", lateDays: 0, deduction: 0, at: "2026-11-22T22:10:00" },
+  }),
+  bk({
+    id: "RT2005", itemId: "sage-green-kurung", renterId: "iman", closetId: "closet-aisyah", start: "2026-11-22", end: "2026-11-24", days: 3, rentalTotal: 45, deposit: 30,
+    status: "completed", rentalPaid: true, depositStatus: "partial_refund", createdAt: at(-4 * D),
+    returnCheck: { condition: "Good as before", lateDays: 1, deduction: 5, note: "Returned a day late.", at: "2026-11-25T13:10:00" },
   }),
 ];
 

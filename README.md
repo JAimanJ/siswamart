@@ -50,7 +50,7 @@ Follow the scripts in [DEMO-ACCOUNTS.md](DEMO-ACCOUNTS.md):
 5. Food seller application → admin approves (Danish ↔ Admin)
 6. Try Before Rent: request a fitting, lender accepts or suggests another time (Shaza ↔ Aisyah)
 7. Rental dispute → admin sets the final refund (Shaza ↔ Aisyah ↔ Admin)
-8. Seller **Sales** report (7 days) and **Chats** inbox (Kak Lin, Aisyah)
+8. **Sales** reports (7 days) for food sellers and lenders, and the **Chats** inbox (Kak Lin, Aisyah)
 
 Also built: registration with your own password, ratings & reviews on completed orders and rentals,
 seller pickup time slots, busy / holiday mode, stock, listings and calendar blocking, search and filters,
@@ -95,7 +95,7 @@ Share only the production link with testers. Preview links are behind Vercel's l
 - `src/lib/store.ts`: the only data layer: shared data in `localStorage` (live across tabs), who is logged in in `sessionStorage` (per tab)
 - `src/lib/actions.ts`: every write (orders, cart, roles…)
 - `src/lib/derive.ts`: business rules (open/closed, prices, proximity, verification)
-- `src/lib/fitting-actions.ts`, `dispute-actions.ts`, `chat-actions.ts`, `sales.ts`: Try Before Rent, rental disputes, chats, the 7-day sales report
+- `src/lib/fitting-actions.ts`, `dispute-actions.ts`, `chat-actions.ts`, `sales.ts`: Try Before Rent, rental disputes, chats, the 7-day sales reports (food orders and rentals)
 
 Build log, design decisions and known limitations: [PROGRESS.md](PROGRESS.md).
 
